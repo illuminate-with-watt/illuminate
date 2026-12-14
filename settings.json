@@ -1,0 +1,25 @@
+{
+ "version": 1,
+ "updated": "",
+ "paypal": {
+  "clientId": "PASTE_YOUR_PAYPAL_CLIENT_ID",
+  "currency": "USD",
+  "plans": {
+   "individual_monthly": "P-PASTE_PLAN_ID",
+   "individual_annual": "P-PASTE_PLAN_ID",
+   "family_monthly": "P-PASTE_PLAN_ID",
+   "family_annual": "P-PASTE_PLAN_ID"
+  }
+ },
+ "firebase": {
+  "apiKey": "",
+  "authDomain": "",
+  "projectId": "",
+  "appId": ""
+ },
+ "github": {
+  "owner": "YOUR_GITHUB_USERNAME",
+  "repo": "YOUR_REPO_NAME",
+  "branch": "main"
+ }
+}
