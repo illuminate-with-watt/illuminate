@@ -89,6 +89,10 @@ How it behaves once it's on:
 - Accounts that were created before Firebase was connected move to the cloud the first time their owner signs in.
 - Each learner can only read and write their own data. The Firebase values are public by design; the rules above are what protect the data.
 
+## Deleting accounts
+
+Learners can delete their account from **Profile › Delete account**. They confirm with their password (or Google) and by typing DELETE. This erases the account on the device, and once cloud accounts are on, also deletes their sign-in and saved data in Firebase. Deleting an account doesn't cancel a PayPal subscription, and the confirmation tells Pro members to cancel it in PayPal.
+
 ## Limits of a static site
 
 Once cloud accounts are connected, each learner's progress, friends list, Pro status and certificates follow their account. Finding friends by code and Pro Family membership still only work between accounts on the same device. Payments are safe because PayPal handles them, but a technical visitor could unlock Pro features by editing their own browser storage. Verifying PayPal subscriptions with a server-side webhook would close that gap. League rivals and suggested friends are simulated, and the page says so.
