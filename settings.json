@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "",
+ "updated": "2026-12-14T01:02:10Z",
  "paypal": {
   "clientId": "PASTE_YOUR_PAYPAL_CLIENT_ID",
   "currency": "USD",
@@ -12,10 +12,10 @@
   }
  },
  "firebase": {
-  "apiKey": "",
-  "authDomain": "",
-  "projectId": "",
-  "appId": ""
+  "apiKey": "AIzaSyAqikLgEXQvuTCMYM1bWp9INzWp00gJWdA",
+  "authDomain": "illuminate-64a59.firebaseapp.com",
+  "projectId": "illuminate-64a59",
+  "appId": "1:614734431152:web:961c4e7d4a577422088c75"
  },
  "github": {
   "owner": "YOUR_GITHUB_USERNAME",
