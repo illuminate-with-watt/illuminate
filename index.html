@@ -123,7 +123,7 @@ a{color:inherit}
     <button data-auth="up"><span>I'm a learner<small>Start your first lesson free</small></span><span class="ar">→</span></button>
     <button data-family><span>I'm a parent or teacher<small>Share Pro with up to 6 people</small></span><span class="ar">→</span></button>
    </div>
-   <div class="trust"><span><b data-count="24000">0</b>+ lessons</span><span><b data-count="6">0</b>subjects</span><span><b data-count="8">0</b>exercise types</span><span><b>Free</b>to start</span></div>
+   <div class="trust"><span><b data-count="35000">0</b>+ lessons</span><span><b data-count="6">0</b>subjects</span><span><b data-count="8">0</b>exercise types</span><span><b>Free</b>to start</span></div>
   </div>
   <div class="stage" id="stage">
    <div class="lcard" id="lcard">
@@ -216,7 +216,7 @@ a{color:inherit}
 </style>
 <section class="band catalog" id="catalog"><div class="wash" data-wash="mix"></div><canvas id="traceCv" aria-hidden="true"></canvas><div class="wrap">
  <span class="chipm"><i></i>Subjects & sections</span>
- <h2 style="margin-top:14px">Six subjects, <em>4,000+ lessons each</em></h2>  <p class="lede">Each subject is a path of sections. Learn every step, or take a test to skip a section you already know. Finish them all, then earn a certificate on the final test.</p>
+ <h2 style="margin-top:14px">Six subjects, <em>5,800+ lessons each</em></h2>  <p class="lede">Each subject is made of sections. Take several at once, in any order, or test out of one you already know. Finish them all, then earn a certificate on the final test.</p>
  <div class="ctabs" id="ctabs"></div>
  <div class="cpanel" id="cpanel"></div>
 </div></section>
@@ -292,7 +292,7 @@ a{color:inherit}
  <span class="chipm"><i></i>By the numbers</span>
  <h2 style="margin-top:14px">Real courses, <em>real depth</em></h2>
  <p class="lede">Every subject is open to everyone, with no prerequisites. Similar courses are combined into single sections, and new questions are generated for every lesson and test.</p>
- <div class="cstats"><div><b data-count="56">0</b><span>sections across six subjects</span></div><div><b data-count="4000">0</b><span>+ lessons in every subject</span></div><div><b data-count="7">0</b><span>guides, led by Watt</span></div><div><b data-count="8">0</b><span>exercise types</span></div></div>
+ <div class="cstats"><div><b data-count="56">0</b><span>sections across six subjects</span></div><div><b data-count="5800">0</b><span>+ lessons in every subject</span></div><div><b data-count="7">0</b><span>guides, led by Watt</span></div><div><b data-count="8">0</b><span>exercise types</span></div></div>
  <div class="marquee"><div class="mtrack" id="mtrack"></div></div>
 </div></section>
 
@@ -671,7 +671,7 @@ main.center{padding:24px clamp(14px,3vw,40px) 120px;min-width:0}
 .secCard{flex:none;width:210px;scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;text-align:left;padding:14px;border-radius:18px;border:1.5px solid var(--line);background:var(--card);cursor:pointer}
 .secCard small{font:600 10px var(--mono);color:var(--muted)}.secCard b{font:400 22px/1.05 var(--serif)}.secCard em{font-style:normal;font-size:12px;color:var(--muted)}
 .secCard .bar{display:block;width:100%;height:8px}.secCard.s-done{border-color:color-mix(in srgb,var(--c) 45%,var(--line))}.secCard.s-cur{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 18%,transparent)}
-.secCard.s-locked{opacity:.75}.secCard.sel{background:color-mix(in srgb,var(--c) 9%,var(--card))}
+.secCard.s-locked{opacity:.75}.secCard.s-new{border-style:dashed}.courseBar .cbLab{flex:none;align-self:center;font:600 11px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-right:4px}.courseBar small.cbp{display:block;font-size:11px;font-weight:500;opacity:.75;overflow:hidden;text-overflow:ellipsis}.courseBar button{min-height:52px}.secCard.sel{background:color-mix(in srgb,var(--c) 9%,var(--card))}
 .secCard.secFinal{background:linear-gradient(135deg,#0d2f7a,#1f5fd6);color:#fff;border:0}.secCard.secFinal small,.secCard.secFinal em{color:#ffe08a}
 .secPanel{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:8px 0 6px;padding:20px 22px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(135deg,color-mix(in srgb,var(--c) 10%,var(--card)),var(--card))}
 .secPanel small{font:600 11px var(--mono);color:var(--muted)}.secPanel h2{font-size:clamp(30px,3.4vw,40px)}.secPanel p{margin:6px 0 0;color:var(--muted);max-width:44em}.secPanel .comb{font-size:13px}
@@ -1923,17 +1923,22 @@ const COURSE_TITLES={};for(const v of Object.values(COURSES))for(const c of v)CO
 const lookC=m=>CONTENT[m]||CONTENT[m.replace(/^ROP /,'')];
 const ALL=[],BYID={},SUBJ={};
 const NODES=[{t:'lesson',n:5},{t:'lesson',n:5},{t:'lesson',n:5},{t:'chest',n:1},{t:'lesson',n:5},{t:'lesson',n:5},{t:'review',n:1}];
-const UNIT_STEPS=NODES.reduce((a,b)=>a+b.n,0),UNIT_LESSONS=UNIT_STEPS-1,CHEST_AT=15,MIN_LESSONS=4000;
+const UNIT_STEPS=NODES.reduce((a,b)=>a+b.n,0),UNIT_LESSONS=UNIT_STEPS-1,CHEST_AT=15,MIN_LESSONS=5800,OLD_MIN_LESSONS=4000;
 for(const S of SUBJECTS){const defs=SECTION_DEFS[S.id],U=Math.ceil(MIN_LESSONS/(UNIT_LESSONS*defs.length));
  const secs=defs.map((d,i)=>{const id=S.id+'-'+d.t.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');const content={q:[],p:[],t:[],s:[]},members=[],seen=new Set();
   for(const m of d.m){const c=lookC(m);if(!c||seen.has(c))continue;seen.add(c);content.q.push(...c.q);content.p.push(...c.p);if(c.t)content.t.push(...c.t);if(c.s)content.s.push(...c.s);const ttl=COURSE_TITLES[m]||COURSE_TITLES['ROP '+m];if(ttl&&!members.includes(ttl))members.push(ttl);}
   const o={id,subj:S.id,S,title:d.t,level:d.l,desc:d.d,skills:d.k,members,content,idx:i,units:U};ALL.push(o);BYID[id]=o;return o;});
  const SPS=U*UNIT_STEPS;SUBJ[S.id]={S,secs,U,SPS,steps:SPS*secs.length,lessons:U*UNIT_LESSONS*secs.length};}
 const subjOf=id=>SUBJECTS.find(s=>s.id===id);
-function posOf(sj,g){const X=SUBJ[sj];g=Math.max(0,Math.min(g,X.steps-1));const si=Math.floor(g/X.SPS);let r=g-si*X.SPS;const ui=Math.floor(r/UNIT_STEPS);r-=ui*UNIT_STEPS;let ni=0;while(r>=NODES[ni].n){r-=NODES[ni].n;ni++;}return{si,ui,ni,lv:r};}
-const stepStart=(sj,si,ui,ni)=>si*SUBJ[sj].SPS+ui*UNIT_STEPS+NODES.slice(0,ni).reduce((a,b)=>a+b.n,0);
+/* Each section (course) keeps its own progress, so learners can take several at once. */
+const secStep=s=>(P&&P.sp&&P.sp[s.id||s])||0;
+const secDone=s=>{const o=s.id?s:BYID[s];return secStep(o)>=SUBJ[o.subj].SPS;};
+function posIn(sj,g){const X=SUBJ[sj];g=Math.max(0,Math.min(g,X.SPS-1));const ui=Math.floor(g/UNIT_STEPS);let r=g-ui*UNIT_STEPS;let ni=0;while(r>=NODES[ni].n){r-=NODES[ni].n;ni++;}return{ui,ni,lv:r};}
+const stepStart=(sj,si,ui,ni)=>ui*UNIT_STEPS+NODES.slice(0,ni).reduce((a,b)=>a+b.n,0);
 const lessonsDone=(sj,g)=>{const r=g%UNIT_STEPS;return Math.floor(g/UNIT_STEPS)*UNIT_LESSONS+r-(r>CHEST_AT?1:0);};
-const pathOf=sj=>(P&&P.path&&P.path[sj])||0;
+const pathOf=sj=>P?SUBJ[sj].secs.reduce((a,s)=>a+Math.min(secStep(s),SUBJ[sj].SPS),0):0;
+const subjLessons=sj=>SUBJ[sj].secs.reduce((a,s)=>a+lessonsDone(sj,Math.min(secStep(s),SUBJ[sj].SPS)),0);
+const pathPos=sj=>{const X=SUBJ[sj];let m=0;X.secs.forEach((s,i)=>{if(secStep(s)>0||(P.taking||[]).includes(s.id))m=i;});return m;};
 
 /* ================= STORAGE ================= */
 const KEY='illuminate.v1';let DB={};
@@ -1941,8 +1946,11 @@ try{DB=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){DB={};}
 DB.users=DB.users||{};DB.prog=DB.prog||{};DB.family=DB.family||{};
 const save=()=>{if(P)P._t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}queuePush();};
 let ME=null,P=null,PENDING_PROMO=null,PENDING_CHECKOUT=null;
-function freshProg(name){return{name,xp:0,weekXp:0,week:weekId(),league:0,lumens:500,hearts:5,heartTs:Date.now(),streak:0,best:0,lastDay:null,freezes:1,goal:20,todayXp:0,today:dayStr(),courses:[],current:null,done:{},legend:{},subjects:[],cur:null,path:{},certs:{},tests:{},mistakes:[],quests:null,month:null,fquest:null,ach:[],boostUntil:0,hist:{},owned:[],outfit:null,lessons:0,perfects:0,sound:true,joined:dayStr(),mins:0,friends:[],hue:215,pro:null,redeemed:[],lostStreak:null,repairMonth:null,speedDay:null,speedBest:0,storyDay:null,storiesDone:[],adCount:0,remind:{on:false,time:'19:00',last:null},legendCount:0,stories:0};}
-function migrate(p,name){const f=freshProg(name);const o=Object.assign(f,p);if(p&&p.dew!==undefined&&p.lumens===undefined)o.lumens=p.dew;delete o.dew;if(!o.path||typeof o.path!=='object')o.path={};if(!o.certs)o.certs={};if(!o.tests)o.tests={};if(!Array.isArray(o.subjects)||!o.subjects.length){o.subjects=[...new Set((o.courses||[]).map(id=>String(id).split('-')[0]).filter(s=>SUBJ[s]))];}if(!SUBJ[o.cur])o.cur=String(o.current||'').split('-')[0];if(!SUBJ[o.cur])o.cur=o.subjects[0]||null;return o;}
+function freshProg(name){return{name,xp:0,weekXp:0,week:weekId(),league:0,lumens:500,hearts:5,heartTs:Date.now(),streak:0,best:0,lastDay:null,freezes:1,goal:20,todayXp:0,today:dayStr(),courses:[],current:null,done:{},legend:{},subjects:[],cur:null,path:{},sp:{},taking:[],curSec:null,certs:{},tests:{},mistakes:[],quests:null,month:null,fquest:null,ach:[],boostUntil:0,hist:{},owned:[],outfit:null,lessons:0,perfects:0,sound:true,joined:dayStr(),mins:0,friends:[],hue:215,pro:null,redeemed:[],lostStreak:null,repairMonth:null,speedDay:null,speedBest:0,storyDay:null,storiesDone:[],adCount:0,remind:{on:false,time:'19:00',last:null},legendCount:0,stories:0};}
+function migrate(p,name){const f=freshProg(name);const o=Object.assign(f,p);if(p&&p.dew!==undefined&&p.lumens===undefined)o.lumens=p.dew;delete o.dew;if(!o.path||typeof o.path!=='object')o.path={};if(!o.certs)o.certs={};if(!o.tests)o.tests={};if(!Array.isArray(o.subjects)||!o.subjects.length){o.subjects=[...new Set((o.courses||[]).map(id=>String(id).split('-')[0]).filter(s=>SUBJ[s]))];}if(!SUBJ[o.cur])o.cur=String(o.current||'').split('-')[0];if(!SUBJ[o.cur])o.cur=o.subjects[0]||null;
+ if(!p||!p.sp||typeof p.sp!=='object'){o.sp={};for(const [sj,g] of Object.entries(o.path||{})){const X=SUBJ[sj];if(!X||!g)continue;const oS=Math.ceil(OLD_MIN_LESSONS/(UNIT_LESSONS*X.secs.length))*UNIT_STEPS;X.secs.forEach((s,i)=>{const r=Math.max(0,Math.min(oS,g-i*oS));if(r>=oS)o.sp[s.id]=X.SPS;else if(r>0)o.sp[s.id]=r;});}}
+ if(!p||!Array.isArray(p.taking)){o.taking=[];for(const sj of o.subjects){const X=SUBJ[sj];if(!X)continue;const s=X.secs.find(s=>(o.sp[s.id]||0)>0&&(o.sp[s.id]||0)<X.SPS)||X.secs.find(s=>(o.sp[s.id]||0)<X.SPS);if(s)o.taking.push(s.id);}}
+ o.taking=o.taking.filter(id=>BYID[id]);if(!BYID[o.curSec])o.curSec=o.taking.find(id=>BYID[id].subj===o.cur)||o.taking[0]||null;return o;}
 
 /* ================= THEME & SOUND ================= */
 const root=document.documentElement;
@@ -2055,9 +2063,9 @@ const ACH=[
  {id:'x2000',n:'Megawatt',d:'Earn 2,000 XP',f:()=>P.xp>=2000,c:'#1f5fd6'},
  {id:'perf',n:'Flawless',d:'Finish 5 perfect lessons',f:()=>P.perfects>=5,c:'#22b8a5'},
  {id:'multi',n:'Polymath',d:'Start 3 subjects',f:()=>P.subjects.length>=3,c:'#5a50d8'},
- {id:'unit',n:'Unit Champion',d:'Complete any unit',f:()=>Object.values(P.path).some(v=>v>=UNIT_STEPS),c:'#b0469c'},
+ {id:'unit',n:'Unit Champion',d:'Complete any unit',f:()=>Object.values(P.sp).some(v=>v>=UNIT_STEPS),c:'#b0469c'},
  {id:'legend',n:'Legendary',d:'Pass a legendary level',f:()=>P.legendCount>=1,c:'#c98a10'},
- {id:'course',n:'Section Complete',d:'Complete a whole section',f:()=>Object.entries(P.path).some(([s,v])=>SUBJ[s]&&v>=SUBJ[s].SPS),c:'#f6c544'},{id:'cert',n:'Certified',d:'Earn a subject certificate',f:()=>Object.values(P.certs).some(c=>c.passed),c:'#1f5fd6'},
+ {id:'course',n:'Section Complete',d:'Complete a whole section',f:()=>Object.keys(P.sp).some(id=>BYID[id]&&secDone(id)),c:'#f6c544'},{id:'cert',n:'Certified',d:'Earn a subject certificate',f:()=>Object.values(P.certs).some(c=>c.passed),c:'#1f5fd6'},
  {id:'friend',n:'Better Together',d:'Follow 3 friends',f:()=>P.friends.length>=3,c:'#0f9fb3'},
  {id:'story',n:'Storyteller',d:'Read 3 stories',f:()=>P.stories>=3,c:'#e8892a'},
  {id:'speed',n:'Quick Thinker',d:'Score 10 in a speed round',f:()=>P.speedBest>=10,c:'#e5484d'},
@@ -2182,10 +2190,10 @@ function endLesson(failed){clearInterval(TIMER);const secs=Math.round((Date.now(
  let xp=10,title='Lesson complete!',extra='';
  if(L.mode==='final'){finishFinal();return;}
  let notes=[];
- if(L.mode==='lesson'){xp=L.kind==='review'?20:10;if(L.replay)xp=Math.round(xp*.5)+2;else if(pathOf(L.sj)===L.step){P.path[L.sj]=L.step+1;const X=SUBJ[L.sj],g=L.step+1;if(g%UNIT_STEPS===0){notes.push('Unit complete!');P.lumens+=15;}if(g%X.SPS===0){notes.push(`Section complete: ${X.secs[Math.floor(g/X.SPS)-1].title}! +50 lumens`);P.lumens+=50;}if(g>=X.steps)notes.push(`You finished every ${X.S.name} section. The final test is unlocked!`);extra=notes.join(' ');}}
+ if(L.mode==='lesson'){xp=L.kind==='review'?20:10;if(L.replay)xp=Math.round(xp*.5)+2;else if(secStep(L.c)===L.step){const X=SUBJ[L.sj],g=L.step+1;P.sp[L.c.id]=g;if(g%UNIT_STEPS===0){notes.push('Unit complete!');P.lumens+=15;}if(g>=X.SPS){notes.push(`Section complete: ${L.c.title}! +50 lumens`);P.lumens+=50;}if(g>=X.SPS&&pathOf(L.sj)>=X.steps)notes.push(`You finished every ${X.S.name} section. The final test is unlocked!`);extra=notes.join(' ');}}
  if(L.mode==='legendary'){xp=40;P.legend[L.c.id+':'+L.ui]=true;P.legendCount++;title='Legendary!';P.lumens+=30;extra='+30 lumens';}
- if(L.mode==='sectest'){xp=25;const X=SUBJ[L.sj];P.path[L.sj]=Math.max(pathOf(L.sj),(L.si+1)*X.SPS);SELSEC[L.sj]=Math.min(X.secs.length-1,L.si+1);P.lumens+=20;title='Section passed!';extra=`You tested out of ${L.c.title}. +20 lumens`+(P.path[L.sj]>=X.steps?' · The final test is unlocked!':'');}
- if(L.mode==='placement'){const X=SUBJ[L.sj],si=acc>=85?Math.min(2,X.secs.length-1):acc>=60?1:0;P.path[L.sj]=Math.max(pathOf(L.sj),si*X.SPS);SELSEC[L.sj]=si;xp=10;title='Placement done!';extra=`You start in Section ${si+1}: ${X.secs[si].title}`;}
+ if(L.mode==='sectest'){xp=25;const X=SUBJ[L.sj];P.sp[L.c.id]=X.SPS;P.lumens+=20;title='Section passed!';extra=`You tested out of ${L.c.title}. +20 lumens`+(pathOf(L.sj)>=X.steps?' · The final test is unlocked!':'');}
+ if(L.mode==='placement'){const X=SUBJ[L.sj],si=acc>=85?Math.min(2,X.secs.length-1):acc>=60?1:0;X.secs.slice(0,si).forEach(s=>{P.sp[s.id]=X.SPS;});takeCourse(X.secs[si]);xp=10;title='Placement done!';extra=`You start in Section ${si+1}: ${X.secs[si].title}`;}
  if(L.mode==='speed'){xp=Math.max(5,L.right*2);title=`Speed round: ${L.right}`;P.speedBest=Math.max(P.speedBest,L.right);P.speedDay=dayStr();bumpQuest('speed',1);extra=`Best: ${P.speedBest}`;}
  if(L.mode==='general'||L.mode==='mistakes'){title='Practice complete!';}
  if(L.mode==='story'){title='Story complete!';xp=15;}
@@ -2323,6 +2331,7 @@ function vProfile(V){const t=new Date(),days=[];for(let i=27;i>=0;i--)days.push(
   <div class="setrow"><span>Sound effects</span><button class="toggle ${P.sound?'on':''}" id="ssnd" aria-label="Sound effects" aria-pressed="${P.sound}"></button></div>
   <div class="setrow"><span>Dark mode</span><button class="toggle ${isDark()?'on':''}" id="sdark" aria-label="Dark mode" aria-pressed="${isDark()}"></button></div>
   <div class="setrow"><span>Subscription</span><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><small style="color:var(--muted)">${esc(proLabel())}</small><button class="btn ghost" data-go="pro" style="min-height:40px">Manage</button></span></div>
+  <div class="setrow"><span>Delete account<small style="display:block;color:var(--muted);font-weight:500;font-size:12px">Permanently erase your account and progress</small></span><button class="btn ghost" id="sdel" style="color:var(--bad)">Delete…</button></div>
   <div class="setrow" style="border:0"><button class="btn ghost" id="slo">Sign out</button><button class="btn bad" id="sreset">Reset progress</button></div></div>`;
  $('#sg').onchange=e=>{P.goal=+e.target.value;save();paintStats();};$('#ssnd').onclick=e=>{P.sound=!P.sound;save();e.currentTarget.classList.toggle('on',P.sound);};
  $('#sdark').onclick=()=>{applyTheme(isDark()?'light':'dark');go('profile');};$('#sname').onchange=e=>{P.name=e.target.value.trim()||P.name;DB.users[ME].name=P.name;save();};
@@ -2330,7 +2339,7 @@ function vProfile(V){const t=new Date(),days=[];for(let i=27;i>=0;i--)days.push(
  $('#srm').onclick=e=>{P.remind.on=!P.remind.on;P.remind.last=null;e.currentTarget.classList.toggle('on',P.remind.on);save();if(P.remind.on){try{Notification.requestPermission().catch(()=>{});}catch(err){}toast(`${sm(IC.bell,24)} Watt will remind you at ${esc(P.remind.time)} if today’s goal isn’t met`);}};
  $('#slo').onclick=logout;
  $('#sreset').onclick=()=>{modal(`<div class="ch">${charSVG('watt','sad')}</div><h2>Reset everything?</h2><p class="sub" style="text-align:center">Your XP, streak, courses and achievements will be erased. Pro stays active. This can’t be undone.</p><div style="display:grid;gap:10px"><button class="btn bad" id="rsYes">Yes, reset</button><button class="btn ghost" data-close>Cancel</button></div>`);$('#rsYes').onclick=()=>{const pro=P.pro,red=P.redeemed;DB.prog[ME]=freshProg(P.name);DB.prog[ME].pro=pro;DB.prog[ME].redeemed=red;save();closeModal();login(ME,true);};};
- V.onclick=e=>{const c=e.target.closest('[data-sjp]');if(c){P.cur=c.dataset.sjp;save();go('learn');}const ce=e.target.closest('[data-cert]');if(ce)showCert(ce.dataset.cert);};$('#pEdit').onclick=()=>openBuilder();$('#sBulb').onclick=()=>openBuilder();$('#sPw').onclick=changePassword;}
+ V.onclick=e=>{const c=e.target.closest('[data-sjp]');if(c){P.cur=c.dataset.sjp;save();go('learn');}const ce=e.target.closest('[data-cert]');if(ce)showCert(ce.dataset.cert);};$('#pEdit').onclick=()=>openBuilder();$('#sBulb').onclick=()=>openBuilder();$('#sPw').onclick=changePassword;$('#sdel').onclick=deleteAccount;}
 
 /* ================= WATT CHAT ================= */
 const SUGG=['What should I take after Algebra II?','Recommend an engineering course','How much is Pro?','How do streaks work?','What is AP Biology?','Give me a study tip'];
@@ -2407,25 +2416,24 @@ const unitFocus=(sec,u)=>{const K=sec.skills;return u===0?[K[0]]:[K[u%K.length],
 function unitName(sec,u){if(u===0)return 'Getting started';if(u%6===5)return 'Mixed review';const f=[...new Set(unitFocus(sec,u))];return f.map(k=>G[k].n).join(' & ');}
 function buildNodeLesson(sec,ui,ni,lv){const t=NODES[ni].t;if(t==='review')return makeItems(sec,12,{d:3,share:.3,maxMatch:2});return makeItems(sec,8,{focus:unitFocus(sec,ui),d:1+lv,share:ui===0?.55:Math.max(.15,.35-lv*.04)});}
 
-/* ================= LEARN (subject path) ================= */
-const SELSEC={};
-function subjectBar(cur){return `<div class="courseBar">${P.subjects.map(s=>{const S=subjOf(s);return `<button class="${s===cur?'on':''}" style="--c:${S.c}" data-sj="${s}"><span class="mini">${charSVG(S.mate)}</span><span>${S.name}</span></button>`;}).join('')}<button data-go="courses" aria-label="Add a subject"><span style="font-size:22px;padding-left:8px">+</span><span>Add subject</span></button></div>`;}
+/* ================= LEARN (take several sections at once) ================= */
+function takeCourse(sec){P.taking=P.taking||[];if(!P.taking.includes(sec.id))P.taking.push(sec.id);if(!P.subjects.includes(sec.subj))P.subjects.push(sec.subj);P.curSec=sec.id;P.cur=sec.subj;}
+function dropCourse(sec){P.taking=P.taking.filter(x=>x!==sec.id);save();toast(`${esc(sec.title)} removed from Taking now. Your progress is saved.`);go('learn');}
+function takingBar(cur){return `<div class="courseBar"><span class="cbLab">Taking now</span>${P.taking.map(id=>{const s=BYID[id],pr=Math.min(1,secStep(s)/SUBJ[s.subj].SPS);return `<button class="${id===cur?'on':''}" style="--c:${s.S.c}" data-cs="${id}" title="${esc(s.title)} · ${s.S.name}"><span class="mini">${charSVG(s.S.mate)}</span><span>${esc(s.title)}<small class="cbp">${s.S.name} · ${pr>=1?'Complete':Math.floor(pr*100)+'%'}</small></span></button>`;}).join('')}<button data-go="courses" aria-label="Add a section"><span style="font-size:22px;padding-left:8px">+</span><span>Add a section</span></button></div>`;}
 function vLearn(V){
- if(!P.subjects.length){V.innerHTML=`<div class="done">${charSVG('watt','think')}<h2 style="color:var(--ink)">Pick a subject to begin</h2><button class="btn" data-go="courses">Browse subjects</button></div>`;return;}
- if(!SUBJ[P.cur])P.cur=P.subjects[0];
- const sj=P.cur,X=SUBJ[sj],S=X.S,g=pathOf(sj),fin=g>=X.steps,pos=posOf(sj,g),ld=lessonsDone(sj,g);
- const si=Math.min(X.secs.length-1,SELSEC[sj]??(fin?X.secs.length-1:pos.si)),sec=X.secs[si],secStart=si*X.SPS,secEnd=secStart+X.SPS;
- const cert=P.certs[sj];
- let h=subjectBar(sj)+`<div class="courseHead"><h1>${S.name}</h1></div>
- <div class="meta"><span style="color:${S.c}">${X.secs.length} SECTIONS</span><span>LESSON ${Math.min(ld+1,X.lessons).toLocaleString()} OF ${X.lessons.toLocaleString()}</span><span>${(g/X.steps*100).toFixed(1)}% COMPLETE</span>${cert&&cert.passed?`<span style="color:var(--gold2)">CERTIFIED · ${cert.best}%</span>`:''}</div>
- <div class="bar" style="height:10px;margin-top:12px"><i style="width:${g/X.steps*100}%;background:${S.c}"></i></div>`;
+ if(!P.subjects.length&&!(P.taking||[]).length){V.innerHTML=`<div class="done">${charSVG('watt','think')}<h2 style="color:var(--ink)">Pick a subject to begin</h2><button class="btn" data-go="courses">Browse subjects</button></div>`;return;}
+ let sec=BYID[P.curSec]||BYID[P.taking[0]];if(!sec){const X0=SUBJ[SUBJ[P.cur]?P.cur:P.subjects[0]];sec=X0.secs.find(s=>!secDone(s))||X0.secs[0];}
+ const sj=sec.subj,X=SUBJ[sj],S=X.S,si=sec.idx,g=secStep(sec),fin=pathOf(sj)>=X.steps,secFin=g>=X.SPS,taking=P.taking.includes(sec.id),ld=lessonsDone(sj,Math.min(g,X.SPS)),sld=subjLessons(sj);
+ const cert=P.certs[sj],nDone=X.secs.filter(secDone).length;
+ let h=takingBar(sec.id)+`<div class="courseHead"><h1>${S.name}</h1></div>
+ <div class="meta"><span style="color:${S.c}">${nDone} OF ${X.secs.length} SECTIONS COMPLETE</span><span>${sld.toLocaleString()} OF ${X.lessons.toLocaleString()} LESSONS</span><span>${(pathOf(sj)/X.steps*100).toFixed(1)}% COMPLETE</span>${cert&&cert.passed?`<span style="color:var(--gold2)">CERTIFIED · ${cert.best}%</span>`:''}</div>
+ <div class="bar" style="height:10px;margin-top:12px"><i style="width:${pathOf(sj)/X.steps*100}%;background:${S.c}"></i></div>`;
  if(P.lostStreak)h+=`<div class="banner">${IC.wrench}<span class="t">Your ${P.lostStreak.n}-day streak ended. ${isPro()&&P.repairMonth!==monthStr()?'Pro includes one free repair this month.':'Repair it for 400 lumens.'}</span><button class="btn gold" id="repair" style="min-height:42px">Repair streak</button></div>`;
  if(!isPro()&&P.hearts<5)h+=`<div class="banner" style="border-color:var(--line);background:var(--bg2)">${IC.heart}<span class="t">${P.hearts} hearts left. Next one in ${Math.max(1,Math.ceil((HEART_MS-(Date.now()-P.heartTs))/6e4))} min.</span><button class="btn ghost" data-go="pro" style="min-height:42px">Unlimited with Pro</button></div>`;
- h+=`<h2 style="font-size:30px;margin:24px 0 10px">Sections</h2><div class="secStrip">${X.secs.map((s,i)=>{const st=g>=(i+1)*X.SPS?'done':(i===pos.si&&!fin)?'cur':'locked';const pr=Math.max(0,Math.min(1,(g-i*X.SPS)/X.SPS));return `<button class="secCard s-${st} ${i===si?'sel':''}" data-sec="${i}" style="--c:${S.c}"><small>SECTION ${i+1} · ${esc(s.level.toUpperCase())}</small><b>${esc(s.title)}</b><span class="bar"><i style="width:${pr*100}%;background:${S.c}"></i></span><em>${st==='done'?'Complete':st==='cur'?`${Math.round(pr*100)}% · in progress`:'Locked'}</em></button>`;}).join('')}
+ h+=`<h2 style="font-size:30px;margin:24px 0 4px">Sections</h2><p class="sub" style="margin:0 0 10px">Start any section, in any order, and take as many at once as you like.</p><div class="secStrip">${X.secs.map((s,i)=>{const q=secStep(s),pr=Math.min(1,q/X.SPS),tk=P.taking.includes(s.id),st=pr>=1?'done':(tk||q>0)?'cur':'new';return `<button class="secCard s-${st} ${s===sec?'sel':''}" data-sec="${s.id}" style="--c:${S.c}"><small>SECTION ${i+1} · ${esc(s.level.toUpperCase())}</small><b>${esc(s.title)}</b><span class="bar"><i style="width:${pr*100}%;background:${S.c}"></i></span><em>${st==='done'?'Complete':tk?`${Math.floor(pr*100)}% · taking now`:q>0?`${Math.floor(pr*100)}% · paused`:'Not started'}</em></button>`;}).join('')}
  <button class="secCard secFinal ${fin?'s-cur':'s-locked'}" data-final="1"><small>FINAL TEST</small><b>${S.name} certificate</b><em>${cert&&cert.passed?`Best score ${cert.best}%`:fin?'Ready when you are':'Finish or test out of every section'}</em></button></div>`;
- const secSt=g>=secEnd?'done':g>=secStart?'cur':'locked';
- h+=`<div class="secPanel" style="--c:${S.c}"><div><small>SECTION ${si+1} OF ${X.secs.length}</small><h2>${esc(sec.title)}</h2><p>${esc(sec.desc)}</p>${sec.members.length>1?`<p class="comb">Combines ${sec.members.map(esc).join(' · ')}</p>`:''}<p class="comb">${X.U} units · ${(X.U*UNIT_LESSONS).toLocaleString()} lessons</p></div>
- <div class="acts">${secSt==='done'?`<span class="chipm"><i></i>Section complete</span>`:`<button class="btn gold" data-sectest="${si}">${secSt==='cur'?'Test out of this section':'Skip ahead: take the section test'}</button>`}</div></div>`;
+ h+=`<div class="secPanel" style="--c:${S.c}"><div><small>SECTION ${si+1} OF ${X.secs.length} · LESSON ${Math.min(ld+1,X.U*UNIT_LESSONS).toLocaleString()} OF ${(X.U*UNIT_LESSONS).toLocaleString()}</small><h2>${esc(sec.title)}</h2><p>${esc(sec.desc)}</p>${sec.members.length>1?`<p class="comb">Combines ${sec.members.map(esc).join(' · ')}</p>`:''}<p class="comb">${X.U} units · ${(X.U*UNIT_LESSONS).toLocaleString()} lessons · No prerequisites</p></div>
+ <div class="acts">${secFin?`<span class="chipm"><i></i>Section complete</span>`:`${taking?'':`<button class="btn" data-take="1">Take this section</button>`}<button class="btn gold" data-sectest="${si}">Test out of this section</button>`}${taking?`<button class="btn ghost" data-drop="1">Stop taking</button>`:''}</div></div>`;
  for(let ui=0;ui<X.U;ui++){const uc=[S.c,`color-mix(in srgb, ${S.c} 70%, #0d2f7a)`,`color-mix(in srgb, ${S.c} 60%, #c98a10)`][ui%3];const us=stepStart(sj,si,ui,0),ue=us+UNIT_STEPS,leg=P.legend[sec.id+':'+ui];
   h+=`<div class="unitHead" style="--uc:${uc}"><div><small>SECTION ${si+1} · UNIT ${ui+1}</small><b>${esc(unitName(sec,ui))}</b><small style="opacity:.9">${UNIT_LESSONS} lessons</small></div><div class="acts">${g>=ue?`<button class="btn" data-legend="${ui}" style="${leg?'background:#f6c544;color:#2b1d00':''}">${sm(IC.crown,20)}${leg?'Legendary':'Go legendary'}</button>`:''}<button class="btn" data-guide="${ui}">${sm(IC.bookW,20)}Guide</button></div></div><div class="path" style="--uc:${uc}">`;
   NODES.forEach((n,ni)=>{const a=us+NODES.slice(0,ni).reduce((x,y)=>x+y.n,0),b=a+n.n,st=g>=b?'done':g>=a?'cur':'locked',off=[0,-70,-100,-60,0,60,0][ni]*(ui%2?-1:1);
@@ -2433,21 +2441,22 @@ function vLearn(V){
    const lv=st==='cur'&&n.n>1?g-a:st==='done'?n.n:0;
    h+=`<button class="node ${st} ${n.t==='review'&&leg?'legend':''}" style="--o:${off}px" data-node="${ui}:${ni}" aria-label="${n.t} ${ni+1} of unit ${ui+1}, ${st}">${icon}${st==='cur'?`<span class="start">${g===0?'Start':n.t==='chest'?'Open':n.t==='review'?'Unit review':`Lesson ${lv+1} of ${n.n}`}</span>`:''}${n.n>1&&st!=='locked'?`<span class="lvl">${lv}/${n.n}</span>`:''}</button>`;});
   h+=`<div class="pathMate" style="${ui%2?'left':'right'}:4%;top:70px">${charSVG(ui%3===1?'watt':S.mate,ui%3===2?'cheer':'happy')}</div></div>`;}
- if(si<X.secs.length-1)h+=`<div class="done" style="padding:20px 0"><button class="btn ghost" data-sec="${si+1}">Next: Section ${si+2} · ${esc(X.secs[si+1].title)} →</button></div>`;
  V.innerHTML=h;
  const rp2=$('#repair');if(rp2)rp2.onclick=repairStreak;
- V.onclick=e=>{const b=e.target.closest('[data-node],[data-sec],[data-sj],[data-sectest],[data-final],[data-guide],[data-legend]');if(!b)return;const d=b.dataset;
-  if(d.sj){P.cur=d.sj;save();go('learn');return;}
-  if(d.sec!==undefined){SELSEC[sj]=+d.sec;go('learn');return;}
+ V.onclick=e=>{const b=e.target.closest('[data-node],[data-sec],[data-cs],[data-sectest],[data-final],[data-guide],[data-legend],[data-take],[data-drop]');if(!b)return;const d=b.dataset;
+  if(d.cs||d.sec){const s=BYID[d.cs||d.sec];P.curSec=s.id;P.cur=s.subj;save();go('learn');scrollTo(0,0);return;}
+  if(d.take){takeCourse(sec);save();checkAch();toast(`${sm(IC.star,24)} Added ${esc(sec.title)} to Taking now`);go('learn');return;}
+  if(d.drop){dropCourse(sec);return;}
   if(d.final){finalGate(sj);return;}
   if(d.sectest!==undefined){sectionTestIntro(sj,+d.sectest);return;}
   if(d.guide!==undefined){guide(sec,+d.guide);return;}
   if(d.legend!==undefined){legendary(sec,+d.legend);return;}
   if(d.node){const [ui,ni]=d.node.split(':').map(Number);nodeClick(sj,si,ui,ni);}};
- if(si===pos.si&&!fin)requestAnimationFrame(()=>{const c=$('#view .node.cur');if(c)c.scrollIntoView({block:'center'});});}
-function nodeClick(sj,si,ui,ni){const g=pathOf(sj),a=stepStart(sj,si,ui,ni),n=NODES[ni],b=a+n.n,sec=SUBJ[sj].secs[si];
- if(g<a){toast(`${sm(IC.lock,24)} Locked. Keep going, or take the section test to skip ahead.`);return;}
- if(n.t==='chest'){if(g>=b){toast(`${sm(IC.chest,24)} You already opened this chest`);return;}const amt=20+(Math.random()*20|0);P.lumens+=amt;P.path[sj]=g+1;save();sfx.coin();confetti();modal(`<div class="ch">${charSVG(sec.S.mate,'cheer')}</div><h2>Treasure!</h2><p style="text-align:center;font-size:20px;font-weight:700;color:var(--blue);display:flex;gap:8px;justify-content:center;align-items:center">${sm(IC.lumen,30)} +${amt} lumens</p><button class="btn" style="width:100%" data-close>Nice!</button>`);go('learn');return;}
+ if(g>0&&!secFin)requestAnimationFrame(()=>{const c=$('#view .node.cur');if(c)c.scrollIntoView({block:'center'});});}
+function nodeClick(sj,si,ui,ni){const sec=SUBJ[sj].secs[si],g=secStep(sec),a=stepStart(sj,si,ui,ni),n=NODES[ni],b=a+n.n;
+ if(g<a){toast(`${sm(IC.lock,24)} Finish the lessons before this one, or test out of the section.`);return;}
+ if(!P.taking.includes(sec.id)){takeCourse(sec);save();}
+ if(n.t==='chest'){if(g>=b){toast(`${sm(IC.chest,24)} You already opened this chest`);return;}const amt=20+(Math.random()*20|0);P.lumens+=amt;P.sp[sec.id]=g+1;save();sfx.coin();confetti();modal(`<div class="ch">${charSVG(sec.S.mate,'cheer')}</div><h2>Treasure!</h2><p style="text-align:center;font-size:20px;font-weight:700;color:var(--blue);display:flex;gap:8px;justify-content:center;align-items:center">${sm(IC.lumen,30)} +${amt} lumens</p><button class="btn" style="width:100%" data-close>Nice!</button>`);go('learn');return;}
  if(!isPro()&&P.hearts<=0){outOfHearts();return;}
  const replay=g>=b,lv=replay?ri(0,n.n-1):g-a;
  L=newL({c:sec,sj,si,ui,ni,step:g,replay,kind:n.t,items:buildNodeLesson(sec,ui,ni,lv)});openLesson();}
@@ -2463,11 +2472,10 @@ function guide(sec,u){const C=sec.content,f=[...new Set(unitFocus(sec,u))];
 
 /* ================= TESTS ================= */
 function sectionTestIntro(sj,si){const sec=SUBJ[sj].secs[si],tries=(P.tests||{})[sec.id]||0;
- modal(`<div class="ch">${charSVG(sec.S.mate,'think')}</div><h2>Section test</h2><p class="sub" style="text-align:center">Pass a 15-question test on <b>${esc(sec.title)}</b> to complete ${si>pathPos(sj)?'every section up to and including it':'this section'} and unlock what comes next. Three mistakes ends the test. You can retake it as often as you like, and the questions change every time.</p>${tries?`<p class="note">Attempts so far: ${tries}</p>`:''}<div style="display:grid;gap:10px"><button class="btn gold" id="stGo">Start test</button><button class="btn ghost" data-close>Not now</button></div>`);
+ modal(`<div class="ch">${charSVG(sec.S.mate,'think')}</div><h2>Section test</h2><p class="sub" style="text-align:center">Pass a 15-question test on <b>${esc(sec.title)}</b> to mark it complete. Other sections aren’t affected. Three mistakes ends the test. You can retake it as often as you like, and the questions change every time.</p>${tries?`<p class="note">Attempts so far: ${tries}</p>`:''}<div style="display:grid;gap:10px"><button class="btn gold" id="stGo">Start test</button><button class="btn ghost" data-close>Not now</button></div>`);
  $('#stGo').onclick=()=>{closeModal();P.tests=P.tests||{};P.tests[sec.id]=tries+1;save();L=newL({c:sec,sj,si,items:makeItems(sec,15,{d:3,share:.3,maxMatch:0}),mode:'sectest',practice:true,maxWrong:3});openLesson();};}
-const pathPos=sj=>posOf(sj,pathOf(sj)).si;
 function finalGate(sj){const X=SUBJ[sj],c=P.certs[sj];
- if(pathOf(sj)<X.steps){modal(`<div class="ch">${charSVG(X.S.mate,'think')}</div><h2>Final test</h2><p class="sub" style="text-align:center">The ${X.S.name} final test unlocks once every section is complete. Finish the path, or take each section’s test to skip ahead.</p><p class="note">${X.secs.filter((_,i)=>pathOf(sj)>=(i+1)*X.SPS).length} of ${X.secs.length} sections complete</p><button class="btn" style="width:100%" data-close>Got it</button>`);return;}
+ if(pathOf(sj)<X.steps){modal(`<div class="ch">${charSVG(X.S.mate,'think')}</div><h2>Final test</h2><p class="sub" style="text-align:center">The ${X.S.name} final test unlocks once every section is complete. Finish each section, or test out of the ones you already know.</p><p class="note">${X.secs.filter(secDone).length} of ${X.secs.length} sections complete</p><button class="btn" style="width:100%" data-close>Got it</button>`);return;}
  modal(`<div class="ch">${charSVG('watt','cheer',OUTFITS.grad.svg)}</div><h2>${X.S.name} final test</h2><p class="sub" style="text-align:center">30 questions drawn from all ${X.secs.length} sections. Score 80% or higher to earn your Illuminate certificate. No hearts, no time limit. Retake it anytime; you’ll get different questions each time.</p>${c?`<p class="note">Best score: ${c.best}% · attempts: ${c.attempts}</p>`:''}<div style="display:grid;gap:10px"><button class="btn gold" id="ftGo">Start final test</button>${c&&c.passed?`<button class="btn ghost" id="ftCert">View certificate</button>`:''}</div>`);
  $('#ftGo').onclick=()=>{closeModal();const items=[];for(let i=0;i<30;i++){const s=X.secs[i%X.secs.length===i?i:ri(0,X.secs.length-1)];items.push(...makeItems(s,1,{d:4,share:.3,maxMatch:0}));}L=newL({c:X.secs[0],sj,items:shuffle(items),mode:'final',practice:true});openLesson();};
  const vc=$('#ftCert');if(vc)vc.onclick=()=>showCert(sj);}
@@ -2510,17 +2518,17 @@ async function certImage(sj){const c=P.certs[sj],S=subjOf(sj),W=1600,H=1130,cv=d
  $('#cOut').innerHTML=`<p class="note">If the download didn’t start, press and hold (or right-click) the image to save it.</p><img src="${url}" alt="Your ${esc(S.name)} certificate" style="width:100%;border-radius:12px;border:1px solid var(--line)">`;}
 
 /* ================= SUBJECTS (catalog) ================= */
-function enrollSubject(sj,si){if(!P.subjects.includes(sj))P.subjects.push(sj);P.cur=sj;if(si!==undefined)SELSEC[sj]=si;save();checkAch();}
+function enrollSubject(sj,si){const X=SUBJ[sj];const s=si!==undefined?X.secs[si]:(X.secs.find(s=>P.taking.includes(s.id)&&!secDone(s))||X.secs.find(s=>secStep(s)>0&&!secDone(s))||X.secs.find(s=>!secDone(s))||X.secs[0]);takeCourse(s);save();checkAch();}
 function vCourses(V){let tab=pendingSubj||SUBJECTS[0].id;pendingSubj=null;
  const draw=()=>{const X=SUBJ[tab],S=X.S,on=P.subjects.includes(tab),g=pathOf(tab);
-  V.innerHTML=`<h1 class="pageH">Subjects</h1><p class="sub">Six subjects, each with 4,000+ lessons. Start one, or take a section test to skip what you already know.</p>
+  V.innerHTML=`<h1 class="pageH">Subjects</h1><p class="sub">Six subjects, each with 5,800+ lessons. Take as many sections as you like at the same time, in any order, or test out of what you already know.</p>
   <div class="catTabs">${SUBJECTS.map(s=>`<button style="--c:${s.c}" class="${tab===s.id?'on':''}" data-t="${s.id}">${s.name}</button>`).join('')}</div>
   <div class="secPanel" style="--c:${S.c}"><div style="display:flex;gap:16px;align-items:center"><div style="width:90px;flex:none">${charSVG(S.mate,'cheer')}</div><div><small>${X.secs.length} SECTIONS · ${X.lessons.toLocaleString()} LESSONS</small><h2>${S.name}</h2><p>${S.blurb}</p></div></div><div class="acts"><button class="btn ${on?'':'gold'}" data-start="${tab}">${on?`Continue · ${(g/X.steps*100).toFixed(1)}%`:'Start '+S.name}</button></div></div>
-  <div class="clist">${X.secs.map((c,i)=>`<div class="course" style="--c:${S.c}"><span class="tag">SECTION ${i+1} · ${esc(c.level.toUpperCase())}</span><h3>${esc(c.title)}</h3><p>${esc(c.desc)}</p>${c.members.length>1?`<small style="color:var(--muted);font-size:12px">Combines ${c.members.map(esc).join(' · ')}</small>`:''}<div class="row"><button class="btn" data-open="${i}">${on?'Go to section':'Start here'}</button><button class="btn ghost" data-info="${c.id}">Details</button></div></div>`).join('')}</div>`;};
+  <div class="clist">${X.secs.map((c,i)=>`<div class="course" style="--c:${S.c}"><span class="tag">SECTION ${i+1} · ${esc(c.level.toUpperCase())}</span><h3>${esc(c.title)}</h3><p>${esc(c.desc)}</p>${c.members.length>1?`<small style="color:var(--muted);font-size:12px">Combines ${c.members.map(esc).join(' · ')}</small>`:''}<div class="row"><button class="btn" data-open="${i}">${P.taking.includes(c.id)?'Continue':secDone(c)?'Review':'Take this section'}</button><button class="btn ghost" data-info="${c.id}">Details</button></div></div>`).join('')}</div>`;};
  draw();
  V.onclick=e=>{const t=e.target.closest('[data-t]');if(t){tab=t.dataset.t;draw();return;}const s=e.target.closest('[data-start]');if(s){enrollSubject(s.dataset.start);go('learn');return;}
   const o=e.target.closest('[data-open]');if(o){enrollSubject(tab,+o.dataset.open);go('learn');return;}const i=e.target.closest('[data-info]');if(i)courseInfo(BYID[i.dataset.info]);};}
-function courseInfo(c){const X=SUBJ[c.subj];modal(`<div class="ch">${charSVG(c.S.mate)}</div><h2 style="font-size:34px">${esc(c.title)}</h2><div class="meta" style="justify-content:center"><span style="color:${c.S.c}">${c.S.name.toUpperCase()}</span><span>SECTION ${c.idx+1}</span><span>${esc(c.level.toUpperCase())}</span><span>${(X.U*UNIT_LESSONS).toLocaleString()} LESSONS</span></div><p style="font-size:15px">${esc(c.desc)}</p>${c.members.length>1?`<p style="font-size:14px;color:var(--muted)">Combines ${c.members.map(esc).join(', ')} into one section.</p>`:''}<p style="font-size:14px;color:var(--muted)">Open to everyone. No prerequisites.</p><button class="btn" style="width:100%" id="ciGo">${P?'Go to this section':'Start free'}</button>`);
+function courseInfo(c){const X=SUBJ[c.subj];modal(`<div class="ch">${charSVG(c.S.mate)}</div><h2 style="font-size:34px">${esc(c.title)}</h2><div class="meta" style="justify-content:center"><span style="color:${c.S.c}">${c.S.name.toUpperCase()}</span><span>SECTION ${c.idx+1}</span><span>${esc(c.level.toUpperCase())}</span><span>${(X.U*UNIT_LESSONS).toLocaleString()} LESSONS</span></div><p style="font-size:15px">${esc(c.desc)}</p>${c.members.length>1?`<p style="font-size:14px;color:var(--muted)">Combines ${c.members.map(esc).join(', ')} into one section.</p>`:''}<p style="font-size:14px;color:var(--muted)">Open to everyone. No prerequisites.</p><button class="btn" style="width:100%" id="ciGo">${P?(P.taking.includes(c.id)?'Continue this section':'Take this section'):'Start free'}</button>`);
  $('#ciGo').onclick=()=>{closeModal();if(!P){pendingSubj=c.subj;openAuth('up');return;}enrollSubject(c.subj,c.idx);enterApp();go('learn');};}
 
 function finishFinal(){const sj=L.sj,S=subjOf(sj),total=L.items.length,score=Math.round(L.right/Math.max(1,total)*100),pass=score>=80;
@@ -2617,6 +2625,23 @@ function changePassword(){const u=DB.users[ME];
   closeModal();toast(`${sm(IC.shield,24)} Password changed`);};
  const m=sh.querySelector('#cpMail');if(m)m.onclick=async()=>{try{await (await fbAuth()).sendPasswordResetEmail(ME);$('#cpOk').textContent=`Reset link sent to ${ME}.`;}catch(x){$('#cpOk').textContent=fbMsg(x);}};
  sh.querySelector('#cpRec').onclick=async()=>{const c=await setRecovery(ME);showRecovery(c);};}
+
+/* ================= DELETE ACCOUNT ================= */
+function deleteAccount(){const u=DB.users[ME]||{},cloud=fbReady()&&!!u.uid,google=!!u.google&&!u.hash;
+ const sh=modal(`<div class="ch">${charSVG('watt','sad')}</div><h2>Delete your account?</h2><p class="sub" style="text-align:center">This permanently erases <b>${esc(ME)}</b>: your progress, streak, lumens, certificates, friends and lightbulb${cloud?', on every device':''}. It can’t be undone.</p>${isPro()?`<p class="note">If you pay for Pro through PayPal, also cancel the subscription in your PayPal account. Deleting your Illuminate account doesn’t stop PayPal payments.</p>`:''}
+ <form id="daForm">${google?`<p class="note">You’ll be asked to confirm with Google.</p>`:`<label class="field"><span>Password</span><input type="password" id="daPw" autocomplete="current-password"></label>`}<label class="field"><span>Type DELETE to confirm</span><input id="daTxt" autocomplete="off" autocapitalize="characters"></label><div class="err" id="daErr"></div><button class="btn bad" style="width:100%" id="daGo">Delete my account forever</button></form><button class="btn ghost" style="width:100%;margin-top:10px" data-close>Keep my account</button>`);
+ sh.querySelector('#daForm').onsubmit=async e=>{e.preventDefault();const err=t=>{$('#daErr').textContent=t;$('#daGo').disabled=false;};$('#daGo').disabled=true;
+  if($('#daTxt').value.trim().toUpperCase()!=='DELETE')return err('Type DELETE to confirm.');
+  const pw=google?'':$('#daPw').value;
+  if(u.hash&&await hashPw(pw,u.salt)!==u.hash&&!cloud)return err('That password is wrong.');
+  if(cloud){try{const A=await fbAuth();let cu=A.currentUser;
+    if(google)await cu.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());
+    else{if(!pw)return err('Enter your password.');if(cu)await cu.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(ME,pw));else cu=(await A.signInWithEmailAndPassword(ME,pw)).user;}
+    CLOUD.manual=true;clearTimeout(CLOUD.timer);const db=await fbStore();await db.collection('learners').doc(cu.uid).delete();await cu.delete();}
+   catch(x){CLOUD.manual=false;return err(x&&(x.code==='auth/wrong-password'||x.code==='auth/invalid-credential'||x.code==='auth/invalid-login-credentials')?'That password is wrong.':fbMsg(x));}}
+  wipeLocal(ME);try{sessionStorage.setItem('illuminate.deleted','1');}catch(x){}history.replaceState(null,'',location.pathname);location.reload();};}
+function wipeLocal(id){delete DB.users[id];delete DB.prog[id];delete DB.family[id];for(const k in DB.family)DB.family[k]=(DB.family[k]||[]).filter(x=>x!==id);if(DB.inbox){delete DB.inbox[id];for(const k in DB.inbox)DB.inbox[k]=DB.inbox[k].filter(n=>n.from!==id);}for(const k in DB.prog){const p=DB.prog[k];if(p&&Array.isArray(p.friends))p.friends=p.friends.filter(f=>f!==id);}
+ if(DB.session===id)DB.session=null;P=null;ME=null;try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(x){}}
 
 /* ================= PROFILE LIGHTBULB BUILDER ================= */
 const myAv=()=>({...AV_DEFAULT,...(P&&P.avatar||{})});
@@ -2941,7 +2966,7 @@ function money(n){return '$'+n.toFixed(2);}
 function drawPricing(){const p=CONFIG.prices,k=CONFIG.competitors,an=BILL==='annual';
  const per=(v)=>an?money(v/12):money(v);
  $('#plans').innerHTML=`
- <div class="plan"><h3>Free</h3><div class="price">$0</div><div class="pnote">forever</div><ul><li>All 6 subjects, 24,000+ lessons</li><li>5 hearts, refill over time</li><li>Streaks, leagues and quests</li><li>Watt's explanations</li><li>One speed round a day</li></ul><button class="btn ghost" data-auth="up">Start free</button></div>
+ <div class="plan"><h3>Free</h3><div class="price">$0</div><div class="pnote">forever</div><ul><li>All 6 subjects, 35,000+ lessons</li><li>5 hearts, refill over time</li><li>Streaks, leagues and quests</li><li>Watt's explanations</li><li>One speed round a day</li></ul><button class="btn ghost" data-auth="up">Start free</button></div>
  <div class="plan best"><span class="badge">MOST POPULAR</span><h3>Pro</h3><div class="price">${per(p.individual[BILL])}<small> /month</small></div><div class="pnote">${an?`billed ${money(p.individual.annual)} yearly`:'billed monthly, cancel anytime'}</div><ul><li>Unlimited hearts</li><li>No ads between lessons</li><li>Mistakes review and legendary levels</li><li>Unlimited speed rounds and stories</li><li>Free monthly streak repair</li><li>Spanish roleplay with Watt</li></ul><button class="btn gold" data-buy="individual">Get Pro</button></div>
  <div class="plan"><h3>Pro Family</h3><div class="price">${per(p.family[BILL])}<small> /month</small></div><div class="pnote">${an?`billed ${money(p.family.annual)} yearly · up to 6 people`:'up to 6 people'}</div><ul><li>Everything in Pro</li><li>Up to 6 learners</li><li>Each with their own path and streak</li><li>One bill for the household</li></ul><button class="btn" data-buy="family">Get Pro Family</button></div>`;
  const rows=an?[['Illuminate Pro',p.individual.annual,1],['Super Duolingo',k.duolingo.annual],['Brilliant Premium',k.brilliant.annual],['Illuminate Family',p.family.annual,1],['Duolingo Family',k.duolingo.family],['Brilliant Family',k.brilliant.family]]:[['Illuminate Pro',p.individual.monthly,1],['Super Duolingo',k.duolingo.monthly],['Brilliant Premium',k.brilliant.monthly]];
@@ -2985,6 +3010,8 @@ if(DB.session&&DB.users[DB.session]){ME=DB.session;P=DB.prog[ME]=migrate(DB.prog
  if(location.hash&&[...TABS.map(t=>t[0]),'courses'].some(t=>'#'+t===location.hash))enterApp();
  else{$$('.nav [data-auth="up"]').forEach(b=>b.textContent='Continue learning');$$('.nav .signin').forEach(b=>b.classList.add('hidden'));}}
 if(location.hash==='#owner')openOwnerLogin();
+
+try{if(sessionStorage.getItem('illuminate.deleted')){sessionStorage.removeItem('illuminate.deleted');setTimeout(()=>toast('Your account was deleted. Thanks for learning with Illuminate.',4000),400);}}catch(e){}
 
 }
 </script>
