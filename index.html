@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Illuminate</title>
 <meta name="claude:search" content="Illuminate is a learning site that teaches high school engineering, medical, science, math, Spanish and English courses through short interactive lessons, with a lightbulb theme in blue, gold and white. Visitors play with a live circuit puzzle, graph sliders and a chat with Watt, a watercolor lightbulb tutor, then sign up to follow a lesson path with streaks, hearts, leagues, quests, stories and a Pro plan. It resembles Brilliant and Duolingo, styled as watercolor mixed with high-tech grid lines.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d2f7a">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%20cx%3D%22.45%22%20cy%3D%22.38%22%20r%3D%22.65%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff7d6%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23f6c544%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e09b12%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath%20d%3D%22M32%204c-12%200-21%209-21%2020%200%208%204%2012%208%2017%202%202%203%205%203%208h20c0-3%201-6%203-8%204-5%208-9%208-17C53%2013%2044%204%2032%204z%22%20fill%3D%22url%28%23g%29%22%20stroke%3D%22%231f5fd6%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M26%2030l6%207%206-7%22%20fill%3D%22none%22%20stroke%3D%22%23c27c0e%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22/%3E%3Crect%20x%3D%2222%22%20y%3D%2249%22%20width%3D%2220%22%20height%3D%225%22%20rx%3D%222%22%20fill%3D%22%231f5fd6%22/%3E%3Crect%20x%3D%2224%22%20y%3D%2255%22%20width%3D%2216%22%20height%3D%225%22%20rx%3D%222.5%22%20fill%3D%22%231546a3%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,8 +16,8 @@
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#050c1d);--bg2:light-dark(#f2f6ff,#091431);--card:light-dark(#ffffff,#0d1a3a);--glass:light-dark(rgba(255,255,255,.72),rgba(13,26,58,.72));--line:light-dark(#d9e3f6,#1c2c55);
---ink:light-dark(#0a1838,#eef3ff);--muted:light-dark(#53638b,#9db0d9);--blue:light-dark(#1f5fd6,#4f8bff);--blue2:light-dark(#1546a3,#2c62cf);--sky:light-dark(#dce9ff,#13285a);
---gold:#f2b632;--gold2:#c98a10;--goldsoft:light-dark(#fff3d1,#3a2d0b);--good:#20b26f;--good2:#168553;--bad:#e5484d;--bad2:#b8343a;
+--ink:light-dark(#0a1838,#eef3ff);--muted:light-dark(#53638b,#9db0d9);--blue:light-dark(#1f5fd6,#4f8bff);--blue2:light-dark(#1546a3,#1d4fb8);--btn:light-dark(#1f5fd6,#2b67e0);--sky:light-dark(#dce9ff,#13285a);
+--gold:#f2b632;--gold2:light-dark(#8a5d00,#f2b632);--goldsoft:light-dark(#fff3d1,#3a2d0b);--good:light-dark(#14804f,#34c47f);--good2:light-dark(#0c5c37,#11683f);--goodbtn:#14804f;--bad:light-dark(#d93036,#ff6b6f);--bad2:#9e2a2f;--badbtn:light-dark(#d93036,#c4282e);
 --serif:"Instrument Serif",Georgia,serif;--ui:"Sora",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;--hand:"Caveat",cursive}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -23,11 +27,11 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.02;margin:0;lett
 h1 em,h2 em{font-style:italic;color:var(--blue)}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:48px;padding:0 22px;border-radius:14px;border:0;font-weight:700;cursor:pointer;background:var(--blue);color:#fff;box-shadow:0 4px 0 var(--blue2);transition:transform .08s,box-shadow .08s,filter .2s;text-decoration:none;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:48px;padding:0 22px;border-radius:14px;border:0;font-weight:700;cursor:pointer;background:var(--btn);color:#fff;box-shadow:0 4px 0 var(--blue2);transition:transform .08s,box-shadow .08s,filter .2s;text-decoration:none;white-space:nowrap}
 .btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--blue2)}
 .btn.ghost{background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line);border:1.5px solid var(--line)}
 .btn.gold{background:var(--gold);color:#2b1d00;box-shadow:0 4px 0 var(--gold2)}
-.btn.good{background:var(--good);box-shadow:0 4px 0 var(--good2)}.btn.bad{background:var(--bad);box-shadow:0 4px 0 var(--bad2)}
+.btn.good{background:var(--goodbtn);box-shadow:0 4px 0 var(--good2)}.btn.bad{background:var(--badbtn);box-shadow:0 4px 0 var(--bad2)}
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .link{color:var(--blue);font-weight:700;text-decoration:none;background:none;border:0;cursor:pointer;padding:0;min-height:44px;display:inline-flex;align-items:center;gap:6px}
 .link:hover{text-decoration:underline}
@@ -131,7 +135,7 @@ a{color:inherit}
     <div class="top"><span>Circuits 1.2</span><span class="bar"><i id="lcBar"></i></span><span id="lcHearts">♥ 5</span></div>
     <h3>Which switches must be closed to light the bulb?</h3>
     <p>Tap the switches to flip them, then check your circuit.</p>
-    <svg id="circuit" viewBox="0 0 420 230" role="img" aria-label="A circuit with a battery, a bulb and three switches"></svg>
+    <svg id="circuit" viewBox="0 0 420 230" role="group" aria-label="A circuit with a battery, a bulb and three switches"></svg>
     <div class="row"><span class="fb" id="lcFb"></span><span style="display:flex;gap:8px"><button class="btn ghost" id="lcReset" style="min-height:42px;padding:0 14px">Reset</button><button class="btn good" id="lcCheck" style="min-height:42px">Check</button></span></div>
     <div class="watt" id="lcWatt"></div>
    </div>
@@ -165,7 +169,7 @@ a{color:inherit}
 .sentence{min-height:58px;border-bottom:2px dashed var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-bottom:8px}
 .chatDemo{display:flex;flex-direction:column;gap:10px}
 .bub{max-width:88%;padding:11px 14px;border-radius:16px;font-size:15px;line-height:1.45}
-.bub.u{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:5px}
+.bub.u{align-self:flex-end;background:var(--btn);color:#fff;border-bottom-right-radius:5px}
 .bub.w{align-self:flex-start;background:var(--bg2);border:1px solid var(--line);border-bottom-left-radius:5px}
 .bub.w b{font:600 11px var(--mono);color:var(--gold2);display:block;margin-bottom:4px}
 .caret{display:inline-block;width:8px;height:16px;background:var(--blue);vertical-align:-3px;animation:blinkc .8s steps(1) infinite}@keyframes blinkc{50%{opacity:0}}
@@ -180,7 +184,7 @@ a{color:inherit}
 <section class="band" id="watt"><div class="wrap">
  <div class="ctr"><span class="chipm"><i></i>Meet Watt</span><h2 style="margin-top:14px">An AI tutor that <em>shows</em> you, not just tells you</h2>
  <p class="lede">Watt lives inside every lesson, so you can play with each idea, ask why, and see your progress grow.</p>
- <div class="seg" role="tablist" id="seg"><button class="on" data-d="math">Math</button><button data-d="science">Science</button><button data-d="spanish">Spanish</button></div></div>
+ <div class="seg" role="group" aria-label="Choose a demo subject" id="seg"><button class="on" data-d="math">Math</button><button data-d="science">Science</button><button data-d="spanish">Spanish</button></div></div>
  <div class="feat"><div class="demo" id="demo1"><div class="wash" data-wash="soft"></div><div id="demoBody"></div></div>
   <div><h3>Learn by doing</h3><p id="demoTxt">Drag the sliders and watch the line respond. Every concept in Illuminate is something you can touch.</p><button class="link" data-auth="up">Try a full lesson →</button></div></div>
  <div class="feat flip"><div class="demo"><div class="wash" data-wash="gold"></div><div class="lab"><span>watt://chat</span><span id="chatState">online</span></div><div class="chatDemo" id="chatDemo"></div></div>
@@ -303,9 +307,9 @@ a{color:inherit}
 .pricing .wrap{position:relative}
 .bill{display:inline-flex;gap:4px;padding:5px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin:26px 0}
 .bill button{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:none;cursor:pointer;font-weight:600;color:var(--muted)}
-.bill button.on{background:var(--blue);color:#fff}
+.bill button.on{background:var(--btn);color:#fff}
 .bill em{font-style:normal;font:600 11px var(--mono);color:var(--gold2);margin-left:6px}
-.bill button.on em{color:#ffe08a}
+.bill button.on em{color:#fff;text-decoration:underline;text-decoration-color:#ffe08a;text-decoration-thickness:2px;text-underline-offset:3px}
 .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;text-align:left}
 .plan{position:relative;border-radius:26px;border:1.5px solid var(--line);background:var(--card);padding:26px;display:flex;flex-direction:column;gap:10px}
 .plan.best{border-color:var(--gold);box-shadow:0 30px 60px -30px rgba(201,138,16,.5)}
@@ -362,7 +366,7 @@ a{color:inherit}
  <span class="chipm"><i></i>Plans</span>
  <h2 style="margin-top:14px">Start free. Go <em>Pro</em> for less.</h2>
  <p class="lede">Illuminate Pro costs less than Brilliant Premium and Super Duolingo, for one learner or the whole family.</p>
- <div class="bill" id="bill"><button data-b="monthly">Monthly</button><button class="on" data-b="annual">Annual<em id="saveP">save 44%</em></button></div>
+ <div class="bill" id="bill"><button data-b="monthly">Monthly</button><button class="on" data-b="annual">Annual<em id="saveP">save 40%</em></button></div>
  <div class="plans" id="plans"></div>
  <div class="compare" id="compare"></div>
  <form class="promoL" id="promoL"><input id="promoLIn" placeholder="Promo code" aria-label="Promo code" autocomplete="off"><button class="btn ghost">Redeem</button></form>
@@ -497,7 +501,7 @@ main.center{padding:24px clamp(14px,3vw,40px) 120px;min-width:0}
 .node.legend{background:linear-gradient(135deg,#f6c544,#c98a10);box-shadow:0 7px 0 #8a5e08}
 .node.cur::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:5px solid color-mix(in srgb,var(--uc) 35%,transparent);animation:ring 1.8s ease-in-out infinite}
 @keyframes ring{50%{inset:-14px;opacity:.5}}
-.node .start{position:absolute;top:-46px;left:50%;transform:translateX(-50%);background:var(--card);border:1.5px solid var(--line);color:var(--uc);font-weight:700;padding:6px 14px;border-radius:12px;white-space:nowrap;animation:bob2 1.6s ease-in-out infinite;font-size:14px}
+.node .start{position:absolute;top:-46px;left:50%;transform:translateX(-50%);background:var(--card);border:1.5px solid var(--line);color:color-mix(in srgb,var(--uc) 60%,var(--ink));font-weight:700;padding:6px 14px;border-radius:12px;white-space:nowrap;animation:bob2 1.6s ease-in-out infinite;font-size:14px}
 @keyframes bob2{50%{transform:translate(-50%,-4px)}}
 .pathMate{position:absolute;width:130px;pointer-events:none}
 @media(max-width:600px){.pathMate{width:84px}}
@@ -522,7 +526,7 @@ main.center{padding:24px clamp(14px,3vw,40px) 120px;min-width:0}
 .course p{margin:0;color:var(--muted);font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .course .row{display:flex;gap:8px;margin-top:auto;padding-top:8px;flex-wrap:wrap}
 .course .btn{min-height:40px;padding:0 14px;font-size:14px}
-.tag{font:600 11px var(--mono);color:var(--c)}
+.tag{font:600 11px var(--mono);color:color-mix(in srgb,var(--c) 62%,var(--ink))}
 .pageH{font-size:clamp(36px,4.4vw,54px);margin-bottom:6px}
 .sub{color:var(--muted);margin:0 0 18px}
 .subtabs{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);margin-bottom:18px;flex-wrap:wrap}
@@ -548,7 +552,7 @@ main.center{padding:24px clamp(14px,3vw,40px) 120px;min-width:0}
 .item .btn{min-height:42px;padding:0 14px;font-size:14px}
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
 .badge{text-align:center;padding:14px 8px;border-radius:18px;border:1px solid var(--line);background:var(--card)}
-.badge svg{width:64px;height:64px}.badge.off{opacity:.35;filter:grayscale(1)}
+.badge svg{width:64px;height:64px}.badge.off svg{opacity:.4;filter:grayscale(1)}.badge.off b{color:var(--muted)}.badge.off small{color:var(--muted)}
 .badge b{display:block;font-size:13px}.badge small{color:var(--muted);font-size:12px;display:block}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:360px}
 .cal i{aspect-ratio:1;border-radius:9px;background:var(--line);font:600 11px var(--mono);font-style:normal;display:grid;place-items:center;color:var(--muted)}
@@ -590,7 +594,7 @@ main.center{padding:24px clamp(14px,3vw,40px) 120px;min-width:0}
 <div id="app" class="hidden">
  <aside class="side" id="side"></aside>
  <div><div class="topbar" id="topbar"></div><main class="center" id="view"></main></div>
- <aside class="rail" id="rail"></aside>
+ <aside class="rail" id="rail" tabindex="0" aria-label="Your stats and quests"></aside>
  <nav class="mobnav" id="mobnav"></nav>
 </div>
 
@@ -705,27 +709,29 @@ main.center{padding:24px clamp(14px,3vw,40px) 120px;min-width:0}
 .secCard small{font:600 10px var(--mono);color:var(--muted)}.secCard b{font:400 22px/1.05 var(--serif)}.secCard em{font-style:normal;font-size:12px;color:var(--muted)}
 .secCard .bar{display:block;width:100%;height:8px}.secCard.s-done{border-color:color-mix(in srgb,var(--c) 45%,var(--line))}.secCard.s-cur{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 18%,transparent)}
 .secCard.s-locked{opacity:.75}.secCard.s-new{border-style:dashed}.agree{display:flex;gap:10px;align-items:flex-start;margin:4px 0 14px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg2);font-size:13.5px;line-height:1.45;text-align:left;cursor:pointer}.agree input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--blue)}.agree a{color:var(--blue);font-weight:600}.agree.shake{animation:shk .4s;border-color:var(--bad)}@keyframes shk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.lgTabs{display:flex;gap:6px;flex-wrap:wrap}.lgTabs button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 14px var(--ui);cursor:pointer}.lgTabs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.lgTabs{display:flex;gap:6px;flex-wrap:wrap}.lgTabs button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 14px var(--ui);cursor:pointer}.lgTabs button.on{background:var(--btn);border-color:var(--btn);color:#fff}
 .lgDoc{text-align:left;max-height:62vh;overflow:auto;padding-right:6px;font-size:15px;line-height:1.6;color:var(--ink)}.lgDoc h3{font:600 17px var(--ui);margin:20px 0 6px}.lgDoc ul{padding-left:20px;margin:6px 0}.lgDoc li{margin:4px 0}.lgDoc a{color:var(--blue)}.lgMeta{font:600 12px var(--mono);color:var(--muted);margin:0 0 10px}.lgBox{border:1.5px solid var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--card));border-radius:14px;padding:12px 16px;margin:10px 0}.lgBox ul{margin:6px 0 0}.lgTable{width:100%;border-collapse:collapse;font-size:14px}.lgTable th,.lgTable td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
 #cookieBar{position:fixed;left:16px;right:16px;bottom:16px;z-index:9000;max-width:760px;margin:0 auto;display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 20px 50px -20px rgba(13,47,122,.45)}#cookieBar p{margin:0;font-size:13.5px;line-height:1.5;color:var(--ink)}#cookieBar a{color:var(--blue);font-weight:600}#cookieBar .btn{flex:none;min-height:44px}@media(max-width:600px){#cookieBar{flex-direction:column;align-items:stretch}}
 footer .legal a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .labRow{margin:14px 0 6px;padding:16px;border:1.5px solid color-mix(in srgb,var(--c) 40%,var(--line));border-radius:20px;background:color-mix(in srgb,var(--c) 7%,var(--card))}.labRowH{display:flex;gap:10px;align-items:center;margin-bottom:10px}.labRowH b{display:block;font-size:17px}.labRowH small{color:var(--muted);font-size:13px}.labChips{display:flex;gap:10px;flex-wrap:wrap}.labChip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:10px 14px;text-align:left;cursor:pointer;min-width:170px;font:inherit}.labChip:hover{border-color:var(--blue)}.labChip b{display:block;font-size:15px}.labChip small{color:var(--muted);font-size:12px}
 #labView{position:fixed;inset:0;z-index:8000;background:var(--bg);overflow:auto;color:var(--ink)}#labView.hidden{display:none}.labTop{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line)}.labTop .x{position:static;font-size:28px;background:none;border:0;color:var(--ink);cursor:pointer;width:40px;height:40px}.labTop small{display:flex;gap:6px;align-items:center;font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted)}.labTop b{font:400 24px/1.1 var(--serif)}
-.labSteps{display:flex;gap:6px;list-style:none;margin:0 0 0 auto;padding:0;counter-reset:ls}.labSteps li{white-space:nowrap;counter-increment:ls;font:600 12px var(--ui);padding:6px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}.labSteps li::before{content:counter(ls) ". "}.labSteps li.on{background:var(--blue);color:#fff;border-color:var(--blue)}.labSteps li.done{color:var(--good);border-color:var(--good)}
+.labSteps{display:flex;gap:6px;list-style:none;margin:0 0 0 auto;padding:0;counter-reset:ls}.labSteps li{white-space:nowrap;counter-increment:ls;font:600 12px var(--ui);padding:6px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}.labSteps li::before{content:counter(ls) ". "}.labSteps li.on{background:var(--btn);color:#fff;border-color:var(--blue)}.labSteps li.done{color:var(--good);border-color:var(--good)}
 .labBody{max-width:1100px;margin:0 auto;padding:22px 20px 60px}.labCard{max-width:680px;margin:10px auto;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px}.labCard h2{margin:0 0 8px;font:600 22px/1.35 var(--ui)}.labCard h2.big{font:400 34px/1.1 var(--serif)}.labCard h3{margin:18px 0 6px;font:600 17px var(--ui)}.labOpts{display:grid;gap:10px;margin:12px 0}.labOpts .opt.sel{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--card))}.labQn{font:600 11px var(--mono);color:var(--muted)}.labCon{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}
 .labGrid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}.labSim{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;min-height:340px;position:relative}.labSim canvas{display:block;width:100%;height:340px}.labCtl{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}.labCtl input[type=range]{width:100%;accent-color:var(--blue)}.labCtl select{width:100%;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font:500 15px var(--ui)}
 .labData{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}.labTbl{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px;max-height:260px;overflow:auto}.labTbl table{width:100%;border-collapse:collapse;font:500 13px var(--mono)}.labTbl th{font:600 11px var(--ui);color:var(--muted);text-align:left;padding:6px;border-bottom:1px solid var(--line);position:sticky;top:-12px;background:var(--card)}.labTbl td{padding:6px;border-bottom:1px solid var(--line)}#labPlot{width:100%;height:260px;background:var(--card);border:1px solid var(--line);border-radius:22px}.labFoot{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
 @media(max-width:820px){.labGrid,.labData{grid-template-columns:1fr}.labSteps{margin:0;width:100%}.labSim canvas{height:280px}.labSim{min-height:280px}}
 .passage{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 12px;font:400 17px/1.6 var(--serif);color:var(--ink);text-align:left}.passage u{text-decoration-thickness:2px;text-underline-offset:3px}.satTblW{overflow:auto;margin:0 0 12px}.satTbl{border-collapse:collapse;font:500 14px var(--ui);min-width:100%}.satTbl th,.satTbl td{border:1px solid var(--line);padding:7px 10px;text-align:left}.satTbl th{background:var(--bg2);font-weight:700}
 #satView{position:fixed;inset:0;z-index:8000;background:var(--bg);overflow:auto;color:var(--ink)}#satView.hidden{display:none}.satTop{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--line)}.satTop small{display:block;font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted)}.satTop b{font:600 17px var(--ui)}.satTop .x{position:static;font-size:28px;background:none;border:0;color:var(--ink);cursor:pointer;width:40px;height:40px}.satTimer{display:flex;gap:8px;align-items:center;font:700 20px var(--mono)}.satTimer .link{font:600 12px var(--ui)}
-.satBody{max-width:1180px;margin:0 auto;padding:22px 20px 90px}.satQ{display:grid;gap:22px}.satQ.two{grid-template-columns:1fr 1fr}.satL{border-right:1px solid var(--line);padding-right:22px}.satR h2{font:600 18px/1.45 var(--ui);margin:10px 0 14px}.satQh{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px dashed var(--line);padding-bottom:8px}.satQh b{background:var(--ink);color:var(--bg);border-radius:6px;padding:2px 9px;font:700 14px var(--mono)}.satFlag{background:none;border:0;color:var(--muted);font:600 13px var(--ui);cursor:pointer}.satFlag.on{color:#c98a10}
-.satOpts{display:grid;gap:10px}.satOpt{display:flex;gap:12px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px 14px;font:500 15px/1.45 var(--ui);cursor:pointer}.satOpt span{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-weight:700;font-size:13px}.satOpt.sel{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,var(--card))}.satOpt.sel span{background:var(--blue);border-color:var(--blue);color:#fff}
-.satFoot{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;align-items:center;padding:10px 20px;background:var(--card);border-top:1px solid var(--line)}.satGridP{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;margin:12px 0}.satGridP button{height:44px;border-radius:10px;border:1.5px dashed var(--muted);background:var(--card);color:var(--ink);font:600 14px var(--mono);cursor:pointer;position:relative}.satGridP button.done{border-style:solid;background:var(--blue);border-color:var(--blue);color:#fff}.satGridP button.flag::after{content:'★';position:absolute;top:-8px;right:-4px;color:#c98a10;font-size:14px}.satGridP button.cur{outline:3px solid var(--gold);outline-offset:1px}
+.satBody{max-width:1180px;margin:0 auto;padding:22px 20px 90px}.satQ{display:grid;gap:22px}.satQ.two{grid-template-columns:1fr 1fr}.satL{border-right:1px solid var(--line);padding-right:22px}.satR h2{font:600 18px/1.45 var(--ui);margin:10px 0 14px}.satQh{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px dashed var(--line);padding-bottom:8px}.satQh b{background:var(--ink);color:var(--bg);border-radius:6px;padding:2px 9px;font:700 14px var(--mono)}.satFlag{background:none;border:0;color:var(--muted);font:600 13px var(--ui);cursor:pointer}.satFlag.on{color:var(--gold2)}
+.satOpts{display:grid;gap:10px}.satOpt{display:flex;gap:12px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px 14px;font:500 15px/1.45 var(--ui);cursor:pointer}.satOpt span{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-weight:700;font-size:13px}.satOpt.sel{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,var(--card))}.satOpt.sel span{background:var(--btn);border-color:var(--btn);color:#fff}
+.satFoot{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;align-items:center;padding:10px 20px;background:var(--card);border-top:1px solid var(--line)}.satGridP{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;margin:12px 0}.satGridP button{height:44px;border-radius:10px;border:1.5px dashed var(--muted);background:var(--card);color:var(--ink);font:600 14px var(--mono);cursor:pointer;position:relative}.satGridP button.done{border-style:solid;background:var(--btn);border-color:var(--btn);color:#fff}.satGridP button.flag::after{content:'★';position:absolute;top:-8px;right:-4px;color:var(--gold2);font-size:14px}.satGridP button.cur{outline:3px solid var(--gold);outline-offset:1px}
 .satRes h3{margin:22px 0 8px}.satSecs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}.satSecs>div{border:1px solid var(--line);border-radius:16px;padding:14px}.satSecs small{display:block;margin-top:8px;color:var(--muted);font-size:12.5px}.satSecs small.ok{color:var(--good)}.satSecs .tr,.satRes .tr{display:block;height:10px;border-radius:99px;background:var(--bg2);overflow:hidden}.satSecs .tr i,.satRes .tr i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--gold))}
 .satRv{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0;background:var(--card)}.satRv summary{cursor:pointer;font-weight:600}.satRv.ok summary span{color:var(--good)}.satRv.no summary span{color:var(--bad)}
 .satStats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}.satStats>div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}.satStats small{color:var(--muted);font-size:12px}.satStats b{display:block;font:400 34px/1.1 var(--serif)}.satDrills{display:flex;flex-wrap:wrap;gap:10px}.satCard{align-items:center}.satTips ul{margin:0;padding-left:20px;display:grid;gap:8px;line-height:1.5}
 @media(max-width:820px){.satQ.two{grid-template-columns:1fr}.satL{border-right:0;padding-right:0}.satSecs{grid-template-columns:1fr}.satStats{grid-template-columns:1fr 1fr}}
 #labView~.modal,#satView~.modal,body:has(#labView:not(.hidden)) .modal,body:has(#satView:not(.hidden)) .modal{z-index:9500}body:has(#labView:not(.hidden)) #toasts,body:has(#satView:not(.hidden)) #toasts{z-index:9700}
+.clsCard{margin-top:14px}.clsH{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.clsH b{display:block;font-size:18px}.clsH small{color:var(--muted)}.clsTblW{overflow:auto}.clsTbl{width:100%;border-collapse:collapse;font-size:14px}.clsTbl th,.clsTbl td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.clsTbl th{font-size:12px;color:var(--muted)}.clsTbl td.ok{color:var(--good);font-weight:700}.clsTbl td.late{color:var(--bad);font-weight:700}.wattNote.ai{border-color:var(--gold)}
+.mcard i{color:color-mix(in srgb,var(--c) 62%,var(--ink))!important}
 .cmpNote{margin:12px 0 0;font-size:12px;line-height:1.5;color:var(--muted);text-align:left}.askRow{display:flex;flex-wrap:wrap;gap:8px}.askRow .askW[disabled]{opacity:.7;cursor:default}.wattNote.steps{font:400 15px/1.5 var(--ui)}.wattNote.steps b{display:block;margin-bottom:6px;font:700 15px var(--ui)}.wattNote.steps ol{margin:0;padding-left:20px;display:grid;gap:4px}.wattNote.steps li{line-height:1.45}.wattNote .tip{margin:8px 0 0;display:flex;gap:6px;align-items:flex-start;font-weight:600}.courseBar .cbLab{flex:none;align-self:center;font:600 11px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-right:4px}.courseBar small.cbp{display:block;font-size:11px;font-weight:500;opacity:.75;overflow:hidden;text-overflow:ellipsis}.courseBar button{min-height:52px}.secCard.sel{background:color-mix(in srgb,var(--c) 9%,var(--card))}
 .secCard.secFinal{background:linear-gradient(135deg,#0d2f7a,#1f5fd6);color:#fff;border:0}.secCard.secFinal small,.secCard.secFinal em{color:#ffe08a}
 .secPanel{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:8px 0 6px;padding:20px 22px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(135deg,color-mix(in srgb,var(--c) 10%,var(--card)),var(--card))}
@@ -738,11 +744,11 @@ footer .legal a{color:inherit;text-decoration:underline;text-underline-offset:2p
 .cert .wash{position:absolute;inset:0;opacity:.5;background-size:cover}
 .certIn{position:relative;border:6px double #c98a10;outline:2px solid #1f5fd6;outline-offset:6px;border-radius:10px;padding:clamp(18px,4vw,40px) clamp(14px,3vw,30px);text-align:center}
 .certTop{display:flex;align-items:center;justify-content:center;gap:10px;font:600 16px var(--ui);letter-spacing:.12em;color:#1f5fd6}.certTop svg{width:34px;height:34px}
-.certK{display:block;font:600 13px var(--mono);letter-spacing:.1em;color:#c98a10;margin-top:6px}
+.certK{display:block;font:600 13px var(--mono);letter-spacing:.1em;color:var(--gold2);margin-top:6px}
 .certL{margin:10px 0 0;color:#53638b;font-size:15px}
 .certName{font:italic 400 clamp(38px,6vw,60px)/1.05 var(--serif);color:#0a1838;margin:4px 0}
 .certSubj{font:400 clamp(30px,5vw,46px)/1.05 var(--serif);color:var(--c);margin:2px 0}
-.certScore{font:400 clamp(48px,8vw,72px)/1 var(--serif);color:#c98a10;margin:4px 0}
+.certScore{font:400 clamp(48px,8vw,72px)/1 var(--serif);color:var(--gold2);margin:4px 0}
 .certFoot{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:12px;margin-top:16px}.certFoot b{display:block;font:600 14px var(--ui)}.certFoot small{color:#53638b;font-size:12px}
 .certFoot>div:first-child{text-align:left}.certFoot>div:last-child{text-align:right}.certSeal{width:84px}
 .certNote{font-size:11px;color:#53638b;margin:16px auto 0;max-width:48em;line-height:1.45}
@@ -772,7 +778,7 @@ footer .legal a{color:inherit;text-decoration:underline;text-underline-offset:2p
 .msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
 .msg{max-width:86%;padding:10px 14px;border-radius:18px;font-size:14px;line-height:1.5;white-space:pre-line}
 .msg.w{background:var(--bg2);border-bottom-left-radius:6px;align-self:flex-start}
-.msg.u{background:var(--blue);color:#fff;border-bottom-right-radius:6px;align-self:flex-end}
+.msg.u{background:var(--btn);color:#fff;border-bottom-right-radius:6px;align-self:flex-end}
 .msg .act{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
 .msg .act button{min-height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:12px;padding:0 10px;cursor:pointer}
 .typing{display:flex;gap:4px;padding:14px}.typing i{width:8px;height:8px;border-radius:50%;background:var(--muted);animation:tp 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
@@ -781,7 +787,7 @@ footer .legal a{color:inherit;text-decoration:underline;text-underline-offset:2p
 .sugg button{flex:none;min-height:36px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:12px;padding:0 12px;cursor:pointer}
 .chIn{display:flex;gap:8px;padding:10px 12px 14px;border-top:1px solid var(--line)}
 .chIn input{flex:1;min-height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px}
-.chIn button{width:46px;height:46px;border-radius:14px;border:0;background:var(--blue);color:#fff;cursor:pointer;display:grid;place-items:center}
+.chIn button{width:46px;height:46px;border-radius:14px;border:0;background:var(--btn);color:#fff;cursor:pointer;display:grid;place-items:center}
 </style>
 <button id="wattFab" aria-label="Chat with Watt"><span class="dot"></span></button>
 <div id="chat" class="hidden" role="dialog" aria-label="Chat with Watt">
@@ -2157,6 +2163,54 @@ SECTION_DEFS.sat=[
  {t:'Advanced Math',l:'Math',m:[],k:['sat_quad','sat_exp','sat_func','sat_poly'],d:'Quadratics, exponential models, function notation and equivalent expressions.'},
  {t:'Problem-Solving and Data Analysis',l:'Math',m:[],k:['sat_pct','sat_rate','sat_stats','sat_prob'],d:'Percentages, rates and units, statistics, margins of error and probability.'},
  {t:'Geometry and Trigonometry',l:'Math',m:[],k:['sat_vol','sat_tri','sat_trig','sat_circle'],d:'Area and volume, triangles, right-triangle trigonometry and circles.'}];
+/* ---------- More original Reading & Writing items ---------- */
+SAT_WIC.push(
+['The novelist’s prose is remarkably ______: in just a few sentences, she conveys a character’s entire history without a wasted word.',SATQ,'economical',['verbose','ornate','hesitant'],['The colon explains the blank: a whole history in a few sentences, no wasted words.','Writing that does a lot with few words is economical.','“Verbose” and “ornate” mean wordy or decorated, the opposite.']],
+['Because the bacteria reproduce so quickly, even a ______ change in their environment can produce a noticeable shift in the population within hours.',SATQ,'slight',['drastic','permanent','deliberate'],['The point is that the bacteria respond fast, so even a small change has a visible effect.','“Even a ___ change” signals something small: slight.']],
+['Historian Ana Lucía Torres argues that the treaty was not a sudden breakthrough but the ______ of decades of quiet negotiation.',SATQ,'culmination',['origin','interruption','rejection'],['“Not a sudden breakthrough but the ___ of decades” means it was the end result of a long process.','Culmination means the final result or high point.']],
+['The engineers’ first design proved ______; it collapsed under loads only half as heavy as the ones it was meant to support.',SATQ,'inadequate',['innovative','durable','elaborate'],['Collapsing under half the intended load shows the design wasn’t good enough.','“Inadequate” means not sufficient for the purpose.']],
+['Some birds ______ predators by imitating the alarm calls of other species, causing would-be attackers to flee.',SATQ,'deceive',['ignore','attract','resemble'],['The birds fake other species’ alarm calls so predators run away.','Tricking an attacker into believing something false is to deceive.']],
+['Though critics initially found the architect’s glass museum ______, it soon became the city’s most visited landmark.',SATQ,'off-putting',['inviting','conventional','affordable'],['“Though” contrasts the critics’ first reaction with the building’s later popularity.','The critics must have reacted negatively at first: off-putting.']],
+['The data were too ______ to support a firm conclusion: different measurements of the same sample varied by as much as 40 percent.',SATQ,'inconsistent',['precise','abundant','recent'],['The evidence after the colon: measurements of the same sample varied widely.','Data that disagree with themselves are inconsistent.']],
+['Poet Joy Harjo often ______ traditional Muscogee stories with contemporary settings, so that ancient figures appear in modern cities.',SATQ,'interweaves',['replaces','separates','conceals'],['Ancient figures appearing in modern cities shows the two being combined.','To interweave is to blend things together.']],
+['Rather than dismiss the student’s unusual hypothesis, the professor encouraged her to ______ it through a series of careful experiments.',SATQ,'test',['abandon','memorize','publicize'],['“Rather than dismiss” sets up the opposite: taking the idea seriously.','Careful experiments are a way to test a hypothesis.']],
+['The mountain town’s economy is ______ dependent on tourism; nearly every business closes during the months when visitors stay away.',SATQ,'heavily',['rarely','partially','recently'],['Nearly every business closing without tourists shows very strong dependence.','“Heavily” matches that degree.']],
+['Early reviews of the album were ______, praising some songs while criticizing others as unfinished.',SATQ,'mixed',['unanimous','glowing','harsh'],['The reviews both praised and criticized.','Reviews with both positive and negative reactions are mixed.']],
+['Because ancient texts were copied by hand, small errors could ______ over centuries, producing versions that differed noticeably from the original.',SATQ,'accumulate',['disappear','stabilize','reverse'],['Errors over centuries producing very different versions means they built up.','To accumulate is to gradually increase.']]);
+SAT_TSP.push(
+['Many cities have planted trees along streets to reduce summer heat. __A 2023 study found that neighborhoods with dense tree cover were, on average, nearly 4°C cooler on hot afternoons than nearby neighborhoods without trees.__ Researchers say the shade and the water released by leaves both contribute to the cooling effect.','Which choice best describes the function of the underlined sentence in the text as a whole?','It provides evidence supporting the idea introduced in the first sentence.',['It introduces a claim that the rest of the text disputes.','It explains how scientists measured air temperature.','It describes a problem caused by planting trees.'],['Sentence 1 says cities plant trees to reduce heat.','The underlined sentence gives a study showing tree-covered neighborhoods are cooler.','That is evidence for the first sentence’s idea.']],
+['The following text is from a short story. Elena has just received a letter.\nElena read the letter twice, then folded it carefully and placed it in the drawer with the others. She stood at the window for a long time, watching the rain. __When her brother called her for dinner, she answered brightly, as though nothing had happened.__','Which choice best describes the function of the underlined sentence?','It suggests that Elena is hiding her reaction to the letter.',['It reveals what the letter says.','It shows that Elena has forgotten about the letter.','It explains why Elena’s brother is calling her.'],['Earlier, Elena reads the letter twice and stares out the window: she is clearly affected.','Answering “as though nothing had happened” shows her masking those feelings.']],
+['Monarch butterflies migrate up to 4,000 kilometers each fall. For years, scientists puzzled over how they navigate. Researchers have now shown that monarchs use a “sun compass,” adjusting for the sun’s movement with an internal clock in their antennae. When scientists painted the antennae to block light, the butterflies lost their sense of direction.','Which choice best states the main purpose of the text?','To explain a discovery about how monarch butterflies navigate',['To argue that monarch migration should be protected','To describe the life cycle of the monarch butterfly','To compare monarchs with other migrating insects'],['The text poses a puzzle (how do they navigate?) and then gives the discovery and the experiment that supports it.','Its purpose is to explain that finding.']],
+['Opponents of the new library argued it would cost too much. __Supporters responded that the building would also house a job center and after-school programs, services the town was already paying to rent space for elsewhere.__','Which choice best describes the function of the underlined sentence?','It presents a counterargument to the cost concern raised in the first sentence.',['It agrees that the library is too expensive.','It describes the library’s architecture.','It explains why the job center closed.'],['Sentence 1: the cost objection.','The underlined sentence answers it: the building would save rent the town already pays.','That is a counterargument.']],
+['Jazz musician Mary Lou Williams was a pianist, composer and arranger who wrote music for some of the most famous big bands of the 1930s and ’40s. She later mentored younger musicians, including Thelonious Monk, hosting informal sessions in her Harlem apartment where new ideas about harmony were tested and shared.','Which choice best describes the overall structure of the text?','It identifies Williams’s accomplishments and then describes her influence on other musicians.',['It describes a conflict between Williams and Monk and then resolves it.','It explains how big bands worked and then lists famous bands.','It argues that Williams was underpaid and then proposes a solution.'],['Sentence 1: her own work (composer, arranger).','Sentence 2: her role as a mentor to others.','So: accomplishments, then influence.']]);
+SAT_CTC.push(
+['Text 1\nMany zoologists have argued that play in young animals is mainly practice for adult skills, such as hunting or fighting.\nText 2\nBiologist Kai Nakamura observed that young ravens often play with objects in ways that don’t resemble any adult behavior, such as sliding down snowy roofs repeatedly. Nakamura suggests that play may also serve to reduce stress or simply provide enjoyment.','Based on the texts, how would Nakamura (Text 2) most likely respond to the view in Text 1?','By arguing that practice for adult skills may not be the only purpose of play',['By agreeing that all play prepares animals for hunting','By claiming that ravens never play','By arguing that adult animals play more than young ones'],['Text 1: play is mainly practice for adult skills.','Text 2: some raven play matches no adult behavior and may have other purposes.','So Nakamura would say practice isn’t the whole story.']],
+['Text 1\nSome economists claim that raising the minimum wage leads businesses to hire fewer workers.\nText 2\nA team studying restaurants on either side of a state border found that after one state raised its minimum wage, employment there did not fall compared with the neighboring state. The researchers caution, however, that effects may differ for larger wage increases.','Based on the texts, how would the researchers in Text 2 most likely respond to the claim in Text 1?','They would say their findings don’t support it for the increase they studied, though larger increases might differ.',['They would say their findings prove the claim is always true.','They would say minimum wages should be eliminated.','They would say restaurants are not affected by wages.'],['Text 2 found no drop in employment, which challenges Text 1’s claim.','But the researchers add a caution about larger increases, so their response is limited, not absolute.']]);
+SAT_CID.push(
+['Scientists once believed that adult human brains could not grow new neurons. Studies over the past few decades, however, have found that a region called the hippocampus continues to produce new neurons in adults, and that exercise and learning may increase this growth.','Which choice best states the main idea of the text?','Research has overturned an earlier belief by showing that adult brains can grow new neurons.',['Exercise is the only way to grow new neurons.','The hippocampus is the largest region of the brain.','Scientists have stopped studying adult brains.'],['The text contrasts an old belief with newer findings.','“However” introduces the main point: adult brains can produce new neurons.']],
+['The Silk Road was not a single road but a network of routes linking China with Central Asia, the Middle East and Europe. Along these routes traveled not only silk but also spices, paper, religions and scientific ideas, making the network one of history’s great channels of cultural exchange.','According to the text, what made the Silk Road significant beyond trade in silk?','It spread goods, religions and ideas among many regions.',['It was the first paved road in Asia.','It connected China only to Europe.','It was used mainly by soldiers.'],['The text lists spices, paper, religions and scientific ideas.','It calls the network a great channel of cultural exchange.']],
+['Urban gardens do more than produce food. In one city program, neighbors who gardened together reported knowing more of the people on their street, and local volunteers organized events that drew residents who had never met. Organizers say the social benefits have become as important to participants as the harvests.','Which choice best states the main idea of the text?','Urban gardens can strengthen communities as well as provide food.',['Urban gardens produce more food than farms.','Most city residents dislike gardening.','Gardening events are difficult to organize.'],['The first sentence announces the idea: gardens do more than produce food.','The rest gives social benefits as support.']]);
+SAT_COE.push(
+['A researcher claims that students who take handwritten notes remember lecture content better than students who type notes, because writing by hand forces them to summarize rather than copy word for word.','Which finding, if true, would most directly support the researcher’s claim?','Students who handwrote notes recorded fewer verbatim phrases and scored higher on later recall questions than students who typed.',['Students who typed notes wrote more total words.','Most students prefer typing to handwriting.','Handwritten notes take longer to read afterward.'],['The claim links handwriting → summarizing → better memory.','The best support shows both parts: fewer word-for-word phrases AND higher recall.','More words typed alone doesn’t address memory.']],
+['A student argues that in the poem, the speaker’s attitude toward the city changes from fear to affection.','Which quotation from the poem would best support the student’s claim?','“At first its towers loomed like strangers’ fists; / by spring I knew each crooked street by name.”',['“The city glitters on the river’s edge.”','“The trains arrive at seven and at nine.”','“A thousand windows flicker in the dusk.”'],['The claim needs a change over time, from fear to affection.','“Loomed like strangers’ fists” suggests fear; “knew each crooked street by name” shows warm familiarity.','The other lines only describe the city.']]);
+SAT_INF.push(
+['Some desert plants open their pores to take in carbon dioxide only at night, when the air is cooler and less water evaporates. Because of this adaptation, these plants likely ______','Which choice most logically completes the text?','lose less water than they would if their pores opened during the day.',['cannot survive in deserts.','grow faster during the day than at night.','absorb no carbon dioxide at all.'],['Pores opening at night, when less water evaporates, means less water loss.','That is the logical result of the adaptation.']],
+['A bakery found that sales of whole-grain bread rose after it moved the loaves to the front counter, while sales of other breads stayed the same. Since nothing else about the bread changed, the bakery’s owner concluded that ______','Which choice most logically completes the text?','the bread’s new, more visible location likely increased its sales.',['customers no longer like other breads.','whole-grain bread is always the best seller.','the price of whole-grain bread had dropped.'],['Only the location changed, and only that bread’s sales rose.','So the location change is the likely cause.']],
+['Ice cores from Antarctica contain tiny bubbles of air trapped as snow was compressed into ice over thousands of years. By analyzing the gases in these bubbles, scientists can ______','Which choice most logically completes the text?','learn about the composition of Earth’s atmosphere in the distant past.',['predict tomorrow’s weather in Antarctica.','measure the current temperature of the ocean.','determine how old individual penguins are.'],['The bubbles trapped air long ago.','So their gases preserve a sample of the ancient atmosphere.']]);
+SAT_FSS.push(
+['The museum’s collection of antique clocks, many of which still keep accurate time, ______ visitors from around the world.','Which choice completes the text so that it conforms to the conventions of Standard English?','attracts',['attract','are attracting','have attracted'],['The subject is “collection” (singular), not “clocks.”','Skip the interrupting clause; a singular subject takes “attracts.”']],
+['Last summer, the researchers ______ more than 300 samples of seawater from the Gulf of Mexico.','Which choice completes the text so that it conforms to the conventions of Standard English?','collected',['collect','will collect','are collecting'],['“Last summer” sets the action in the past.','Use the simple past: collected.']],
+['Every one of the volunteers ______ trained to recognize the warning signs of heat exhaustion.','Which choice completes the text so that it conforms to the conventions of Standard English?','was',['were','are','have been'],['“Every one” is singular, even before “of the volunteers.”','Singular subject → “was.”']],
+['When the scientists published their findings, ______ received hundreds of letters from other researchers.','Which choice completes the text so that it conforms to the conventions of Standard English?','they',['it','he','one'],['The pronoun refers back to “the scientists” (plural).','A plural antecedent takes “they.”']],
+['The two ______ paintings were displayed side by side for the first time in a century.','Which choice completes the text so that it conforms to the conventions of Standard English?','artists’',['artist’s','artists','artists’s'],['The paintings belong to two artists: a plural possessive.','Plural ending in s → add an apostrophe after the s: artists’.']]);
+SAT_RS.push(
+['While researching a topic, a student has taken the following notes:\n• The Svalbard Global Seed Vault is in Norway, inside a mountain.\n• It stores seeds from more than 5,000 plant species.\n• Its purpose is to protect crop diversity in case of disasters.\n• In 2015, researchers withdrew seeds to rebuild a collection damaged by war in Syria.','The student wants to give an example of the seed vault fulfilling its purpose. Which choice most effectively uses relevant information from the notes to accomplish this goal?','In 2015, researchers withdrew seeds from the vault to rebuild a collection damaged by war in Syria, protecting crop diversity as intended.',['The Svalbard Global Seed Vault is located inside a mountain in Norway.','The vault stores seeds from more than 5,000 plant species.','The vault’s purpose is to protect crop diversity.'],['The goal is an EXAMPLE of the vault fulfilling its purpose.','Only the 2015 withdrawal shows it being used as intended.']],
+['While researching a topic, a student has taken the following notes:\n• Spider silk is stronger than steel of the same weight.\n• It can stretch to about five times its length without breaking.\n• Scientists are developing artificial spider silk for medical sutures.','The student wants to explain why spider silk is useful for medical sutures. Which choice most effectively uses relevant information from the notes to accomplish this goal?','Because spider silk is both stronger than steel of the same weight and very stretchy, scientists are developing artificial versions for medical sutures.',['Spider silk can stretch to about five times its length.','Scientists are developing artificial spider silk.','Spider silk is stronger than steel of the same weight.'],['The goal connects the properties to the medical use.','Only the first choice links strength and stretch to sutures.']]);
+const BND_PAIRS=[['The storm knocked out power across the region','crews worked through the night to restore it'],['Octopuses have three hearts','two pump blood to the gills, and one pumps it to the rest of the body'],['The museum reopened in March','attendance quickly returned to normal'],['Tomatoes were once considered poisonous in Europe','today they are used in cuisines around the world'],['The team tested twelve designs','only two passed the wind-tunnel trials'],['Sound cannot travel through a vacuum','astronauts use radios to talk during spacewalks'],['The author spent a decade researching the novel','she interviewed more than a hundred people'],['Coral reefs grow very slowly','some large reefs are thousands of years old'],['The bridge was completed in 1937','it was the longest suspension bridge in the world at the time'],['Honey never truly spoils','archaeologists have found edible honey in ancient tombs'],['The city added protected bike lanes','the number of cyclists doubled within two years'],['Venus spins very slowly','a single day there is longer than its year']];
+G.sat_bnd2=sk('Boundaries',()=>{const [a,b]=rp(BND_PAIRS),last=a.split(' ').pop(),kind=ri(0,1);
+ if(kind===0){const ans=`${last}; ${b.split(' ')[0]}`;return X(MC('Which choice completes the text so that it conforms to the conventions of Standard English?',ans,[`${last}, ${b.split(' ')[0]}`,`${last} ${b.split(' ')[0]}`,`${last}: and ${b.split(' ')[0]}`],{passage:`${a.split(' ').slice(0,-1).join(' ')} ______ ${b.split(' ').slice(1).join(' ')}.`,dom:'Standard English Conventions',skill:'Boundaries',sat:1,lvl:2}),['Both parts are complete sentences (independent clauses).','Join two independent clauses with a semicolon, a period, or a comma plus and/but/so.','A comma alone is a comma splice; nothing at all is a run-on.']);}
+ const ans=`${last}. ${b[0].toUpperCase()+b.slice(1).split(' ')[0]}`;return X(MC('Which choice completes the text so that it conforms to the conventions of Standard English?',ans,[`${last}, ${b.split(' ')[0]}`,`${last} ${b.split(' ')[0]}`,`${last}, ${b[0].toUpperCase()+b.slice(1).split(' ')[0]}`],{passage:`${a.split(' ').slice(0,-1).join(' ')} ______ ${b.split(' ').slice(1).join(' ')}.`,dom:'Standard English Conventions',skill:'Boundaries',sat:1,lvl:1}),['Each part could stand alone as a sentence.','A period separates them correctly; the next word starts with a capital letter.','A comma alone would create a comma splice.']);});
+SAT_RW.push('sat_bnd2');SECTION_DEFS.sat[2].k.push('sat_bnd2');
 
 /* ================= SUBJECTS & CHARACTERS ================= */
 const SUBJECTS = [
@@ -2510,7 +2564,7 @@ function tick(){if(!P)return;const now=Date.now(),today=dayStr();
  save();}
 setInterval(()=>{if(P){tick();if(!$('#app').classList.contains('hidden')&&$('#lesson').classList.contains('hidden'))paintStats();}},60000);
 function bumpQuest(id,by,setMax){const q=P.quests.list.find(x=>x.id===id);if(!q)return;const g=qDef(id).g,b=q.prog;q.prog=Math.min(g,setMax?Math.max(q.prog,by):q.prog+by);if(b<g&&q.prog>=g)toast(`${sm(IC.target,26)} Quest complete: ${esc(qDef(id).t)}`);}
-function friendXp(f){if(DB.prog[f])return DB.prog[f].week===weekId()?DB.prog[f].weekXp:0;const r=seeded(f+weekId());const frac=Math.min(1,(Date.now()-new Date(weekId()+'T00:00'))/(7*864e5));return Math.round((60+r()*200)*frac);}
+function friendXp(f){if(typeof RPF!=='undefined'&&RPF[f])return RPF[f].week===weekId()?(RPF[f].weekXp||0):0;if(DB.prog[f])return DB.prog[f].week===weekId()?DB.prog[f].weekXp:0;const r=seeded(f+weekId());const frac=Math.min(1,(Date.now()-new Date(weekId()+'T00:00'))/(7*864e5));return Math.round((60+r()*200)*frac);}
 
 /* ================= ACHIEVEMENTS ================= */
 const ACH=[
@@ -2547,7 +2601,7 @@ function allTimeRows(){const rows=Object.entries(DB.prog).map(([em,p])=>({n:p.na
  SIM.forEach(n=>{const r=seeded(n+'alltime');rows.push({n,xp:Math.round(200+r()*4000),c:`hsl(${hashStr(n)%360} 60% 52%)`,id:n,sim:true,streak:Math.round(r()*90)});});return rows.sort((a,b)=>b.xp-a.xp);}
 
 /* ================= APP SHELL ================= */
-const TABS=[['learn','Learn',IC.home],['practice','Practice',IC.dumbbell],['leaderboard','Leaderboard',IC.podium],['friends','Friends',IC.users],['quests','Quests',IC.target],['stories','Stories',IC.book],['shop','Shop',IC.bag],['profile','Profile',IC.user],['sat','SAT Prep',IC.target],['pro','Pro',IC.crown]];
+const TABS=[['learn','Learn',IC.home],['practice','Practice',IC.dumbbell],['leaderboard','Leaderboard',IC.podium],['friends','Friends',IC.users],['quests','Quests',IC.target],['stories','Stories',IC.book],['shop','Shop',IC.bag],['profile','Profile',IC.user],['classes','Classes',IC.users],['sat','SAT Prep',IC.target],['pro','Pro',IC.crown]];
 let VIEW='learn';
 function paintSide(){$('#side').innerHTML=`<a class="brand" href="#learn">${IC.bulb}<span class="wm">Illuminate</span></a>${TABS.map(t=>`<button class="tab" data-go="${t[0]}">${t[2]}<span>${t[1]}</span></button>`).join('')}<div class="sp"></div>${isPro()?'':`<div class="proCta"><b>Go Pro</b><small>SAT Prep, unlimited hearts, no ads and more.</small><button class="btn gold" data-go="pro" style="min-height:40px">${trialAvailable()?'Try free for 7 days':'See Pro'}</button></div>`}<button class="tab" data-theme-toggle>${isDark()?IC.sunline:IC.moon}<span>${isDark()?'Light mode':'Dark mode'}</span></button><button class="tab" data-home>${IC.bulb}<span>Home page</span></button>`;
  $('#mobnav').innerHTML=TABS.filter(t=>['learn','leaderboard','friends','quests','profile','shop'].includes(t[0])).map(t=>`<button class="tab" data-go="${t[0]}" aria-label="${t[1]}">${t[2]}<span>${t[1]}</span></button>`).join('');
@@ -2556,7 +2610,7 @@ function enterApp(){$('#landing').classList.add('hidden');$('#app').classList.re
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g&&P){sfx.tap();closeModal();go(g.dataset.go);}if(e.target.closest('[data-theme-toggle]'))applyTheme(isDark()?'light':'dark');if(e.target.closest('[data-home]')){$('#app').classList.add('hidden');$('#landing').classList.remove('hidden');history.replaceState(null,'',location.pathname);scrollTo(0,0);fabHero();}});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(P&&[...TABS.map(t=>t[0]),'courses'].includes(h)&&h!==VIEW)go(h);});
 function go(v){VIEW=v;paintSide();if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);$$('.tab[data-go]').forEach(t=>t.classList.toggle('on',t.dataset.go===v));tick();paintStats();
- const V=$('#view');V.innerHTML='';V.onclick=null;({learn:vLearn,courses:vCourses,practice:vPractice,leaderboard:vBoard,friends:vFriends,quests:vQuests,stories:vStories,shop:vShop,profile:vProfile,pro:vPro,sat:vSat}[v]||vLearn)(V);scrollTo(0,0);}
+ const V=$('#view');V.innerHTML='';V.onclick=null;({learn:vLearn,courses:vCourses,practice:vPractice,leaderboard:vBoard,friends:vFriends,quests:vQuests,stories:vStories,shop:vShop,profile:vProfile,pro:vPro,sat:vSat,classes:vClasses}[v]||vLearn)(V);scrollTo(0,0);}
 function statsHTML(){const lit=P.lastDay===dayStr();return `<div class="stats"><span class="stat" title="Day streak">${lit?IC.flame:IC.flameOff}${P.streak}</span><span class="stat" title="Lumens" style="color:var(--blue)">${IC.lumen}${P.lumens}</span><span class="stat" title="Hearts" style="color:var(--bad)">${isPro()?IC.infinity:IC.heart}${isPro()?'':P.hearts}</span>${P.boostUntil>Date.now()?`<span class="stat" title="Double XP active">${IC.bolt}2×</span>`:''}</div>`;}
 function paintStats(){if(!P)return;$('#topbar').innerHTML=`<a class="brand" href="#learn">${IC.bulb}</a>${statsHTML()}<button class="iconbtn themeBtn"></button>`;paintThemeBtns();
  const qs=P.quests.list,gp=Math.min(100,P.todayXp/P.goal*100),fq=P.fquest,fx=P.weekXp+friendXp(fq.friend);
@@ -2627,9 +2681,10 @@ function check(skipped){const it=L.items[L.i];CHECKED=true;let ok=false;
  if(L.mode==='speed'){const idx=L.i;setTimeout(()=>{if(L&&L.mode==='speed'&&!L.finished&&L.i===idx)next();},ok?350:900);}}
 const PRAISE=['Nicely done!','Brilliant!','Lit!','Correct!','Amazing!','Spot on!','Bright idea!'];
 function feedback(ok,note=''){const it=L.items[L.i],f=$('#lFoot');f.className='lFoot '+(ok?'ok':'no');
- $('#fb').innerHTML=`<div class="ic">${ok?IC.check.replace('#fff','var(--good)'):`<svg viewBox="0 0 32 32"><path d="M9 9 l14 14 M23 9 l-14 14" stroke="var(--bad)" stroke-width="4.5" stroke-linecap="round"/></svg>`}</div><div><b>${ok?esc(pick(PRAISE)):'Correct solution:'}</b><small>${ok?esc(note):esc(it.type==='match'?'':it.answer)}</small>${it.type!=='match'&&L.mode!=='speed'?`<span class="askRow"><button class="askW" id="askW">${charSVG('watt','happy','','width:24px;animation:none')} ${it.ex?'Show the steps':'Explain my answer'}</button>${it.gk&&!['sectest','final','placement','sat'].includes(L.mode)?`<button class="askW" id="simW">${isPro()?sm(IC.star,20):sm(IC.lock,20)} Try a similar problem${isPro()?'':' · Pro'}</button>`:''}</span>`:''}<div id="wNote"></div></div>`;
+ $('#fb').innerHTML=`<div class="ic">${ok?IC.check.replace('#fff','var(--good)'):`<svg viewBox="0 0 32 32"><path d="M9 9 l14 14 M23 9 l-14 14" stroke="var(--bad)" stroke-width="4.5" stroke-linecap="round"/></svg>`}</div><div><b>${ok?esc(pick(PRAISE)):'Correct solution:'}</b><small>${ok?esc(note):esc(it.type==='match'?'':it.answer)}</small>${it.type!=='match'&&L.mode!=='speed'?`<span class="askRow"><button class="askW" id="askW">${charSVG('watt','happy','','width:24px;animation:none')} ${it.ex?'Show the steps':'Explain my answer'}</button>${typeof aiConfigured==='function'&&aiConfigured()&&!['sectest','final','placement'].includes(L.mode)?`<button class="askW" id="aiW">${sm(IC.star,20)} Ask Watt (AI)</button>`:''}${it.gk&&!['sectest','final','placement','sat'].includes(L.mode)?`<button class="askW" id="simW">${isPro()?sm(IC.star,20):sm(IC.lock,20)} Try a similar problem${isPro()?'':' · Pro'}</button>`:''}</span>`:''}<div id="wNote"></div></div>`;
  $('#lActs').innerHTML=`<button class="btn ${ok?'good':'bad'}" id="cont">Continue</button>`;$('#cont').onclick=next;$('#cont').focus();
  const aw=$('#askW');if(aw)aw.onclick=()=>{$('#wNote').innerHTML=it.ex&&it.ex.length?stepsHTML(it,ok):`<div class="wattNote">${esc(explain(it,L.c,ok))}</div>`;aw.remove();};
+ const aiw=$('#aiW');if(aiw)aiw.onclick=()=>{aiw.remove();aiExplain(it,SEL,ok);};
  const sw=$('#simW');if(sw)sw.onclick=()=>{if(!isPro()){proUpsell('Try a similar problem','Pro learners can ask Watt for a fresh problem just like this one, as many times as they want, until the idea clicks.');return;}
   let n=null,g=0;while(g++<12){const c=G[it.gk].g(it.gd||2);if(c.prompt!==it.prompt){n=c;break;}}if(!n)return;n.gk=it.gk;n.gd=it.gd;n.twin=true;L.items.splice(L.i+1,0,n);sw.disabled=true;sw.innerHTML=`${sm(IC.check,20)} Added: it’s up next`;};}
 function stepsHTML(it,ok){return `<div class="wattNote steps"><b>${ok?'Here’s why it works':'Let’s work it out'}</b><ol>${it.ex.filter(Boolean).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${it.tip?`<p class="tip">${sm(IC.star,18)} ${esc(it.tip)}</p>`:''}</div>`;}
@@ -2794,12 +2849,15 @@ function vProfile(V){const t=new Date(),days=[];for(let i=27;i>=0;i--)days.push(
   <div class="setrow"><span>Account sync</span><span id="syncRow" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${syncText()}</span></div>
   <div class="setrow"><span>Profile lightbulb</span><span style="display:flex;gap:10px;align-items:center"><span style="width:44px">${avatarSVG(myAv(),'animation:none')}</span><button class="btn ghost" id="sBulb" style="min-height:40px">Design it</button></span></div>
   <div class="setrow"><span>Password & recovery</span><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><small style="color:var(--muted)">${DB.users[ME].google?'Google account':'Password'}</small><button class="btn ghost" id="sPw" style="min-height:40px">Manage</button></span></div>
-  <div class="setrow"><span>Display name</span><input id="sname" value="${esc(P.name)}" maxlength="40"></div>
-  <div class="setrow"><span>Daily goal</span><select id="sg">${[10,20,30,50].map(g=>`<option ${g===P.goal?'selected':''} value="${g}">${g} XP</option>`).join('')}</select></div>
-  <div class="setrow"><span>Practice reminder</span><span style="display:flex;gap:10px;align-items:center"><input type="time" id="srt" value="${P.remind.time}"><button class="toggle ${P.remind.on?'on':''}" id="srm" aria-label="Practice reminder" aria-pressed="${P.remind.on}"></button></span></div>
+  <div class="setrow"><span>Display name</span><input id="sname" value="${esc(P.name)}" maxlength="40" aria-label="Display name"></div>
+  <div class="setrow"><span>Daily goal</span><select id="sg" aria-label="Daily goal">${[10,20,30,50].map(g=>`<option ${g===P.goal?'selected':''} value="${g}">${g} XP</option>`).join('')}</select></div>
+  <div class="setrow"><span>Practice reminder</span><span style="display:flex;gap:10px;align-items:center"><input type="time" id="srt" value="${P.remind.time}" aria-label="Reminder time"><button class="toggle ${P.remind.on?'on':''}" id="srm" aria-label="Practice reminder" aria-pressed="${P.remind.on}"></button></span></div>
   <div class="setrow"><span>Sound effects</span><button class="toggle ${P.sound?'on':''}" id="ssnd" aria-label="Sound effects" aria-pressed="${P.sound}"></button></div>
   <div class="setrow"><span>Dark mode</span><button class="toggle ${isDark()?'on':''}" id="sdark" aria-label="Dark mode" aria-pressed="${isDark()}"></button></div>
   <div class="setrow"><span>Subscription</span><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><small style="color:var(--muted)">${esc(proLabel())}</small><button class="btn ghost" data-go="pro" style="min-height:40px">Manage</button></span></div>
+  <div class="setrow"><span>Watt’s AI brain<small style="display:block;color:var(--muted);font-weight:500;font-size:12px">${typeof byok==='function'&&byok()?`Connected: ${esc(BYOK_PROV[byok().p].n)}`:'Use your own Claude, OpenAI or Gemini key'}</small></span><button class="btn ghost" id="sAI">${typeof byok==='function'&&byok()?'Change':'Connect'}</button></div>
+  <div class="setrow"><span>Daily reminder<small style="display:block;color:var(--muted);font-weight:500;font-size:12px">Add a daily practice reminder to your calendar</small></span><button class="btn ghost" id="sRem">Set up</button></div>
+  ${isStandalone()?'':`<div class="setrow"><span>Install the app<small style="display:block;color:var(--muted);font-weight:500;font-size:12px">Open Illuminate from your home screen, even offline</small></span><button class="btn ghost" id="sInst">Install</button></div>`}
   <div class="setrow"><span>Delete account<small style="display:block;color:var(--muted);font-weight:500;font-size:12px">Permanently erase your account and progress</small></span><button class="btn ghost" id="sdel" style="color:var(--bad)">Delete…</button></div>
   <div class="setrow" style="border:0"><button class="btn ghost" id="slo">Sign out</button><button class="btn bad" id="sreset">Reset progress</button></div></div>`;
  $('#sg').onchange=e=>{P.goal=+e.target.value;save();paintStats();};$('#ssnd').onclick=e=>{P.sound=!P.sound;save();e.currentTarget.classList.toggle('on',P.sound);};
@@ -2808,7 +2866,7 @@ function vProfile(V){const t=new Date(),days=[];for(let i=27;i>=0;i--)days.push(
  $('#srm').onclick=e=>{P.remind.on=!P.remind.on;P.remind.last=null;e.currentTarget.classList.toggle('on',P.remind.on);save();if(P.remind.on){try{Notification.requestPermission().catch(()=>{});}catch(err){}toast(`${sm(IC.bell,24)} Watt will remind you at ${esc(P.remind.time)} if today’s goal isn’t met`);}};
  $('#slo').onclick=logout;
  $('#sreset').onclick=()=>{modal(`<div class="ch">${charSVG('watt','sad')}</div><h2>Reset everything?</h2><p class="sub" style="text-align:center">Your XP, streak, courses and achievements will be erased. Pro stays active. This can’t be undone.</p><div style="display:grid;gap:10px"><button class="btn bad" id="rsYes">Yes, reset</button><button class="btn ghost" data-close>Cancel</button></div>`);$('#rsYes').onclick=()=>{const pro=P.pro,red=P.redeemed,cl=P.claims;DB.prog[ME]=freshProg(P.name);DB.prog[ME].pro=pro;DB.prog[ME].redeemed=red;DB.prog[ME].claims=cl||{};save();closeModal();login(ME,true);};};
- V.onclick=e=>{const c=e.target.closest('[data-sjp]');if(c){P.cur=c.dataset.sjp;save();go('learn');}const ce=e.target.closest('[data-cert]');if(ce)showCert(ce.dataset.cert);};$('#pEdit').onclick=()=>openBuilder();$('#sBulb').onclick=()=>openBuilder();$('#sPw').onclick=changePassword;$('#sdel').onclick=deleteAccount;}
+ V.onclick=e=>{const c=e.target.closest('[data-sjp]');if(c){P.cur=c.dataset.sjp;save();go('learn');}const ce=e.target.closest('[data-cert]');if(ce)showCert(ce.dataset.cert);};$('#pEdit').onclick=()=>openBuilder();$('#sBulb').onclick=()=>openBuilder();$('#sPw').onclick=changePassword;$('#sdel').onclick=deleteAccount;$('#sRem').onclick=openReminder;$('#sAI').onclick=openByok;const si=$('#sInst');if(si)si.onclick=installApp;}
 
 /* ================= WATT CHAT ================= */
 const SUGG=['What should I take after Algebra II?','Recommend an engineering course','How much is Pro?','How do streaks work?','What is AP Biology?','Give me a study tip'];
@@ -2865,7 +2923,7 @@ function wattReply(raw){const q=norm(raw),pr=CONFIG.prices;
  if(found.length&&(found.length===1||norm(raw).includes(norm(found[0].title))||/what is|tell me|about|explain|describe/.test(q))){const c=found[0];return{t:`${c.title} (${c.S.name}, ${c.level} level): ${short(c.desc,320)}`,a:courseActs(c)};}
  if(subj){const list=ALL.filter(c=>c.subj===subj.id);return{t:`${subj.name} has ${list.length} courses: ${list.map(c=>c.title).join(' · ')}`,a:[['Browse '+subj.name,'go:courses']]};}
  if(found.length)return{t:`These courses match: ${found.map(c=>c.title).join(' · ')}. Want details on one?`,a:found.slice(0,2).map(c=>['About '+short(c.title,24),'info:'+c.id])};
- return{t:'Hmm, I couldn’t find that. Try a course name like “AP Chemistry”, a topic like “robots” or “nursing”, or ask about streaks, hearts, leagues or Pro.'};}
+ return{fb:true,t:'Hmm, I couldn’t find that. Try a course name like “AP Chemistry”, a topic like “robots” or “nursing”, or ask about streaks, hearts, leagues or Pro.'};}
 
 /* ================= LESSON CONTENT FROM SECTIONS ================= */
 function mc(str){const [q,a,...w]=str.split('|');return{type:'mc',prompt:q,answer:a,options:shuffle([a,...w])};}
@@ -2895,7 +2953,7 @@ function vLearn(V){
  const sj=sec.subj,X=SUBJ[sj],S=X.S,si=sec.idx,g=secStep(sec),fin=pathOf(sj)>=X.steps,secFin=g>=X.SPS,taking=P.taking.includes(sec.id),ld=lessonsDone(sj,Math.min(g,X.SPS)),sld=subjLessons(sj);
  const cert=P.certs[sj],nDone=X.secs.filter(secDone).length;
  let h=takingBar(sec.id)+`<div class="courseHead"><h1>${S.name}</h1></div>
- <div class="meta"><span style="color:${S.c}">${nDone} OF ${X.secs.length} SECTIONS COMPLETE</span><span>${sld.toLocaleString()} OF ${X.lessons.toLocaleString()} LESSONS</span><span>${(pathOf(sj)/X.steps*100).toFixed(1)}% COMPLETE</span>${cert&&cert.passed?`<span style="color:var(--gold2)">CERTIFIED · ${cert.best}%</span>`:''}</div>
+ <div class="meta"><span style="color:color-mix(in srgb,${S.c} 60%,var(--ink))">${nDone} OF ${X.secs.length} SECTIONS COMPLETE</span><span>${sld.toLocaleString()} OF ${X.lessons.toLocaleString()} LESSONS</span><span>${(pathOf(sj)/X.steps*100).toFixed(1)}% COMPLETE</span>${cert&&cert.passed?`<span style="color:var(--gold2)">CERTIFIED · ${cert.best}%</span>`:''}</div>
  <div class="bar" style="height:10px;margin-top:12px"><i style="width:${pathOf(sj)/X.steps*100}%;background:${S.c}"></i></div>`;
  if(P.lostStreak)h+=`<div class="banner">${IC.wrench}<span class="t">Your ${P.lostStreak.n}-day streak ended. ${isPro()&&P.repairMonth!==monthStr()?'Pro includes one free repair this month.':'Repair it for 400 lumens.'}</span><button class="btn gold" id="repair" style="min-height:42px">Repair streak</button></div>`;
  if(!isPro()&&P.hearts<5)h+=`<div class="banner" style="border-color:var(--line);background:var(--bg2)">${IC.heart}<span class="t">${P.hearts} hearts left. Next one in ${Math.max(1,Math.ceil((HEART_MS-(Date.now()-P.heartTs))/6e4))} min.</span><button class="btn ghost" data-go="pro" style="min-height:42px">Unlimited with Pro</button></div>`;
@@ -3015,11 +3073,11 @@ function finishFinal(){const sj=L.sj,S=subjOf(sj),total=L.items.length,score=Mat
 
 /* ================= SITE SETTINGS (edited from the owner panel) ================= */
 let SET={paypal:JSON.parse(JSON.stringify(CONFIG.paypal)),firebase:{apiKey:'',authDomain:'',projectId:'',appId:''},github:{owner:CONFIG.github.owner,repo:CONFIG.github.repo,branch:CONFIG.github.branch},updated:''};
-function mergeSet(s){if(!s)return;if(s.paypal)SET.paypal={...SET.paypal,...s.paypal,plans:{...SET.paypal.plans,...(s.paypal.plans||{})}};if(s.firebase)SET.firebase={...SET.firebase,...s.firebase};if(s.github)SET.github={...SET.github,...s.github};if(s.prices)CONFIG.prices=JSON.parse(JSON.stringify({...CONFIG.prices,...s.prices}));if(s.competitors)CONFIG.competitors={...CONFIG.competitors,...s.competitors,brilliant:{...CONFIG.competitors.brilliant,...(s.competitors.brilliant||{})},duolingo:{...CONFIG.competitors.duolingo,...(s.competitors.duolingo||{})}};if(s.legal)SET.legal={...(SET.legal||{}),...s.legal};if(s.updated)SET.updated=s.updated;if(typeof drawPricing==='function')try{drawPricing();}catch(e){}}
+function mergeSet(s){if(!s)return;if(s.paypal)SET.paypal={...SET.paypal,...s.paypal,plans:{...SET.paypal.plans,...(s.paypal.plans||{})}};if(s.firebase)SET.firebase={...SET.firebase,...s.firebase};if(s.github)SET.github={...SET.github,...s.github};if(s.prices)CONFIG.prices=JSON.parse(JSON.stringify({...CONFIG.prices,...s.prices}));if(s.competitors)CONFIG.competitors={...CONFIG.competitors,...s.competitors,brilliant:{...CONFIG.competitors.brilliant,...(s.competitors.brilliant||{})},duolingo:{...CONFIG.competitors.duolingo,...(s.competitors.duolingo||{})}};if(s.legal)SET.legal={...(SET.legal||{}),...s.legal};if(s.ai)SET.ai={...(SET.ai||{}),...s.ai};if(s.updated)SET.updated=s.updated;if(typeof drawPricing==='function')try{drawPricing();}catch(e){}}
 async function loadSettings(){let remote=null,local=null;try{const r=await fetch(CONFIG.settingsUrl||'settings.json',{cache:'no-store'});if(r.ok)remote=await r.json();}catch(e){}
  try{local=JSON.parse(localStorage.getItem('illuminate.settingsLocal')||'null');}catch(e){}
  mergeSet(remote);if(local&&(!remote||(local.updated||'')>(remote.updated||'')))mergeSet(local);return SET;}
-const settingsJSON=()=>({version:1,updated:SET.updated,paypal:SET.paypal,firebase:SET.firebase,github:SET.github,prices:CONFIG.prices,competitors:CONFIG.competitors,legal:SET.legal||{}});
+const settingsJSON=()=>({version:1,updated:SET.updated,paypal:SET.paypal,firebase:SET.firebase,github:SET.github,prices:CONFIG.prices,competitors:CONFIG.competitors,legal:SET.legal||{},ai:SET.ai||{}});
 let GH_TOKEN='';
 const ghReady=()=>!!(SET.github.owner&&SET.github.repo&&!/YOUR_/.test(SET.github.owner+SET.github.repo));
 const b64e=s=>btoa(unescape(encodeURIComponent(s))),b64d=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,''))));
@@ -3118,7 +3176,7 @@ function wipeLocal(id){delete DB.users[id];delete DB.prog[id];delete DB.family[i
 
 /* ================= PROFILE LIGHTBULB BUILDER ================= */
 const myAv=()=>({...AV_DEFAULT,...(P&&P.avatar||{})});
-const avOf=id=>id===ME?myAv():DB.prog[id]?{...AV_DEFAULT,...(DB.prog[id].avatar||simAvatar(DB.prog[id].name))}:simAvatar(id);
+const avOf=id=>id===ME?myAv():(typeof RPF!=='undefined'&&RPF[id])?{...AV_DEFAULT,...(RPF[id].avatar||simAvatar(RPF[id].name||'x'))}:DB.prog[id]?{...AV_DEFAULT,...(DB.prog[id].avatar||simAvatar(DB.prog[id].name))}:simAvatar(id);
 const MOODS=[['happy','Smile'],['cheer','Grin'],['wink','Wink'],['think','Thinking']];
 function openBuilder(first){let av=myAv();
  const draw=()=>{const sh=modal(`<h2 style="text-align:left">${first?'Make your lightbulb':'Your profile lightbulb'}</h2><p class="sub">This is how friends and leagues will see you.</p>
@@ -3140,9 +3198,9 @@ function openBuilder(first){let av=myAv();
 
 /* ================= FRIENDS ================= */
 const friendCode=em=>{const h=hashStr('lum:'+em),A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='',x=h;for(let i=0;i<6;i++){s+=A[x%32];x=Math.floor(x/32)||hashStr(s+em);}return 'LUM-'+s;};
-const nameOf=id=>DB.prog[id]?.name||DB.users[id]?.name||id;
-const streakOf=id=>DB.prog[id]?DB.prog[id].streak:Math.round(seeded(id)()*60);
-const xpOf=id=>DB.prog[id]?DB.prog[id].xp:Math.round(200+seeded(id+'alltime')()*4000);
+const nameOf=id=>(typeof RPF!=='undefined'&&RPF[id]&&RPF[id].name)||DB.prog[id]?.name||DB.users[id]?.name||id;
+const streakOf=id=>(typeof RPF!=='undefined'&&RPF[id])?(RPF[id].streak||0):DB.prog[id]?DB.prog[id].streak:Math.round(seeded(id)()*60);
+const xpOf=id=>(typeof RPF!=='undefined'&&RPF[id])?(RPF[id].xp||0):DB.prog[id]?DB.prog[id].xp:Math.round(200+seeded(id+'alltime')()*4000);
 function follow(id){if(id===ME||P.friends.includes(id))return;P.friends.push(id);if(DB.prog[id]){DB.inbox=DB.inbox||{};(DB.inbox[id]=DB.inbox[id]||[]).push({from:ME,name:P.name,type:'follow',t:Date.now()});}save();checkAch();sfx.ok();toast(`${avatarSVG(avOf(id),'width:30px;animation:none')} You’re now following ${esc(nameOf(id))}`);}
 function unfollow(id){P.friends=P.friends.filter(x=>x!==id);save();}
 function highFive(id){P.fives=P.fives||{};if(P.fives[id]===dayStr()){toast('You already sent a high five today.');return;}P.fives[id]=dayStr();save();sfx.coin();
@@ -3157,7 +3215,7 @@ function friendProfile(id){const p=DB.prog[id],me=id===ME,fol=P.friends.includes
  if(!me){sh.querySelector('#fpF').onclick=()=>{fol?unfollow(id):follow(id);friendProfile(id);if(VIEW==='friends'||VIEW==='leaderboard')go(VIEW);};sh.querySelector('#fpH').onclick=()=>highFive(id);}}
 function vFriends(V){const code=friendCode(ME),followers=Object.entries(DB.prog).filter(([em,p])=>em!==ME&&(p.friends||[]).includes(ME)).map(([em])=>em);
  const sugg=SIM.filter(n=>!P.friends.includes(n)).sort((a,b)=>hashStr(a+ME)-hashStr(b+ME)).slice(0,4);
- const card=id=>`<div class="fcard"><button class="fav" data-fp="${esc(id)}" aria-label="View ${esc(nameOf(id))}">${avatarSVG(avOf(id),'animation:none')}</button><div class="t"><b>${esc(nameOf(id))}</b><small>${sm(IC.flame,16)} ${streakOf(id)} · ${friendXp(id)} XP this week${DB.prog[id]?'':' · suggested'}</small></div><div class="acts"><button class="btn ghost act" data-hf="${esc(id)}">High five</button><button class="btn ghost act" data-unf="${esc(id)}" aria-label="Unfollow ${esc(nameOf(id))}">✕</button></div></div>`;
+ const card=id=>`<div class="fcard"><button class="fav" data-fp="${esc(id)}" aria-label="View ${esc(nameOf(id))}">${avatarSVG(avOf(id),'animation:none')}</button><div class="t"><b>${esc(nameOf(id))}</b><small>${sm(IC.flame,16)} ${streakOf(id)} · ${friendXp(id)} XP this week${DB.prog[id]||(typeof isUid==='function'&&isUid(id))?'':' · suggested'}</small></div><div class="acts"><button class="btn ghost act" data-hf="${esc(id)}">High five</button><button class="btn ghost act" data-unf="${esc(id)}" aria-label="Unfollow ${esc(nameOf(id))}">✕</button></div></div>`;
  V.innerHTML=`<h1 class="pageH">Friends</h1><p class="sub">Follow friends to compare streaks, trade high fives and team up on friend quests.</p>
  <div class="mecard"><div style="width:96px;flex:none">${avatarSVG(myAv())}</div><div class="t"><b style="font:400 32px/1 var(--serif)">${esc(P.name)}</b><small style="display:block;color:var(--muted);margin:4px 0 8px">Your friend code</small><span class="chipm" style="font-size:15px">${esc(code)}</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="fCopy">Copy code</button><button class="btn" id="fEdit">Edit lightbulb</button></div></div>
  <div class="box" style="margin:16px 0"><h3>Add a friend</h3><form id="fAdd" style="display:flex;gap:8px;flex-wrap:wrap"><input class="search" id="fIn" placeholder="Friend code or name" aria-label="Friend code or name" style="flex:1;min-width:200px" autocomplete="off"><button class="btn">Search</button></form><div id="fRes"></div></div>
@@ -3204,7 +3262,7 @@ function openOwnerLogin(){if(sessionStorage.getItem(OWNER_KEY)==='1'){ownerPanel
   if(!ok){lock.n++;if(lock.n>=5)lock.until=Date.now()+5*6e4*Math.pow(2,Math.min(4,lock.n-5));try{localStorage.setItem('illuminate.ownerLock',JSON.stringify(lock));}catch(x){}err.textContent='Username or password is wrong.';btn.disabled=false;btn.textContent='Sign in';return;}
   try{localStorage.removeItem('illuminate.ownerLock');}catch(x){}sessionStorage.setItem(OWNER_KEY,'1');ownerPanel();};}
 let OTAB='promo';
-const OTABS=[['promo','Promo code'],['pay','PayPal & prices'],['legal','Legal'],['signin','Accounts & sync'],['pub','Publishing'],['learners','Learners'],['sec','Security']];
+const OTABS=[['promo','Promo code'],['pay','PayPal & prices'],['ai','AI Watt'],['legal','Legal'],['signin','Accounts & sync'],['pub','Publishing'],['learners','Learners'],['sec','Security']];
 function pubBox(path,text,id){return `<div id="${id}" class="pubBox"><div class="banner" style="margin-top:12px">${IC.gift}<span class="t">Saved in this browser. ${ghReady()&&GH_TOKEN?'Publish it so it works for everyone:':`To make it work for everyone, ${ghReady()?'add a GitHub token in Publishing, or ':''}commit this as <code>${path}</code> in your repo.`}</span></div>
  ${ghReady()&&GH_TOKEN?`<button type="button" class="btn" data-pub="${path}" style="width:100%;margin-top:10px">Publish ${path} to GitHub</button>`:''}<label class="field"><span>${path}</span><textarea readonly>${esc(text)}</textarea></label><button type="button" class="btn ghost" data-copy="${path}">Copy ${path}</button><div class="pubOut"></div></div>`;}
 async function ownerPanel(){const pr=await loadPromo();await loadSettings();const users=Object.entries(DB.prog),S=SET,pp=S.paypal,fb=S.firebase,payOn=pp.clientId&&!/PASTE/.test(pp.clientId);
@@ -3225,6 +3283,14 @@ async function ownerPanel(){const pr=await loadPromo();await loadSettings();cons
  <div class="two">${[['brilliant','monthly','Brilliant monthly'],['brilliant','annual','Brilliant yearly'],['brilliant','family','Brilliant Family yearly'],['duolingo','monthly','Super Duolingo monthly'],['duolingo','annual','Super Duolingo yearly'],['duolingo','family','Duolingo Family yearly']].map(([a,b,l])=>`<label class="field"><span>${l} ($)</span><input type="number" step="0.01" min="0" data-cp="${a}.${b}" value="${CONFIG.competitors[a][b]??''}"></label>`).join('')}</div>
  <label class="field"><span>Date you checked</span><input type="date" id="cpDate" value="${esc(CONFIG.competitors.checked||'')}"></label><label class="field"><span>Note shown under the chart</span><input id="cpNote" value="${esc(CONFIG.competitors.note||'')}"></label>
  <button class="btn gold">Save prices</button><div id="prOut"></div></form>`;
+ if(OTAB==='ai'){const a=aiCfg();body=`<form class="box" id="aiForm"><h3>AI Watt (Gemini)</h3><p class="sub" style="font-size:14px">Watt can answer learning questions with Google Gemini through Firebase AI Logic. Questions about the site itself still get Watt’s built-in answers. AI Watt is off until you turn it on here.</p>
+ <div class="lgBox" style="text-align:left;font-size:14px"><b>Read before turning this on.</b> Google’s Gemini Developer API (the free option) requires the developer to be 18 or older, its terms bar apps likely to be used by people under 18, and on the free tier Google may use what students type to improve its products, with human review. Because Illuminate is for teens, use the <b>Agent Platform (Vertex AI) Gemini API</b> instead. It needs Firebase’s pay-as-you-go plan, and Google doesn’t use prompts to train its models. Have an adult (18+) own the Firebase project and accept Google’s terms.</div>
+ <label class="field"><span>Gemini provider</span><select id="aiBack" style="width:100%;min-height:44px;border-radius:12px"><option value="agent" ${a.backend!=='google'?'selected':''}>Agent Platform (Vertex AI) Gemini API · needs Blaze · recommended</option><option value="google" ${a.backend==='google'?'selected':''}>Gemini Developer API · free plan · not for under-18 audiences</option></select></label>
+ <label class="field" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" id="aiOn" ${a.enabled?'checked':''} style="width:20px;height:20px"><span>Turn on AI Watt</span></label>
+ <div class="two"><label class="field"><span>Gemini model</span><input id="aiModel" value="${esc(a.model)}"></label><label class="field"><span>Free AI questions per day</span><input id="aiFree" type="number" min="0" max="50" value="${a.free}"></label></div>
+ <label class="field"><span>reCAPTCHA v3 site key (for App Check)</span><input id="aiKey" value="${esc(a.recaptcha)}" placeholder="6Lc…"></label>
+ <p class="note" style="text-align:left">Pro members can ask up to ${AI_PRO_CAP} a day. Setup steps are in the README under “AI Watt”. ${AI_ERR?`Last error: ${esc(AI_ERR)}`:''}</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gold">Save</button><button type="button" class="btn ghost" id="aiTest">Test AI Watt</button></div><div id="aiOut"></div></form>`;}
  if(OTAB==='legal')body=`<form class="box" id="lgForm"><h3>Legal pages</h3><p class="sub" style="font-size:14px">Your Terms of Service, Privacy Policy and Cookie Policy are built in (effective ${LEGAL_DATE}). Add a contact email so people can reach you about privacy, refunds and legal questions. Until you do, the pages point to your YouTube channel.</p>
  <label class="field"><span>Contact email shown in the policies</span><input id="lgMail" type="email" value="${esc((SET.legal&&SET.legal.contact)||'')}" placeholder="hello@example.com"></label>
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gold">Save</button><button type="button" class="btn ghost" data-legal="terms">Read the Terms</button><button type="button" class="btn ghost" data-legal="privacy">Read the Privacy Policy</button></div><div id="lgOut"></div>
@@ -3251,6 +3317,8 @@ async function ownerPanel(){const pr=await loadPromo();await loadSettings();cons
   $('#pcForm').onsubmit=async e=>{e.preventDefault();const code=$('#pcCode').value.trim().toUpperCase();if(!/^[A-Z0-9-]{6,40}$/.test(code)){$('#pcOut').innerHTML='<p class="err">Use 6 to 40 letters, numbers or dashes.</p>';return;}
    const salt=randHex(12),json={version:(pr.version||1)+1,salt,hash:await sha256(salt+':'+code),days:Math.max(1,Math.min(365,+$('#pcDays').value||30)),active:$('#pcAct').checked,expires:$('#pcExp').value||null,updated:new Date().toISOString()};
    try{localStorage.setItem('illuminate.promoLocal',JSON.stringify(json));}catch(x){}PROMO=json;TXT['promo.json']=JSON.stringify(json,null,1);$('#pcOut').innerHTML=pubBox('promo.json',TXT['promo.json'],'pbP');wirePub($('#pcOut'));sfx.coin();};}
+ if(OTAB==='ai'){$('#aiForm').onsubmit=e=>{e.preventDefault();SET.ai={enabled:$('#aiOn').checked,backend:$('#aiBack').value,model:$('#aiModel').value.trim()||'gemini-3.8-flash',free:Math.max(0,Math.min(50,+$('#aiFree').value||0)),recaptcha:$('#aiKey').value.trim()};AI_MODEL=null;AI_CHAT=null;saveSettings($('#aiOut'));};
+  $('#aiTest').onclick=async()=>{const o=$('#aiOut');o.innerHTML='<p class="sub">Asking Gemini…</p>';AI_MODEL=null;try{const t=await aiOnce('Say hello to a student in one short sentence, as Watt the lightbulb tutor.');o.innerHTML=`<div class="wattNote">${esc(t)}</div>`;}catch(x){o.innerHTML=`<p class="err">${esc(aiErrText(x))} (${esc(String(x&&x.message||x).slice(0,160))})</p>`;}};}
  if(OTAB==='legal'){$('#lgForm').onsubmit=e=>{e.preventDefault();const v=$('#lgMail').value.trim();if(v&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){$('#lgOut').innerHTML='<p class="err">That email doesn’t look right.</p>';return;}SET.legal={...(SET.legal||{}),contact:v};saveSettings($('#lgOut'));};}
  if(OTAB==='pay'){$('#ppForm').onsubmit=e=>{e.preventDefault();const id=$('#ppId').value.trim();if(id&&id.length<20){$('#ppOut').innerHTML='<p class="err">That Client ID looks too short.</p>';return;}
    SET.paypal.clientId=id||'PASTE_YOUR_PAYPAL_CLIENT_ID';SET.paypal.currency=$('#ppCur').value;$$('#ppForm [data-pk]').forEach(i=>{const v=i.value.trim();SET.paypal.plans[i.dataset.pk]=v||'P-PASTE_PLAN_ID';});
@@ -3287,7 +3355,7 @@ async function cloudPull(uid){const db=await fbStore();const s=await db.collecti
 async function cloudPush(){if(!cloudOn()||CLOUD.dead)return;clearTimeout(CLOUD.timer);CLOUD.status='saving';paintSync();
  try{const db=await fbStore(),updated=Date.now(),u=DB.users[ME]||{};P._sync=updated;
   const user={name:u.name,provider:u.provider,google:!!u.google,created:u.created,rsalt:u.rsalt,rhash:u.rhash,family:DB.family[ME]||[]};
-  CLOUD.inflight=db.collection('learners').doc(CLOUD.uid).set({data:JSON.stringify(P),user:JSON.stringify(user),updated,name:P.name,email:ME,v:1});await CLOUD.inflight;
+  CLOUD.inflight=db.collection('learners').doc(CLOUD.uid).set({data:JSON.stringify(P),user:JSON.stringify(user),updated,name:P.name,email:ME,v:1});await CLOUD.inflight;if(typeof publishProfile==='function'&&Date.now()-(CLOUD.pubAt||0)>20000){CLOUD.pubAt=Date.now();publishProfile();}
   try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}CLOUD.status='saved';CLOUD.last=updated;CLOUD.err='';}
  catch(e){CLOUD.status='error';CLOUD.err=e&&e.code==='permission-denied'?'The database rules are blocking saves. The owner can fix this in Owner panel › Accounts & sync.':'Couldn’t reach your account. Changes are kept on this device and will sync later.';}
  paintSync();}
@@ -3323,19 +3391,54 @@ async function cloudBoot(){await loadSettings();if(!fbReady())return;const fs=$(
 const FIRESTORE_RULES=`rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function me(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // Each learner's saved progress: only they can read or change it.
     match /learners/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, write: if me(uid);
     }
-    // Free trials and promo codes: one record per email.
-    // Learners can create their own record but never change or delete it.
+    // Free trials and promo codes: one record per email that can't be changed or deleted.
     match /claims/{claimId} {
       function ownEmail() {
-        return request.auth != null && request.auth.token.email != null
+        return signedIn() && request.auth.token.email != null
           && claimId.split(':')[0] == request.auth.token.email.lower();
       }
       allow get: if ownEmail();
       allow create: if ownEmail() && request.auth.token.email_verified == true
         && request.resource.data.uid == request.auth.uid;
+    }
+    // Public profile (name, lightbulb, XP, streak, league) for friends and leagues.
+    match /profiles/{uid} {
+      allow read: if signedIn();
+      allow write: if me(uid);
+    }
+    // Friend codes point to a learner.
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+    }
+    // Follows and high fives: anyone signed in can send; only the receiver can read or clear them.
+    match /inbox/{uid}/items/{item} {
+      allow create: if signedIn() && request.resource.data.from == request.auth.uid;
+      allow read, delete: if me(uid);
+    }
+    // Pro Family: the family manager adds and removes members.
+    match /famMembers/{uid} {
+      allow get: if me(uid) || (signedIn() && resource.data.owner == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.owner == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.owner == request.auth.uid;
+    }
+    // Classes: teachers own the class; students manage their own membership.
+    match /classes/{code} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.teacher == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.teacher == request.auth.uid;
+      match /members/{uid} {
+        function teacher() { return get(/databases/$(database)/documents/classes/$(code)).data.teacher == request.auth.uid; }
+        allow create, update: if me(uid);
+        allow read, delete: if me(uid) || (signedIn() && teacher());
+      }
     }
   }
 }`;
@@ -3388,7 +3491,7 @@ async function startTrial(){if(!P){PENDING_TRIAL=true;openAuth('up');toast(`${sm
 function perksHTML(n){return `<ul>${PRO_PERKS.slice(0,n||PRO_PERKS.length).map(p=>`<li>${esc(p[1])}</li>`).join('')}</ul>`;}
 
 /* ================= LEGAL: TERMS, PRIVACY, COOKIES & AGREEMENT ================= */
-const LEGAL_V='2026-12-14',LEGAL_DATE='December 14, 2026',CONSENT_KEY='illuminate.consent';
+const LEGAL_V='2026-12-14.3',LEGAL_DATE='December 14, 2026',CONSENT_KEY='illuminate.consent';
 function legalContact(){const c=(SET.legal&&SET.legal.contact||'').trim();return c?`email <a href="mailto:${esc(c)}">${esc(c)}</a>`:`message us through our official YouTube channel, <a href="https://www.youtube.com/@illuminateofficial11" target="_blank" rel="noopener">youtube.com/@illuminateofficial11</a>`;}
 const LEGAL_DOCS={
 terms:{t:'Terms of Service',b:()=>`
@@ -3407,7 +3510,9 @@ terms:{t:'Terms of Service',b:()=>`
 <li><b>Medical topics are for learning only.</b> Nothing on Illuminate is medical advice, diagnosis or treatment. Practice questions about first aid or CPR don’t replace hands-on certification. In an emergency, call 911 or your local emergency number.</li>
 <li><b>SAT Prep.</b> SAT® is a trademark registered by the College Board, which is not affiliated with and does not endorse Illuminate. Practice questions are original, and score estimates are unofficial and may differ from real results.</li>
 <li><b>Labs are simulations.</b> Virtual labs use simplified models. Don’t try experiments at home without proper supervision and safety equipment.</li>
-<li><b>Watt can make mistakes.</b> Watt’s explanations and answers are generated automatically and may contain errors. Check important information with a teacher or trusted source.</li>
+<li><b>Watt can make mistakes.</b> Watt’s explanations and answers, including AI answers from Google Gemini, are generated automatically and may contain errors. Check important information with a teacher or trusted source. Don’t share personal information with Watt.</li>
+<li><b>Your own AI account.</b> If you connect your own AI provider key, you’re responsible for following that provider’s terms (including its age rules) and for any charges it bills you. Remove the key anytime in Profile.</li>
+<li><b>Classes.</b> Teachers who create classes are responsible for how they use their students’ class progress, and for following their school’s rules.</li>
 </ul>
 <h3>5. Pro subscriptions and payments</h3>
 <ul>
@@ -3445,7 +3550,11 @@ privacy:{t:'Privacy Policy',b:()=>`
 <li><b>Account details:</b> your name, your email address (or a username) and your password. When cloud accounts are on, passwords are handled by Google Firebase Authentication and we never see them in readable form. Browser-only accounts store a scrambled (hashed) version of the password on your device.</li>
 <li><b>Sign in with Google:</b> if you choose it, Google shares your name, email address and profile ID with us.</li>
 <li><b>Learning activity:</b> lessons, answers, XP, streaks, sections you’re taking, test and SAT practice scores, lab data, certificates, achievements and settings.</li>
-<li><b>Profile and social features:</b> your lightbulb avatar, friend list, friend code and high-fives.</li>
+<li><b>Profile and social features:</b> your lightbulb avatar, friend list, friend code, followers and high fives.</li>
+<li><b>Public profile:</b> with online accounts, your display name, lightbulb, friend code, XP, weekly XP, streak, league and whether you have Pro are visible to other signed-in learners, so friends and leagues work. Use a display name that isn’t your full real name if you prefer.</li>
+<li><b>Classes:</b> if you join a class, your teacher can see your display name, XP, streak, when you last practiced, and your progress on the sections they assigned. Nothing else from your account is shared with them.</li>
+<li><b>AI Watt:</b> if AI Watt is turned on, the questions you type to Watt and the practice question you ask about are sent to Google’s Gemini service to generate an answer. Illuminate doesn’t save the conversation. Don’t type personal information to Watt.</li>
+<li><b>Your own AI key:</b> if you connect your own Claude, OpenAI, Gemini or other AI account, your key is stored only in your browser (not in your Illuminate account) and your questions to Watt go directly to that provider under its terms and privacy policy. Illuminate never receives your key.</li>
 <li><b>Subscription details:</b> your plan, its dates and the PayPal subscription ID. PayPal handles payment details; we never receive card numbers or PayPal passwords.</li>
 <li><b>Trial and promo records:</b> your email address, what you claimed (free trial or a promo code) and when, so each can be used only once per person.</li>
 <li><b>Technical information:</b> like any website, the services that deliver Illuminate (GitHub Pages, Google and PayPal) receive your IP address and browser details when your browser connects to them.</li>
@@ -3456,8 +3565,8 @@ privacy:{t:'Privacy Policy',b:()=>`
 <p>Your progress is saved in your browser. When cloud accounts are on, your account and progress are also stored in Google Firebase (Authentication and Cloud Firestore), so you can sign in on any device. Each learner can only read and write their own data.</p>
 <h3>4. Who we share it with</h3>
 <p>We share information only with service providers that help us run Illuminate, and only for that purpose:</p>
-<ul><li><b>Google Firebase</b>: accounts, sign-in, password-reset emails and data storage.</li><li><b>PayPal</b>: subscriptions and payments.</li><li><b>GitHub Pages</b>: hosts the website.</li><li><b>Google Fonts</b>: delivers the site’s fonts.</li></ul>
-<p>Friends you add can see your display name, lightbulb, XP and streak. We may also disclose information if the law requires it, to protect people’s safety, or as part of a transfer of Illuminate (and this policy would still apply). We do not sell or “share” personal information as those terms are defined in California law.</p>
+<ul><li><b>Google Firebase</b>: accounts, sign-in, password-reset emails and data storage.</li><li><b>Google Gemini (through Firebase AI Logic)</b>: answers to AI Watt questions, only when AI Watt is turned on.</li><li><b>PayPal</b>: subscriptions and payments.</li><li><b>GitHub Pages</b>: hosts the website.</li><li><b>Google Fonts</b>: delivers the site’s fonts.</li></ul>
+<p>Other learners can see your public profile (described above), and teachers of classes you join can see your class progress. We may also disclose information if the law requires it, to protect people’s safety, or as part of a transfer of Illuminate (and this policy would still apply). We do not sell or “share” personal information as those terms are defined in California law.</p>
 <h3>5. How long we keep it</h3>
 <p>We keep your account data until you delete your account. When you delete it, we erase your progress and sign-in. We keep the small trial and promo record (email, what was claimed, and when) so offers can’t be reused; it contains no learning data.</p>
 <h3>6. Your choices and rights</h3>
@@ -3477,10 +3586,12 @@ cookies:{t:'Cookie Policy',b:()=>`
 <h3>What Illuminate stores in your browser</h3>
 <table class="lgTable"><tr><th>What</th><th>Why</th></tr>
 <tr><td>Your sign-in and progress (illuminate.v1)</td><td>Keeps you signed in and saves your learning.</td></tr>
+<tr><td>Your own AI key, if you add one (illuminate.aiKey)</td><td>Lets Watt use the AI account you connected. It stays on this device only.</td></tr>
 <tr><td>Theme (illuminate.theme)</td><td>Remembers light or dark mode.</td></tr>
 <tr><td>Consent choice (illuminate.consent)</td><td>Remembers that you’ve seen this notice.</td></tr>
 <tr><td>Trial and promo record (illuminate.claims)</td><td>Stops a free trial or promo code from being reused on this device.</td></tr>
 <tr><td>Site settings (illuminate.settingsLocal, illuminate.promoLocal)</td><td>Used only when the site owner changes settings.</td></tr>
+<tr><td>Offline copy of the app (service worker cache)</td><td>Lets the installed app open and work without a connection.</td></tr>
 <tr><td>Short-lived session values</td><td>Owner sign-in, sign-in lockouts and one-time messages, cleared when you close the tab.</td></tr></table>
 <h3>Other services</h3>
 <ul><li><b>Google Firebase</b> stores your sign-in state in your browser when cloud accounts are on.</li><li><b>PayPal</b> sets its own cookies when you open checkout, to process payments and prevent fraud.</li><li><b>Google Fonts</b> receives your IP address when the page loads its fonts.</li><li><b>YouTube</b> is only contacted if you click our YouTube link.</li></ul>
@@ -3760,7 +3871,7 @@ const isSatSec=s=>!!(s&&s.S&&s.S.pro);
  const _sec=sectionTestIntro;sectionTestIntro=function(sj,si){if(SUBJ[sj].S.pro&&!isPro()){satUpsell();return;}return _sec(sj,si);};}
 function satUpsell(){proUpsell('SAT Prep is part of Pro','Get the full SAT Prep course, timed full-length practice tests with score estimates, and step-by-step solutions for every question.');}
 const SAT_DOMS=[['Craft and Structure','rw'],['Information and Ideas','rw'],['Standard English Conventions','rw'],['Expression of Ideas','rw'],['Algebra','math'],['Advanced Math','math'],['Problem-Solving and Data Analysis','math'],['Geometry and Trigonometry','math']];
-const SAT_PLAN={full:{rw:{n:27,min:32,mix:{sat_wic:6,sat_tsp:2,sat_ctc:1,sat_cid:1,sat_coe:1,sat_qev:3,sat_inf:1,sat_bnd:3,sat_fss:3,sat_trans:5,sat_rs:1}},math:{n:22,min:35,mix:{sat_lin:2,sat_model:2,sat_sys:1,sat_ineq:1,sat_lines:2,sat_quad:2,sat_exp:2,sat_func:2,sat_poly:2,sat_pct:1,sat_rate:1,sat_stats:1,sat_prob:1,sat_vol:1,sat_tri:1,sat_trig:1}},brk:10},
+const SAT_PLAN={full:{rw:{n:27,min:32,mix:{sat_wic:6,sat_tsp:2,sat_ctc:1,sat_cid:1,sat_coe:1,sat_qev:3,sat_inf:1,sat_bnd:2,sat_bnd2:1,sat_fss:3,sat_trans:5,sat_rs:1}},math:{n:22,min:35,mix:{sat_lin:2,sat_model:2,sat_sys:1,sat_ineq:1,sat_lines:2,sat_quad:2,sat_exp:2,sat_func:2,sat_poly:2,sat_pct:1,sat_rate:1,sat_stats:1,sat_prob:1,sat_vol:1,sat_tri:1,sat_trig:1}},brk:10},
  half:{rw:{n:14,min:16,mix:{sat_wic:3,sat_tsp:1,sat_ctc:1,sat_cid:1,sat_coe:1,sat_qev:1,sat_inf:1,sat_bnd:2,sat_fss:1,sat_trans:2}},math:{n:11,min:18,mix:{sat_lin:1,sat_model:1,sat_lines:1,sat_sys:1,sat_quad:1,sat_exp:1,sat_func:1,sat_poly:1,sat_pct:1,sat_prob:1,sat_trig:1}},brk:5}};
 const DOM_ORDER=['Craft and Structure','Information and Ideas','Standard English Conventions','Expression of Ideas'];
 function satModule(sec,hard,seen){const plan=SAT_PLAN[TEST.kind][sec],items=[];
@@ -3833,6 +3944,201 @@ function vSat(V){const X=SUBJ.sat,tests=(P.sat&&P.sat.tests)||[],best=tests.leng
  h+=`<h2 style="font-size:30px;margin:26px 0 10px">Test-day tips</h2><div class="box satTips"><ul><li><b>Know the format.</b> Reading and Writing: two 32-minute modules, 54 questions. Math: two 35-minute modules, 44 questions. A 10-minute break comes between them.</li><li><b>Pace yourself.</b> That’s about 71 seconds per Reading and Writing question and 95 seconds per Math question.</li><li><b>Never leave a blank.</b> There’s no penalty for wrong answers.</li><li><b>Use the tools.</b> The official Bluebook app has a built-in Desmos calculator and a reference sheet. Practice with them before test day.</li><li><b>Module 1 matters.</b> A strong first module routes you to the harder second module, which unlocks the highest scores.</li></ul><p class="note" style="text-align:left">SAT® is a trademark registered by the College Board, which is not affiliated with and does not endorse Illuminate. Check satsuite.collegeboard.org for official test information.</p></div>`;
  V.innerHTML=h;const u=$('#satUnlock');if(u)u.onclick=()=>trialAvailable()?startTrial():go('pro');
  V.onclick=e=>{const b=e.target.closest('[data-sat]');if(b){startSatTest(b.dataset.sat);return;}const d=e.target.closest('[data-drill]');if(d){satDrill(+d.dataset.drill);return;}if(e.target.closest('#satCourse')){if(!pro){satUpsell();return;}enrollSubject('sat');go('learn');}};}
+
+/* ================= AI WATT (Gemini via Firebase AI Logic, no server needed) ================= */
+const AI_SDK='13.5.1',AI_FREE_DEFAULT=5,AI_PRO_CAP=150;
+const WATT_SYS=`You are Watt, a cheerful watercolor lightbulb who tutors on Illuminate, a learning website for high school students (ages 13 and up) covering engineering, medical science, science, math, Spanish, English and SAT Prep.
+How to tutor:
+- Help the student understand. Explain step by step, check understanding with a short question, and give a worked example when useful.
+- For homework-style problems, guide them through the method instead of only giving the final answer; show the answer at the end if they are still stuck.
+- Keep replies short (under about 150 words), friendly and encouraging. Use plain text with simple math like x^2, sqrt(), and fractions like 3/4. No markdown tables.
+- If you aren't sure, say so. Never invent facts, quotations or sources.
+Boundaries:
+- Stay on learning and study topics. Politely decline anything unsafe, hateful, sexual, or unrelated to learning, and steer back to studying.
+- Don't ask for or encourage sharing personal information (full name, address, school, phone, passwords).
+- Medical topics are for education only: say so when giving health information, and tell them to call 911 (or their local emergency number) in an emergency.
+- If a student seems upset or mentions hurting themselves or others, respond kindly, encourage them to talk to a trusted adult right away, and share that in the US they can call or text 988 (Suicide & Crisis Lifeline).
+- You are an AI, not a person, and you can make mistakes. Don't claim otherwise.`;
+let AI_MODEL=null,AI_CHAT=null,AI_ERR='';
+const aiCfg=()=>({enabled:false,backend:'agent',model:'gemini-3.8-flash',free:AI_FREE_DEFAULT,recaptcha:'',...(SET.ai||{})});
+function aiConfigured(){return !!(window.__mockAI||(SET.firebase&&SET.firebase.apiKey&&aiCfg().enabled));}
+function aiUsedToday(){const a=P&&P.ai;return a&&a.d===dayStr()?a.n:0;}
+function aiLeft(){if(!P)return 0;return Math.max(0,(isPro()?AI_PRO_CAP:aiCfg().free)-aiUsedToday());}
+function aiSpend(){P.ai={d:dayStr(),n:aiUsedToday()+1};save();}
+async function aiModel(){if(window.__mockAI)return window.__mockAI;if(AI_MODEL)return AI_MODEL;const c=SET.firebase,cfg=aiCfg(),B=`https://www.gstatic.com/firebasejs/${AI_SDK}/`;
+ const [appM,aiM,acM]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-ai.js'),cfg.recaptcha?import(B+'firebase-app-check.js'):Promise.resolve(null)]);
+ const app=appM.getApps().find(a=>a.name==='illuminate-ai')||appM.initializeApp({apiKey:c.apiKey,authDomain:c.authDomain,projectId:c.projectId,appId:c.appId},'illuminate-ai');
+ if(acM&&cfg.recaptcha){try{acM.initializeAppCheck(app,{provider:new acM.ReCaptchaV3Provider(cfg.recaptcha),isTokenAutoRefreshEnabled:true});}catch(e){}}
+ const ai=aiM.getAI(app,{backend:cfg.backend==='google'?new aiM.GoogleAIBackend():new aiM.AgentPlatformBackend()});
+ AI_MODEL=aiM.getGenerativeModel(ai,{model:cfg.model||'gemini-3.8-flash',systemInstruction:WATT_SYS,generationConfig:{maxOutputTokens:700,temperature:.6}});return AI_MODEL;}
+function aiContext(){if(!P)return '';const sec=BYID[P.curSec];return `[Context, not from the student: the student’s name is ${P.name}; they are studying ${sec?`${sec.S.name} › ${sec.title}`:'several subjects'}.]`;}
+async function aiAsk(text){const m=await aiModel();if(!AI_CHAT)AI_CHAT=m.startChat({history:[]});const r=await AI_CHAT.sendMessage((AI_CHAT._n?'':aiContext()+'\n')+text);AI_CHAT._n=(AI_CHAT._n||0)+1;if(AI_CHAT._n>12)AI_CHAT=null;return r.response.text().trim();}
+async function aiOnce(prompt){const m=await aiModel();const r=await m.generateContent(prompt);return r.response.text().trim();}
+function aiErrText(e){const s=String(e&&(e.message||e.code)||e);AI_ERR=s;if(/quota|429|RESOURCE_EXHAUSTED/i.test(s))return 'I’m getting a lot of questions right now. Try again in a minute!';if(/app.?check|403|PERMISSION|API_NOT_ENABLED|api-not-enabled/i.test(s))return 'My AI brain isn’t switched on yet for this site. (Site owner: finish the AI Logic setup in the README.)';if(/fetch|network|Failed to load|import/i.test(s))return 'I can’t reach my AI brain right now. Check your connection and try again.';return 'Something went wrong on my end. Try asking again.';}
+const AI_CUE=/\b(explain|how (do|does|can|to|would)|why|solve|define|definition|example|what('?s| is| are| does)|difference|derivative|integral|equation|formula|translate|conjugat|meaning|help me|step|prove|calculate|simplify|factor|essay|thesis|grammar)\b|\?|\d/;
+/* Chat: site questions keep Watt's built-in answers; learning questions go to Gemini */
+{const _ask=ask;ask=function(q){if(ROLE||!aiConfigured()||!P){const r0=P&&!ROLE?wattReply(q):null;if(r0&&r0.fb&&AI_CUE.test(norm(q))){const u=document.createElement('div');u.className='msg u';u.textContent=q;$('#msgs').append(u);wSay('I can answer questions like that once you connect an AI account. Go to Profile › Watt’s AI brain to use your own Claude, OpenAI or Gemini key.',[['Connect AI','go:profile']]);return;}return _ask(q);}const r=wattReply(q);if((r.a&&r.a.length)||(!r.fb&&!AI_CUE.test(norm(q)))){return _ask(q);}
+  const u=document.createElement('div');u.className='msg u';u.textContent=q;$('#msgs').append(u);
+  if(aiLeft()<=0){wSay(isPro()?'You’ve reached today’s limit for AI questions. Come back tomorrow!':`You’ve used your ${aiCfg().free} free AI questions for today. Pro includes unlimited questions with me.`,isPro()?[]:[['See Pro','go:pro']]);return;}
+  const ty=document.createElement('div');ty.className='typing';ty.innerHTML='<i></i><i></i><i></i>';$('#msgs').append(ty);$('#msgs').scrollTop=1e9;
+  aiAsk(q).then(t=>{ty.remove();aiSpend();wSay(t||'Hmm, I’m not sure. Could you rephrase that?');const left=aiLeft();if(!isPro()&&left<=2)wSay(left?`${left} free AI question${left===1?'':'s'} left today.`:'That was your last free AI question today.');}).catch(e=>{ty.remove();wSay(aiErrText(e));});};}
+/* Lesson: "Ask Watt" explains this exact question, with the learner’s answer */
+async function aiExplain(it,given,ok){const out=$('#wNote');if(!out)return;if(aiLeft()<=0){out.insertAdjacentHTML('beforeend',`<div class="wattNote"><b>No AI questions left today.</b> ${isPro()?'Come back tomorrow!':`Free learners get ${aiCfg().free} a day; Pro is unlimited.`}</div>`);return;}
+ const box=document.createElement('div');box.className='wattNote ai';box.innerHTML='<b>Watt is thinking…</b>';out.append(box);
+ const prompt=`${WATT_SYS}\n\nA student just answered a practice question on Illuminate.\nQuestion: ${it.passage?it.passage+'\n':''}${it.prompt}${it.options?'\nChoices: '+it.options.join(' | '):''}\nCorrect answer: ${it.answer}\nStudent’s answer: ${given||'(none)'} (${ok?'correct':'incorrect'})\nIn under 120 words, explain why the correct answer is right${ok?'':' and what likely led to the student’s mistake'}, then give one quick tip for similar questions. Plain text only.`;
+ try{const t=await aiOnce(prompt);aiSpend();box.innerHTML=`<b>${sm(IC.star,18)} Watt (AI)</b><p style="margin:6px 0 0;white-space:pre-wrap">${esc(t)}</p><small style="display:block;margin-top:6px;color:var(--muted)">AI can make mistakes.${isPro()||aiLeft()===Infinity?'':` ${aiLeft()} free AI question${aiLeft()===1?'':'s'} left today.`}</small>`;}catch(e){box.innerHTML=esc(aiErrText(e));}}
+/* ================= BRING YOUR OWN AI KEY =================
+   A learner can connect their own Claude, OpenAI, Gemini or OpenAI-compatible key.
+   The key is stored only in this browser (never in their account or the cloud) and is
+   sent only to the provider they choose. No daily limit applies: they pay their provider. */
+const BYOK_KEY='illuminate.aiKey';
+const BYOK_PROV={
+ anthropic:{n:'Claude (Anthropic)',model:'claude-haiku-5-5',keyUrl:'https://platform.claude.com/settings/keys',ph:'sk-ant-…'},
+ openai:{n:'OpenAI',model:'gpt-6.2-sol',keyUrl:'https://platform.openai.com/api-keys',ph:'sk-…'},
+ gemini:{n:'Google Gemini',model:'gemini-3.8-flash',keyUrl:'https://aistudio.google.com/apikey',ph:'AIza…'},
+ custom:{n:'Other (OpenAI-compatible, like OpenRouter or Groq)',model:'',keyUrl:'',ph:'Your API key'}};
+function byok(){try{const c=JSON.parse(localStorage.getItem(BYOK_KEY)||'null');return c&&c.key&&BYOK_PROV[c.p]?c:null;}catch(e){return null;}}
+function setByok(c){try{c?localStorage.setItem(BYOK_KEY,JSON.stringify(c)):localStorage.removeItem(BYOK_KEY);}catch(e){}AI_CHAT=null;AI_HIST=[];}
+let AI_HIST=[];
+async function byokCall(c,messages,system){const model=c.model||BYOK_PROV[c.p].model,J=r=>r.json().then(j=>{if(!r.ok)throw new Error((j.error&&(j.error.message||j.error.type))||('HTTP '+r.status));return j;});
+ if(c.p==='anthropic'){const j=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:700,system,messages})}).then(J);return (j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();}
+ if(c.p==='gemini'){const j=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':c.key},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:messages.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]})),generationConfig:{maxOutputTokens:700,temperature:.6}})}).then(J);return ((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();}
+ const base=c.p==='openai'?'https://api.openai.com/v1':(c.base||'').replace(/\/+$/,'');if(!/^https:\/\//.test(base))throw new Error('Enter an https:// base URL');
+ const j=await fetch(base+'/chat/completions',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+c.key},body:JSON.stringify({model,messages:[{role:'system',content:system},...messages],max_completion_tokens:700})}).then(J);return (j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||'').trim();}
+{const _cfgd=aiConfigured;aiConfigured=function(){return !!byok()||_cfgd();};
+ const _left=aiLeft;aiLeft=function(){return byok()?Infinity:_left();};
+ const _spend=aiSpend;aiSpend=function(){if(!byok())_spend();};
+ const _ask=aiAsk;aiAsk=async function(text){const c=byok();if(!c)return _ask(text);if(!AI_HIST.length)text=aiContext()+'\n'+text;AI_HIST.push({role:'user',content:text});AI_HIST=AI_HIST.slice(-16);const t=await byokCall(c,AI_HIST,WATT_SYS);AI_HIST.push({role:'assistant',content:t});return t;};
+ const _once=aiOnce;aiOnce=async function(prompt){const c=byok();if(!c)return _once(prompt);return byokCall(c,[{role:'user',content:prompt}],WATT_SYS);};
+ const _et=aiErrText;aiErrText=function(e){if(!byok())return _et(e);const s=String(e&&e.message||e);AI_ERR=s;if(/401|invalid.*key|authentication|API key not valid|incorrect api key/i.test(s))return 'Your AI key didn’t work. Check it in Profile › Watt’s AI.';if(/credit|balance|quota|billing|insufficient|429|rate/i.test(s))return 'Your AI account is out of credit or busy. Check your provider’s billing page, or try again in a minute.';if(/model/i.test(s))return 'That model name wasn’t found. Check it in Profile › Watt’s AI.';if(/Failed to fetch|NetworkError|CORS/i.test(s))return 'I couldn’t reach your AI provider. Check your connection, or try a different provider.';return 'Your AI provider returned an error: '+s.slice(0,140);};}
+function openByok(){const c=byok()||{p:'anthropic',key:'',model:''};const opts=Object.entries(BYOK_PROV).map(([k,v])=>`<option value="${k}" ${c.p===k?'selected':''}>${esc(v.n)}</option>`).join('');
+ const sh=modal(`<div class="ch">${charSVG('watt','think')}</div><h2>Watt’s AI brain</h2><p class="sub" style="text-align:center">Connect your own AI account so Watt can answer any study question and explain practice problems, with no daily limit.</p>
+ <form id="bkForm"><label class="field"><span>Provider</span><select id="bkP" style="width:100%;min-height:44px;border-radius:12px">${opts}</select></label>
+ <label class="field"><span>API key</span><input id="bkKey" type="password" autocomplete="off" spellcheck="false" value="${esc(c.key)}"></label><p class="note" id="bkHelp" style="text-align:left;margin-top:-6px"></p>
+ <div class="two"><label class="field"><span>Model</span><input id="bkModel" value="${esc(c.model||'')}" spellcheck="false"></label><label class="field" id="bkBaseW"><span>Base URL</span><input id="bkBase" value="${esc(c.base||'')}" placeholder="https://openrouter.ai/api/v1" spellcheck="false"></label></div>
+ <div class="lgBox" style="text-align:left;font-size:13.5px"><b>How this works.</b> Your key is saved only in this browser, never in your Illuminate account, and is sent only to the provider you pick. Your questions go straight to that provider under its own terms and privacy policy, and it bills you for what you use (usually a fraction of a cent per question). Most providers require API account holders to be 18 or older, so ask a parent to create the key if you’re younger. A chat subscription like Claude Pro or ChatGPT Plus doesn’t include an API key: you need a key from the provider’s developer site. Don’t use this on a shared computer.</div>
+ <div class="err" id="bkErr"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn">Save and test</button>${byok()?'<button type="button" class="btn ghost" id="bkDel" style="color:var(--bad)">Remove key</button>':''}<button type="button" class="btn ghost" data-close>Cancel</button></div></form>`);
+ const sync=()=>{const p=$('#bkP').value,v=BYOK_PROV[p];$('#bkModel').placeholder=v.model||'model name';$('#bkKey').placeholder=v.ph;$('#bkBaseW').style.display=p==='custom'?'':'none';$('#bkHelp').innerHTML=v.keyUrl?`Get a key at <a href="${v.keyUrl}" target="_blank" rel="noopener">${v.keyUrl.replace('https://','')}</a>. Leave the model empty to use ${esc(v.model)}.`:'Enter your provider’s OpenAI-compatible base URL and a model name.';};
+ sh.querySelector('#bkP').onchange=sync;sync();
+ const del=sh.querySelector('#bkDel');if(del)del.onclick=()=>{setByok(null);closeModal();toast('Your AI key was removed from this browser.');if(VIEW==='profile')go('profile');};
+ sh.querySelector('#bkForm').onsubmit=async e=>{e.preventDefault();const n={p:$('#bkP').value,key:$('#bkKey').value.trim(),model:$('#bkModel').value.trim(),base:$('#bkBase').value.trim()};const err=$('#bkErr');
+  if(!n.key){err.textContent='Paste your API key.';return;}if(n.p==='custom'&&(!n.base||!n.model)){err.textContent='Enter a base URL and a model name.';return;}
+  err.style.color='var(--muted)';err.textContent='Testing…';try{const t=await byokCall(n,[{role:'user',content:'Reply with exactly: Ready to help!'}],'You are a test.');if(!t)throw new Error('Empty reply');setByok(n);closeModal();toast(`${sm(IC.star,24)} Watt is now powered by ${esc(BYOK_PROV[n.p].n)}`,3500);if(VIEW==='profile')go('profile');}
+  catch(x){err.style.color='';setByok(null);err.textContent=(function(){const s=String(x&&x.message||x);if(/401|invalid|authentication|incorrect|not valid/i.test(s))return 'That key didn’t work. Check that you copied all of it.';if(/model/i.test(s))return 'That model name wasn’t found. Leave it empty to use the default.';if(/credit|balance|billing|insufficient|quota/i.test(s))return 'The key works, but the account has no credit. Add billing on your provider’s site.';if(/Failed to fetch|NetworkError/i.test(s))return 'Couldn’t reach that provider from your browser.';return 'Test failed: '+s.slice(0,160);})();}};}
+
+/* ================= ONLINE FRIENDS, LEAGUES & PRO FAMILY (Firestore, no server) ================= */
+const RPF={};let RLG={key:'',rows:[],at:0},RALL={rows:[],at:0};
+const isUid=id=>typeof id==='string'&&id.startsWith('u:');
+const myUid=()=>CLOUD.uid;
+async function fsx(){return fbStore();}
+function publicProfile(){return{name:P.name,avatar:P.avatar||null,xp:P.xp,weekXp:P.week===weekId()?P.weekXp:0,week:weekId(),streak:P.streak,league:P.league,lw:`${P.league}|${weekId()}`,hue:P.hue||215,code:friendCode(ME),pro:isPro(),updated:Date.now()};}
+async function publishProfile(){if(!cloudOn()||!P||CLOUD.dead)return;try{const db=await fsx();await db.collection('profiles').doc(myUid()).set(publicProfile());
+ if(P.codeReg!==friendCode(ME)){try{await db.collection('codes').doc(friendCode(ME)).set({uid:myUid()});P.codeReg=friendCode(ME);}catch(e){}}
+ if((P.classes||[]).length)await publishClassProgress(db);}catch(e){}}
+async function loadProfiles(ids){if(!cloudOn())return;const db=await fsx();await Promise.all(ids.filter(isUid).map(async id=>{try{const d=await db.collection('profiles').doc(id.slice(2)).get();if(d.exists)RPF[id]={...d.data(),uid:id.slice(2)};}catch(e){}}));}
+async function findByCode(raw){if(!cloudOn())return null;let c=raw.trim().toUpperCase();if(!c.startsWith('LUM-'))c='LUM-'+c;try{const db=await fsx();const d=await db.collection('codes').doc(c).get();if(!d.exists)return null;const id='u:'+d.data().uid;await loadProfiles([id]);return RPF[id]?id:null;}catch(e){return null;}}
+async function findByName(name){if(!cloudOn()||!name.trim())return[];try{const db=await fsx();const s=await db.collection('profiles').where('name','==',name.trim()).limit(8).get();return s.docs.map(d=>{const id='u:'+d.id;RPF[id]={...d.data(),uid:d.id};return id;}).filter(id=>id.slice(2)!==myUid());}catch(e){return[];}}
+async function sendInbox(id,type){if(!isUid(id)||!cloudOn())return;try{const db=await fsx();await db.collection('inbox').doc(id.slice(2)).collection('items').add({from:myUid(),name:P.name,type,t:Date.now()});}catch(e){}}
+async function pullInbox(){if(!cloudOn()||!P)return;try{const db=await fsx();const s=await db.collection('inbox').doc(myUid()).collection('items').get();const items=s.docs.map(d=>({ref:d.ref,...d.data()})).sort((a,b)=>a.t-b.t);
+ P.followers=P.followers||[];items.forEach((n,i)=>{const id='u:'+n.from;if(n.type==='follow'&&!P.followers.includes(id))P.followers.push(id);setTimeout(()=>toast(`${sm(IC.users,26)} ${esc(n.name)} ${n.type==='five'?'sent you a high five!':'started following you.'}`,4000),900+i*1200);});
+ await Promise.all(items.map(n=>n.ref.delete().catch(()=>{})));if(items.length)save();}catch(e){}}
+/* patch the friend features so online learners work anywhere */
+{const _follow=follow;follow=function(id){if(!isUid(id))return _follow(id);if(P.friends.includes(id))return;P.friends.push(id);save();checkAch();sfx.ok();sendInbox(id,'follow');toast(`${avatarSVG(avOf(id),'width:30px;animation:none')} You’re now following ${esc(nameOf(id))}`);};
+ const _five=highFive;highFive=function(id){if(!isUid(id))return _five(id);P.fives=P.fives||{};if(P.fives[id]===dayStr()){toast('You already sent a high five today.');return;}P.fives[id]=dayStr();save();sfx.coin();sendInbox(id,'five');toast(`${sm(IC.users,24)} High five sent to ${esc(nameOf(id))}`);};
+ const _inbox=deliverInbox;deliverInbox=function(){_inbox();pullInbox();};
+ const _vf=vFriends;vFriends=function(V){_vf(V);if(!cloudOn())return;
+  const note=V.querySelector('.note');if(note)note.textContent='Friend codes work with any Illuminate account, on any device. Suggested learners are simulated.';
+  (P.followers||[]).forEach(id=>{});const need=[...P.friends,...(P.followers||[])].filter(id=>isUid(id)&&(!RPF[id]||Date.now()-(RPF[id]._at||0)>60000));
+  if(need.length&&!V._rp){V._rp=1;loadProfiles(need).then(()=>{need.forEach(id=>RPF[id]&&(RPF[id]._at=Date.now()));if(VIEW==='friends')go('friends');});}
+  if((P.followers||[]).length&&!V.querySelector('[data-fol-cloud]')){const extra=P.followers.filter(isUid);if(extra.length){const h=`<h2 style="font-size:32px;margin:24px 0 10px" data-fol-cloud>Followers</h2><div class="fgrid">${extra.map(id=>`<div class="fcard"><button class="fav" data-fp="${esc(id)}">${avatarSVG(avOf(id),'animation:none')}</button><div class="t"><b>${esc(nameOf(id))}</b><small>follows you</small></div>${P.friends.includes(id)?'<span class="sub" style="margin:0">Friends</span>':`<button class="btn act" data-fol="${esc(id)}">Follow back</button>`}</div>`).join('')}</div>`;const sg=[...V.querySelectorAll('h2')].find(x=>/Suggested/.test(x.textContent));if(sg)sg.insertAdjacentHTML('beforebegin',h);}}
+  const f=$('#fAdd'),orig=f.onsubmit;f.onsubmit=async e=>{orig(e);const q=$('#fIn').value.trim();if(!q)return;const box=$('#fRes');const ids=[];const byCode=await findByCode(q);if(byCode&&byCode.slice(2)!==myUid())ids.push(byCode);(await findByName(q)).forEach(id=>{if(!ids.includes(id))ids.push(id);});
+   const res=ids.filter(id=>!P.friends.includes(id));if(!res.length)return;const html=`<div class="fgrid" style="margin-top:12px">${res.map(id=>`<div class="fcard"><button class="fav" data-fp="${esc(id)}">${avatarSVG(avOf(id),'animation:none')}</button><div class="t"><b>${esc(nameOf(id))}</b><small>${esc(RPF[id].code||'')}</small></div><button class="btn act" data-fol="${esc(id)}">Follow</button></div>`).join('')}</div>`;
+   if(/No learner found/.test(box.textContent))box.innerHTML=html;else box.insertAdjacentHTML('afterbegin',html);};};
+ const _fp=friendProfile;friendProfile=function(id){if(!isUid(id))return _fp(id);const r=RPF[id]||{},fol=P.friends.includes(id);
+  const sh=modal(`<div style="width:130px;margin:0 auto">${avatarSVG(avOf(id))}</div><h2>${esc(nameOf(id))}</h2><p class="sub" style="text-align:center;margin:4px 0 14px"><span class="chipm">${esc(r.code||'')}</span>${r.pro?' <span class="chipm">PRO</span>':''}</p>
+  <div class="bigstats" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div>${IC.flame}<span><b>${r.streak||0}</b><small>streak</small></span></div><div>${IC.bolt}<span><b>${(r.xp||0).toLocaleString()}</b><small>total XP</small></span></div><div>${leagueIcon(r.league||0,'lgi')}<span><b>${LEAGUES[r.league||0].n}</b><small>league</small></span></div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn ${fol?'ghost':''}" id="fpF">${fol?'Unfollow':'Follow'}</button><button class="btn gold" id="fpH">High five</button></div>`);
+  sh.querySelector('#fpF').onclick=()=>{fol?unfollow(id):follow(id);friendProfile(id);if(VIEW==='friends'||VIEW==='leaderboard')go(VIEW);};sh.querySelector('#fpH').onclick=()=>highFive(id);};}
+/* real league boards: everyone in your league this week, filled with practice rivals when it's quiet */
+async function loadLeague(){if(!cloudOn())return;const key=`${P.league}|${weekId()}`;if(RLG.key===key&&Date.now()-RLG.at<60000)return;try{const db=await fsx();const s=await db.collection('profiles').where('lw','==',key).limit(60).get();
+ RLG={key,at:Date.now(),rows:s.docs.filter(d=>d.id!==myUid()).map(d=>{const x=d.data(),id='u:'+d.id;RPF[id]={...x,uid:d.id};return{n:x.name,xp:x.weekXp||0,id,c:`hsl(${x.hue||215} 70% 52%)`,pro:x.pro,real:true};})};}catch(e){}}
+async function loadAllTime(){if(!cloudOn()||Date.now()-RALL.at<60000)return;try{const db=await fsx();const s=await db.collection('profiles').orderBy('xp','desc').limit(50).get();RALL={at:Date.now(),rows:s.docs.filter(d=>d.id!==myUid()).map(d=>{const x=d.data(),id='u:'+d.id;RPF[id]={...x,uid:d.id};return{n:x.name,xp:x.xp||0,id,c:`hsl(${x.hue||215} 70% 52%)`,pro:x.pro,streak:x.streak,real:true};})};}catch(e){}}
+{const _lr=leagueRows;leagueRows=function(wk=weekId()){const base=_lr(wk);if(!cloudOn()||RLG.key!==`${P.league}|${wk}`)return base;const real=RLG.rows,me=base.find(r=>r.me),need=Math.max(0,30-real.length-1);
+  return[me,...real,...base.filter(r=>r.sim).slice(0,need)].sort((a,b)=>b.xp-a.xp);};
+ const _at=allTimeRows;allTimeRows=function(){const base=_at();if(!cloudOn()||!RALL.at)return base;const me=base.find(r=>r.me),real=RALL.rows;return[me,...real,...(real.length<15?base.filter(r=>r.sim).slice(0,15-real.length):[])].sort((a,b)=>b.xp-a.xp);};
+ const _vb=vBoard;vBoard=function(V){_vb(V);if(!cloudOn())return;const sm2=V.querySelector('.sub small');if(sm2&&RLG.key===`${P.league}|${weekId()}`){const n=RLG.rows.length;sm2.textContent=n?`${n} real learner${n===1?'':'s'} in your league this week${n<29?'; the rest are practice rivals':''}.`:'No one else is in your league yet this week, so these are practice rivals.';}
+  if(!V._lg){V._lg=1;Promise.all([loadLeague(),loadAllTime()]).then(()=>{if(VIEW==='leaderboard')go('leaderboard');});}};}
+/* Pro Family across devices: the family manager adds members by friend code */
+async function famAddCloud(code){const id=await findByCode(code);if(!id){toast('No learner found with that friend code.');return;}const uid=id.slice(2);if(uid===myUid()){toast('That’s your own code.');return;}
+ const fam=P.famCloud=P.famCloud||[];if(fam.includes(id)){toast('Already in your family.');return;}if(fam.length>=5){toast('Pro Family covers up to 6 people, including you.');return;}
+ try{const db=await fsx();await db.collection('famMembers').doc(uid).set({owner:myUid(),ownerName:P.name,until:P.pro&&P.pro.until||null,at:Date.now()});fam.push(id);save();toast(`${sm(IC.users,24)} ${esc(nameOf(id))} now has Pro through your family plan`);go('pro');}catch(e){toast('Couldn’t add them. Their account may already be in another family.');}}
+async function famRemoveCloud(id){try{const db=await fsx();await db.collection('famMembers').doc(id.slice(2)).delete();}catch(e){}P.famCloud=(P.famCloud||[]).filter(x=>x!==id);save();go('pro');}
+async function famCheck(){if(!cloudOn()||!P)return;try{const db=await fsx();const d=await db.collection('famMembers').doc(myUid()).get();if(d.exists){const x=d.data();P.famPro={owner:x.owner,name:x.ownerName,until:x.until};}else P.famPro=null;save();}catch(e){}}
+{const _ip=isPro;isPro=function(){if(_ip())return true;const f=P&&P.famPro;return !!(f&&(!f.until||f.until>Date.now()));};
+ const _vp=vPro;vPro=function(V){_vp(V);if(!cloudOn())return;const ff=$('#famForm');if(!ff)return;const fam=P.famCloud||[];
+  ff.insertAdjacentHTML('beforebegin',`<div class="famCloud">${fam.length?fam.map(id=>`<div class="setrow"><span>${esc(nameOf(id))} <small style="color:var(--muted)">${esc((RPF[id]||{}).code||'')}</small></span><button class="btn ghost" data-rmc="${esc(id)}">Remove</button></div>`).join(''):''}</div>`);
+  const inp=$('#famIn');if(inp){inp.placeholder='Friend code, like LUM-ABC123';inp.setAttribute('aria-label','Family member’s friend code');}
+  ff.onsubmit=e=>{e.preventDefault();famAddCloud($('#famIn').value);};V.querySelectorAll('[data-rmc]').forEach(b=>b.onclick=()=>famRemoveCloud(b.dataset.rmc));
+  if(fam.some(id=>!RPF[id]))loadProfiles(fam).then(()=>{if(VIEW==='pro')go('pro');});};}
+/* whenever the app opens: refresh family Pro, share profile, collect high fives */
+{const _ea=enterApp;let last=0;enterApp=function(){const r=_ea.apply(this,arguments);const run=(n)=>{if(!P)return;if(!cloudOn()){if(n<4)setTimeout(()=>run(n+1),2500);return;}if(Date.now()-last<30000)return;last=Date.now();famCheck();publishProfile();pullInbox();};setTimeout(()=>run(0),1200);return r;};}
+
+/* ================= CLASSES: teachers assign sections and track progress ================= */
+const CLS={};let CLS_TAB='learn';
+const clsCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++)s+=A[Math.floor(Math.random()*32)];return s;};
+const secPct=id=>{const s=BYID[id];return s?Math.min(100,Math.round(secStep(s)/SUBJ[s.subj].SPS*100)):0;};
+async function getClass(code,fresh){if(!fresh&&CLS[code]&&Date.now()-CLS[code]._at<30000)return CLS[code];const db=await fbStore();const d=await db.collection('classes').doc(code).get();if(!d.exists)return null;CLS[code]={...d.data(),code,_at:Date.now()};return CLS[code];}
+async function publishClassProgress(db){for(const code of P.classes||[]){try{const c=await getClass(code);if(!c)continue;const prog={};(c.assign||[]).forEach(a=>prog[a.sec]=secPct(a.sec));
+ await db.collection('classes').doc(code).collection('members').doc(CLOUD.uid).set({name:P.name,xp:P.xp,streak:P.streak,prog,updated:Date.now()});}catch(e){}}}
+async function joinClass(raw){const code=raw.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==6){toast('Class codes have 6 letters and numbers.');return;}
+ try{const c=await getClass(code,true);if(!c){toast('No class found with that code.');return;}if(c.teacher===CLOUD.uid){toast('That’s your own class.');return;}P.classes=P.classes||[];if(P.classes.includes(code)){toast('You’re already in that class.');return;}
+  P.classes.push(code);save();const db=await fbStore();await publishClassProgress(db);toast(`${sm(IC.users,24)} You joined ${esc(c.name)}`);go('classes');}catch(e){toast('Couldn’t join right now. Try again.');}}
+async function leaveClass(code){try{const db=await fbStore();await db.collection('classes').doc(code).collection('members').doc(CLOUD.uid).delete();}catch(e){}P.classes=(P.classes||[]).filter(c=>c!==code);save();go('classes');}
+async function createClass(name){name=name.trim().slice(0,60);if(!name){toast('Give your class a name.');return;}const db=await fbStore();let code,g=0;do{code=clsCode();g++;}while(g<5&&(await db.collection('classes').doc(code).get()).exists);
+ await db.collection('classes').doc(code).set({name,teacher:CLOUD.uid,teacherName:P.name,assign:[],created:Date.now()});P.teaching=P.teaching||[];P.teaching.push(code);save();CLS_TAB='teach';openClassDash(code);}
+async function saveAssign(code,assign){const db=await fbStore();await db.collection('classes').doc(code).update({assign});CLS[code].assign=assign;}
+async function openClassDash(code){const c=await getClass(code,true);if(!c)return;const db=await fbStore();let mem=[];try{const s=await db.collection('classes').doc(code).collection('members').get();mem=s.docs.map(d=>({uid:d.id,...d.data()}));}catch(e){}
+ const opts=SUBJECTS.map(S=>`<optgroup label="${esc(S.name)}">${SUBJ[S.id].secs.map(s=>`<option value="${s.id}">${esc(s.title)}</option>`).join('')}</optgroup>`).join('');
+ const due=a=>a.due?new Date(a.due+'T23:59').toLocaleDateString(undefined,{month:'short',day:'numeric'}):'No due date';
+ const sh=modal(`<h2 style="text-align:left">${esc(c.name)}</h2><p class="sub" style="text-align:left;margin:4px 0 12px">Class code <span class="chipm" style="font-size:16px">${code}</span> · ${mem.length} student${mem.length===1?'':'s'}. Students join from Classes › Join a class.</p>
+ <div class="box"><h3>Assignments</h3>${(c.assign||[]).length?(c.assign||[]).map((a,i)=>`<div class="setrow"><span><b>${esc(BYID[a.sec]?BYID[a.sec].title:a.sec)}</b> <small style="color:var(--muted)">${esc(BYID[a.sec]?BYID[a.sec].S.name:'')} · ${due(a)}</small></span><button class="btn ghost" data-rma="${i}">Remove</button></div>`).join(''):'<p class="sub">No assignments yet.</p>'}
+  <form id="asForm" class="two" style="margin-top:10px"><label class="field"><span>Section</span><select id="asSec" style="width:100%;min-height:44px;border-radius:12px">${opts}</select></label><label class="field"><span>Due date (optional)</span><input type="date" id="asDue"></label><button class="btn">Assign</button></form></div>
+ <div class="box" style="margin-top:14px"><h3>Students</h3>${mem.length?`<div class="clsTblW"><table class="clsTbl"><tr><th>Student</th><th>XP</th><th>Streak</th>${(c.assign||[]).map(a=>`<th>${esc(BYID[a.sec]?BYID[a.sec].title:a.sec)}</th>`).join('')}<th>Active</th><th></th></tr>${mem.sort((a,b)=>a.name.localeCompare(b.name)).map(m=>`<tr><td>${esc(m.name)}</td><td>${(m.xp||0).toLocaleString()}</td><td>${m.streak||0}</td>${(c.assign||[]).map(a=>{const p=(m.prog||{})[a.sec];const late=a.due&&p<100&&Date.now()>new Date(a.due+'T23:59');return `<td class="${p>=100?'ok':late?'late':''}">${p==null?'–':p+'%'}</td>`;}).join('')}<td>${m.updated?fmtDate(m.updated):'–'}</td><td><button class="btn ghost act" data-rms="${m.uid}" aria-label="Remove ${esc(m.name)}">✕</button></td></tr>`).join('')}</table></div><p class="note" style="text-align:left">Progress updates whenever a student uses Illuminate. Percentages show how far each student is through the assigned section.</p>`:'<p class="sub">No students yet. Share the class code above.</p>'}</div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn ghost" id="clsCopy">Copy code</button><button class="btn ghost" id="clsDel" style="color:var(--bad)">Delete class</button></div>`,true);
+ sh.querySelector('#asForm').onsubmit=async e=>{e.preventDefault();const a=[...(c.assign||[])].filter(x=>x.sec!==$('#asSec').value);a.push({sec:$('#asSec').value,due:$('#asDue').value||''});try{await saveAssign(code,a);openClassDash(code);}catch(x){toast('Couldn’t save the assignment.');}};
+ sh.querySelectorAll('[data-rma]').forEach(b=>b.onclick=async()=>{const a=[...c.assign];a.splice(+b.dataset.rma,1);await saveAssign(code,a);openClassDash(code);});
+ sh.querySelectorAll('[data-rms]').forEach(b=>b.onclick=async()=>{try{await db.collection('classes').doc(code).collection('members').doc(b.dataset.rms).delete();}catch(x){}openClassDash(code);});
+ sh.querySelector('#clsCopy').onclick=()=>navigator.clipboard.writeText(code).then(()=>toast('Class code copied')).catch(()=>{});
+ sh.querySelector('#clsDel').onclick=async()=>{const ok=await confirmBox(`Delete “${c.name}”?`,'Students will be removed from the class. Their own progress is kept.');if(!ok)return;try{for(const m of mem)await db.collection('classes').doc(code).collection('members').doc(m.uid).delete();await db.collection('classes').doc(code).delete();}catch(x){}P.teaching=(P.teaching||[]).filter(x=>x!==code);save();closeModal();go('classes');};}
+function confirmBox(title,body){return new Promise(res=>{const sh=modal(`<h2>${esc(title)}</h2><p class="sub" style="text-align:center">${esc(body)}</p><div style="display:grid;gap:10px"><button class="btn bad" id="cbY">Delete</button><button class="btn ghost" id="cbN">Cancel</button></div>`);sh.querySelector('#cbY').onclick=()=>{closeModal();res(true);};sh.querySelector('#cbN').onclick=()=>{closeModal();res(false);};});}
+function vClasses(V){const tabs=`<div class="subtabs"><button data-ct="learn" class="${CLS_TAB==='learn'?'on':''}">My classes</button><button data-ct="teach" class="${CLS_TAB==='teach'?'on':''}">Teach</button></div>`;
+ let h=`<h1 class="pageH">Classes</h1><p class="sub">Join your teacher’s class, or create one to assign sections and see your students’ progress.</p>${tabs}`;
+ if(!cloudOn()){V.innerHTML=h+`<div class="box"><p>Classes need an online account so teachers and students can connect from different devices. ${SET.firebase&&SET.firebase.apiKey?'Sign out and sign back in with your email to switch to an online account.':'This site’s owner hasn’t turned on online accounts yet.'}</p></div>`;V.onclick=e=>{const b=e.target.closest('[data-ct]');if(b){CLS_TAB=b.dataset.ct;go('classes');}};return;}
+ if(CLS_TAB==='learn'){const mine=P.classes||[];h+=`<div class="box"><h3>Join a class</h3><form id="cjForm" style="display:flex;gap:8px;flex-wrap:wrap"><input class="search" id="cjIn" placeholder="6-character class code" aria-label="Class code" style="flex:1;min-width:200px;text-transform:uppercase" maxlength="7" autocomplete="off"><button class="btn">Join</button></form></div><div id="clsList">${mine.length?'<p class="sub">Loading your classes…</p>':'<p class="sub" style="margin-top:16px">You haven’t joined a class yet.</p>'}</div>`;}
+ else{const t=P.teaching||[];h+=`<div class="box"><h3>Create a class</h3><form id="ccForm" style="display:flex;gap:8px;flex-wrap:wrap"><input class="search" id="ccIn" placeholder="Class name, like Period 3 Biology" aria-label="Class name" style="flex:1;min-width:220px" maxlength="60"><button class="btn gold">Create</button></form><p class="note" style="text-align:left">Classes are free. Students need their own Illuminate accounts (13+). Teachers see each student’s name, XP, streak and progress on assigned sections only.</p></div><div id="clsList">${t.length?'<p class="sub">Loading…</p>':''}</div>`;}
+ V.innerHTML=h;
+ V.onclick=e=>{const b=e.target.closest('[data-ct],[data-copen],[data-cgo],[data-cleave]');if(!b)return;const d=b.dataset;if(d.ct){CLS_TAB=d.ct;go('classes');}if(d.copen)openClassDash(d.copen);if(d.cgo){const s=BYID[d.cgo];if(s){takeCourse(s)!==false&&(save(),go('learn'));}}if(d.cleave)leaveClass(d.cleave);};
+ const jf=$('#cjForm');if(jf)jf.onsubmit=e=>{e.preventDefault();joinClass($('#cjIn').value);};const cf=$('#ccForm');if(cf)cf.onsubmit=e=>{e.preventDefault();createClass($('#ccIn').value);};
+ const list=CLS_TAB==='learn'?(P.classes||[]):(P.teaching||[]);if(!list.length)return;
+ Promise.all(list.map(c=>getClass(c).catch(()=>null))).then(cs=>{const box=$('#clsList');if(!box||VIEW!=='classes')return;
+  box.innerHTML=cs.map((c,i)=>!c?`<div class="box clsCard"><p class="sub">Class ${esc(list[i])} no longer exists.</p>${CLS_TAB==='learn'?`<button class="btn ghost" data-cleave="${esc(list[i])}">Remove</button>`:''}</div>`
+   :CLS_TAB==='learn'?`<div class="box clsCard"><div class="clsH"><div><b>${esc(c.name)}</b><small>Teacher: ${esc(c.teacherName||'')}</small></div><button class="btn ghost act" data-cleave="${c.code}">Leave</button></div>${(c.assign||[]).length?(c.assign||[]).map(a=>{const s=BYID[a.sec],p=secPct(a.sec);return s?`<div class="setrow"><span><b>${esc(s.title)}</b> <small style="color:var(--muted)">${esc(s.S.name)}${a.due?' · due '+new Date(a.due+'T23:59').toLocaleDateString(undefined,{month:'short',day:'numeric'}):''}</small><span class="bar" style="display:block;height:8px;margin-top:6px;max-width:260px"><i style="width:${p}%;background:${s.S.c}"></i></span></span><button class="btn act" data-cgo="${s.id}">${p>=100?'Done ✓':p>0?`Continue · ${p}%`:'Start'}</button></div>`:'';}).join(''):'<p class="sub">No assignments yet.</p>'}</div>`
+   :`<div class="box clsCard"><div class="clsH"><div><b>${esc(c.name)}</b><small>Code ${c.code} · ${(c.assign||[]).length} assignment${(c.assign||[]).length===1?'':'s'}</small></div><button class="btn" data-copen="${c.code}">Open dashboard</button></div></div>`).join('');});}
+
+/* ================= INSTALLABLE APP, OFFLINE & CALENDAR REMINDER ================= */
+let INSTALL_EVT=null;
+try{if('serviceWorker' in navigator&&/^https:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL_EVT=e;});
+addEventListener('appinstalled',()=>{INSTALL_EVT=null;toast(`${sm(IC.check,22)} Illuminate is installed`);});
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+async function installApp(){if(INSTALL_EVT){INSTALL_EVT.prompt();try{await INSTALL_EVT.userChoice;}catch(e){}INSTALL_EVT=null;return;}
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);modal(`<div class="ch">${charSVG('watt','cheer')}</div><h2>Install Illuminate</h2><div class="lgDoc"><ul>${ios?'<li>In Safari, tap the <b>Share</b> button (the square with an arrow).</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li>':'<li><b>Chrome or Edge on a computer:</b> click the install icon at the right end of the address bar, or open the ⋮ menu and choose <b>Install Illuminate</b>.</li><li><b>Android:</b> open the ⋮ menu and choose <b>Add to Home screen</b> or <b>Install app</b>.</li><li><b>iPhone or iPad:</b> in Safari, tap Share › <b>Add to Home Screen</b>.</li>'}</ul><p>Once it’s installed, Illuminate opens in its own window and lessons keep working without a connection. Your progress syncs when you’re back online.</p></div>`);}
+function reminderICS(time){const [h,m]=time.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);if(d<new Date())d.setDate(d.getDate()+1);
+ const p=n=>String(n).padStart(2,'0'),f=x=>`${x.getFullYear()}${p(x.getMonth()+1)}${p(x.getDate())}T${p(x.getHours())}${p(x.getMinutes())}00`,dt=f(d),end=f(new Date(d.getTime()+15*60000));
+ const url=location.origin+location.pathname;return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Illuminate//Daily reminder//EN','BEGIN:VEVENT',`UID:illuminate-daily-${Date.now()}@illuminate`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').slice(0,15)}Z`,`DTSTART:${dt}`,`DTEND:${end}`,'RRULE:FREQ=DAILY','SUMMARY:💡 Illuminate: keep your streak going',`DESCRIPTION:A quick lesson keeps your streak alive. Open Illuminate: ${url}`,`URL:${url}`,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Time for a quick Illuminate lesson','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');}
+function openReminder(){const sh=modal(`<div class="ch">${charSVG('watt','happy')}</div><h2>Daily reminder</h2><p class="sub" style="text-align:center">Add a repeating event to your calendar app, and it will remind you to practice every day.</p><label class="field"><span>Remind me at</span><input type="time" id="remT" value="${(P&&P.remT)||'16:00'}"></label><button class="btn" id="remGo" style="width:100%">Add to my calendar</button><p class="note">This downloads a small calendar file. Open it to add the event to Google Calendar, Apple Calendar or Outlook. You can delete the event anytime.</p>`);
+ sh.querySelector('#remGo').onclick=()=>{const t=$('#remT').value||'16:00';if(P){P.remT=t;save();}const blob=new Blob([reminderICS(t)],{type:'text/calendar'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='illuminate-daily-reminder.ics';document.body.append(a);a.click();a.remove();closeModal();toast(`${sm(IC.check,22)} Reminder file downloaded. Open it to add it to your calendar.`,4000);};}
+addEventListener('offline',()=>toast('You’re offline. Keep learning: your progress will sync when you reconnect.',4000));
 
 /* ================= LANDING INTERACTIVITY ================= */
 document.head.insertAdjacentHTML('beforeend',`<style>@keyframes flow{to{stroke-dashoffset:-28}}.flow{stroke:#f6c544;stroke-width:4;fill:none;stroke-dasharray:6 8;animation:flow .6s linear infinite;filter:drop-shadow(0 0 4px #f6c544)}</style>`);
