@@ -17,6 +17,8 @@ Interactive lessons for high school engineering, medical, science, math, Spanish
 | `og-image.png` | The preview picture when someone shares a link to Illuminate |
 | `robots.txt`, `sitemap.xml` | Help Google find and list the site |
 | `tests/check.js`, `.github/workflows/check.yml` | Automatic checks that run on GitHub after every change |
+| `.github/workflows/emails.yml`, `.github/scripts/send-emails.js` | Sends streak reminders and weekly reports (after you add 3 secrets, below) |
+| `.github/workflows/domain.yml`, `.github/scripts/set-domain.js` | Switches the site to your own domain with one click, when you buy one |
 
 ## How learning is organized
 
@@ -140,6 +142,42 @@ service cloud.firestore {
       allow get: if me(uid) || (signedIn() && resource.data.owner == request.auth.uid);
       allow create: if signedIn() && request.resource.data.owner == request.auth.uid;
       allow update, delete: if signedIn() && resource.data.owner == request.auth.uid;
+    }
+    // Anonymous question statistics: small counter bumps only, readable by signed-in users.
+    match /qstats/{k} {
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(['n', 'miss'])
+        && request.resource.data.n is int && request.resource.data.miss is int
+        && request.resource.data.n - (resource == null ? 0 : resource.data.n) >= 1
+        && request.resource.data.n - (resource == null ? 0 : resource.data.n) <= 40
+        && request.resource.data.miss - (resource == null ? 0 : resource.data.miss) >= 0
+        && request.resource.data.miss - (resource == null ? 0 : resource.data.miss)
+           <= request.resource.data.n - (resource == null ? 0 : resource.data.n);
+    }
+    match /secstats/{k} {
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(['starts', 'done'])
+        && request.resource.data.starts is int && request.resource.data.done is int
+        && request.resource.data.starts - (resource == null ? 0 : resource.data.starts) >= 0
+        && request.resource.data.starts - (resource == null ? 0 : resource.data.starts) <= 5
+        && request.resource.data.done - (resource == null ? 0 : resource.data.done) >= 0
+        && request.resource.data.done - (resource == null ? 0 : resource.data.done) <= 5;
+    }
+    // Email reminders: each learner manages their own settings, for their own verified email.
+    match /mail/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.auth.token.email_verified == true
+        && request.resource.data.email == request.auth.token.email;
+    }
+    // One-click unsubscribe and parent confirmation links (no sign-in needed).
+    match /unsub/{token} {
+      allow create: if token.size() >= 20 && request.resource.data.keys().hasOnly(['at']);
+    }
+    match /pconfirm/{token} {
+      allow create: if token.size() >= 20 && request.resource.data.keys().hasOnly(['at']);
     }
     // Parent view: a teen shares a private 12-character code; anyone with the code can read the summary.
     match /summaries/{code} {
@@ -289,3 +327,56 @@ The site is now split into `index.html` (about 20 KB), `app.js` and `app.css`, s
 Every time you upload changes, GitHub runs `tests/check.js` (see the **Actions** tab). It checks `app.js` and `sw.js` for errors, checks that the JSON files are valid, and creates about 40,000 practice questions to make sure every answer is one of the choices. A red ✗ means something broke, so you'd know before learners do. You can run it yourself with `node tests/check.js`.
 
 Note: the `.github` folder starts with a dot. On GitHub, use **Add file › Create new file** and type `.github/workflows/check.yml` as the name, then paste the contents. Do the same for `tests/check.js`.
+
+## Email reminders and weekly reports
+
+Learners turn these on in **Profile › Email reminders**. They can get a streak reminder around 6 PM their time (only on days they haven't practiced, and only if they've practiced in the last week), and a weekly report on Sunday evening. They can also add a parent's email: the parent gets one email asking to confirm, and nothing else unless they click it. Every email has a one-click unsubscribe link.
+
+GitHub sends the emails for free, every hour, using `.github/workflows/emails.yml`. Until you add the three secrets below, that workflow does nothing.
+
+**1. Make a Gmail account for sending** (for example `illuminate.learning.app@gmail.com`). Turn on 2-Step Verification (Google Account › Security), then create an **App password** (Google Account › Security › App passwords, name it "Illuminate"). Copy the 16-letter password. Gmail can send about 500 emails a day, which is plenty to start.
+
+**2. Get a Firebase key for the sender.** Firebase › ⚙ Project settings › **Service accounts** › **Generate new private key**. A `.json` file downloads. This key can read and change your whole database, so **never upload it to the repo or share it.** It only goes into GitHub's secret storage.
+
+**3. Add 3 secrets on GitHub:** your repo › **Settings › Secrets and variables › Actions › New repository secret**:
+
+| Name | Value |
+|---|---|
+| `FIREBASE_SERVICE_ACCOUNT` | Open the downloaded `.json` file in a text editor and paste **all** of it |
+| `MAIL_USER` | The Gmail address from step 1 |
+| `MAIL_PASS` | The 16-letter app password from step 1 |
+
+**4. Test it:** repo › **Actions › Send Illuminate emails › Run workflow**. The log ends with "Checked N learner(s), sent N email(s)." Then delete the `.json` file from your computer, or keep it somewhere private.
+
+Notes: GitHub pauses scheduled workflows in a repo with no activity for 60 days. If that happens, open Actions and click **Enable workflow**. Also publish the updated Firestore rules (above) so learners can save their email settings.
+
+## Practice exams (Pro)
+
+Practice › **Practice exams**: 40 questions in 60 minutes for Biology, Chemistry, Physics, Environmental Science, Human Body Systems, Precalculus, Calculus, Statistics, English Language, English Literature and Spanish Language & Culture. Learners get an estimated score from 1 to 5, results by skill, and a full review where they can save or report any question. These are unofficial practice, not real AP® exams.
+
+## Flashcards
+
+After any question, **☆ Save** adds it to the learner's flashcards (Practice › My flashcards). Cards come back after 1, 3, 7, 14 and 30 days, and learners can add their own notes.
+
+## Sharing
+
+Learners can share a streak image (Profile), an exam result, or a certificate. On phones this opens the normal share sheet; on computers the image downloads with a caption to copy. Every image shows the site's address.
+
+## Insights (owner panel)
+
+Owner panel › **Insights** shows the skills learners miss most and the sections where lessons are left early. The counts are anonymous (no names or accounts). Use it with **Reports** to decide what to fix first.
+
+## More site languages
+
+The language menu (top of the landing page, and Profile › Site language) now has English, Español, हिन्दी (Hindi), 中文 (Chinese) and Tiếng Việt (Vietnamese). Menus, buttons and headings change; lessons stay in English. The translations are a good start, but it's worth asking a native speaker of each language to check them. To fix or add a phrase, search `app.js` for `const T3=` (Hindi, Chinese, Vietnamese) or `const ES=` (Spanish).
+
+## Your own domain and email
+
+**Domain.** Buy one from a registrar such as Cloudflare, Porkbun or Namecheap (often about $10–15 a year for a .com; check current prices). Then:
+1. At your registrar, add the DNS records from "Custom domain" above.
+2. On GitHub: **Actions › Use my domain › Run workflow**, type your domain (like `learnilluminate.com`). This updates the links in `index.html`, `robots.txt` and `sitemap.xml` and adds a `CNAME` file for you.
+3. Repo **Settings › Pages**: check your domain appears, wait for the certificate, then tick **Enforce HTTPS**.
+4. Firebase › Authentication › Settings › **Authorized domains**: add your domain.
+5. Google Search Console: add the new address and submit `sitemap.xml` again.
+
+**Email like hello@yourdomain.com.** Cloudflare Email Routing (free if your domain uses Cloudflare) or ImprovMX (free plan) can forward `hello@yourdomain.com` to your personal inbox. After it works, put that address in Owner panel › **Legal** as the contact email, so it shows in the Terms and Privacy Policy.
