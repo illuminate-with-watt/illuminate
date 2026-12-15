@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://illuminate-with-watt.github.io/illuminate/sitemap.xml
