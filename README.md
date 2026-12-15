@@ -7,10 +7,10 @@ Interactive lessons for high school engineering, medical, science, math, Spanish
 | File | What it is |
 |---|---|
 | `index.html` | The whole site: landing page, app, lessons, Watt, Pro, owner panel |
-| `founder.jpg` | Photo for the Meet the founder section |
 | `settings.json` | PayPal, Google sign-in and GitHub settings, edited from the owner panel |
 | `promo.json` | The live promo code (stored only as a salted hash) |
 | `favicon.svg` | Lightbulb icon |
+| `manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png` | Let people install Illuminate as an app and use it offline |
 
 ## How learning is organized
 
@@ -69,16 +69,7 @@ Until this is set up, accounts are saved only in each visitor's browser, and cle
 3. In **Authentication → Settings → Authorized domains**, add `YOUR-ORG.github.io`.
 4. In **Firestore Database**, create a database. In its **Rules** tab, paste these rules and publish:
 
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /learners/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
-    }
-  }
-}
-```
+Use the full rules in the “Online friends, leagues, classes and Pro Family” section below.
 
 5. Paste `apiKey`, `authDomain`, `projectId` and `appId` into **Owner panel → Accounts & sync**, save, and publish `settings.json`.
 
@@ -90,34 +81,128 @@ How it behaves once it's on:
 - Accounts that were created before Firebase was connected move to the cloud the first time their owner signs in.
 - Each learner can only read and write their own data. The Firebase values are public by design; the rules above are what protect the data.
 
-## Free trial and promo codes (once per person)
+## Online friends, leagues, classes and Pro Family
 
-- **7-day free trial:** learners start it from the Pro page, the pricing section, or any Pro feature. It needs no payment details and simply ends after 7 days.
-- **Promo codes:** each code works once per person. Saving a new code in Owner panel › Promo code turns the old one off right away.
-- With cloud accounts on, using a trial or a code is recorded against the learner's email in a `claims` list in Firestore. Learners can create that record but never change or delete it, so resetting or deleting an account doesn't make the trial or code usable again. Learners must verify their email first (Google accounts are already verified), so a made-up address can't be used to claim again.
-- **Update your Firestore rules** (Firebase › Firestore Database › Rules) to the version below, then click Publish. Without the new `claims` rules, the once-per-person check only works on each device.
+With cloud accounts on, these work across devices:
+- **Friends:** friend codes find any learner, and follows and high fives reach them on any device.
+- **Leagues:** each week's league shows real learners, filled in with clearly labeled practice rivals when it's quiet.
+- **Pro Family:** the family manager adds members by friend code.
+- **Classes:** teachers create a class, share its 6-character code, assign sections with due dates, and see each student's progress on those sections. Students join from **Classes › Join a class**.
+
+**Update your Firestore rules** (Firebase › Firestore Database › Rules) to this full version, then click **Publish**. It includes the trial and promo rules from before:
 
 ```
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function me(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // Each learner's saved progress: only they can read or change it.
     match /learners/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, write: if me(uid);
     }
-    // Free trials and promo codes: one record per email.
-    // Learners can create their own record but never change or delete it.
+    // Free trials and promo codes: one record per email that can't be changed or deleted.
     match /claims/{claimId} {
       function ownEmail() {
-        return request.auth != null && request.auth.token.email != null
+        return signedIn() && request.auth.token.email != null
           && claimId.split(':')[0] == request.auth.token.email.lower();
       }
       allow get: if ownEmail();
       allow create: if ownEmail() && request.auth.token.email_verified == true
         && request.resource.data.uid == request.auth.uid;
     }
+    // Public profile (name, lightbulb, XP, streak, league) for friends and leagues.
+    match /profiles/{uid} {
+      allow read: if signedIn();
+      allow write: if me(uid);
+    }
+    // Friend codes point to a learner.
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+    }
+    // Follows and high fives: anyone signed in can send; only the receiver can read or clear them.
+    match /inbox/{uid}/items/{item} {
+      allow create: if signedIn() && request.resource.data.from == request.auth.uid;
+      allow read, delete: if me(uid);
+    }
+    // Pro Family: the family manager adds and removes members.
+    match /famMembers/{uid} {
+      allow get: if me(uid) || (signedIn() && resource.data.owner == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.owner == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.owner == request.auth.uid;
+    }
+    // Classes: teachers own the class; students manage their own membership.
+    match /classes/{code} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.teacher == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.teacher == request.auth.uid;
+      match /members/{uid} {
+        function teacher() { return get(/databases/$(database)/documents/classes/$(code)).data.teacher == request.auth.uid; }
+        allow create, update: if me(uid);
+        allow read, delete: if me(uid) || (signedIn() && teacher());
+      }
+    }
   }
 }
 ```
+
+## Free trial and promo codes (once per person)
+
+- **7-day free trial:** started from the Pro page, the pricing section, or any Pro feature. It needs no payment details and ends on its own.
+- **Promo codes:** each code works once per person. Saving a new code turns the old one off right away.
+- **How reuse is blocked:** each use is recorded against the learner's email in Firestore. Learners can't change or delete that record, so resetting or deleting an account doesn't make it usable again. Email accounts must be verified first.
+
+## Watt with the learner's own AI key
+
+Any learner can connect their own AI account in **Profile › Watt’s AI brain**: Claude (Anthropic), OpenAI, Google Gemini, or any OpenAI-compatible service such as OpenRouter or Groq.
+- **What they get:** Watt answers any study question in the chat, and the "Ask Watt (AI)" button explains any practice question, with no daily limit.
+- **Where the key lives:** it's saved only in that browser, never in their account or your Firebase, and is sent only to the provider they pick. Your site pays nothing.
+- **Billing and age rules:** the learner's provider bills them, usually a fraction of a cent per question. Most providers require API account holders to be 18 or older, so younger learners should ask a parent to create the key. The settings screen says this.
+- **Subscriptions aren't keys:** a chat subscription such as Claude Pro or ChatGPT Plus doesn't include an API key. Keys come from platform.claude.com, platform.openai.com or aistudio.google.com.
+- **Defaults:** `claude-haiku-5-5`, `gpt-6.2-sol` and `gemini-3.8-flash`. Learners can type a different model name.
+
+## AI Watt (off until you turn it on)
+
+Watt can answer learning questions and explain any practice question with Google Gemini through Firebase AI Logic. Questions about the site itself keep Watt's built-in answers. Free learners get 5 AI questions a day and Pro learners get up to 150, and you can change the free limit.
+
+**Before you turn it on, read this.** Google's Gemini Developer API (the free option) requires the developer to be 18 or older. Its terms also bar apps likely to be used by people under 18, and on the free tier Google may use what people type to improve its products, with human review. Illuminate is built for teens, so:
+1. Have an adult (18+, like a parent) own the Firebase project and accept Google's terms.
+2. Upgrade the project to the pay-as-you-go **Blaze** plan and choose the **Agent Platform (Vertex AI) Gemini API** provider, where Google doesn't use prompts to train its models. Set a budget alert in Google Cloud Billing, because usage is billed per question.
+
+Setup:
+1. In Firebase, open **AI Services › AI Logic › Get started**, and choose the **Agent Platform (Vertex AI) Gemini API**.
+2. Turn on **App Check** (Security › App Check). Register your site with **reCAPTCHA v3**: create a v3 key at google.com/recaptcha/admin for your GitHub Pages domain, and paste the secret key into App Check.
+3. In **Owner panel › AI Watt**, tick **Turn on AI Watt**, choose the provider, paste the reCAPTCHA **site** key, click **Save**, then click **Test AI Watt**. Publish `settings.json` when it works.
+
+## Install as an app, offline use and reminders
+
+- **Install:** Illuminate can be installed from Chrome, Edge or Android (install button in the address bar or menu), or on iPhone with Safari › Share › Add to Home Screen. Learners also see an **Install** button in Profile.
+- **Offline:** `sw.js` keeps a copy of the app so lessons open without a connection, and progress syncs when they're back online.
+- **Daily reminder:** Profile › Daily reminder adds a repeating event to the learner's own calendar app. Reminder emails would need a server, so they aren't included.
+
+## Custom domain (when you buy one)
+
+1. Buy a domain from any registrar (for example, illuminate-learn.com).
+2. In your repo, open **Settings › Pages › Custom domain**, enter the domain and click **Save**. GitHub adds a `CNAME` file for you.
+3. At your registrar, add DNS records:
+   - For the bare domain: four **A** records pointing to `185.199.108.153`, `185.199.109.153`, `185.199.110.153` and `185.199.111.153`.
+   - For `www`: a **CNAME** record pointing to `illuminate-with-watt.github.io`.
+4. Back in Pages settings, tick **Enforce HTTPS** once it's available (this can take up to a day).
+5. In Firebase › Authentication › Settings › Authorized domains, add the new domain. If you set up AI Watt, add it to your reCAPTCHA key too.
+
+Note: with a custom domain, the site moves from `/illuminate/` to the root of your domain, and links automatically follow.
+
+## Accessibility
+
+Every page was checked with the axe accessibility checker against WCAG 2.1 AA, in light and dark mode, and the issues it found were fixed: color contrast, form labels, keyboard access and ARIA roles. Watt, lessons, labs and SAT practice can all be used with a keyboard.
+
+## Limits of a static site
+
+- **Pro and payments:** Pro is unlocked in the learner's browser after PayPal checkout, so a determined, tech-savvy person could unlock it for free. Closing that gap needs a server that confirms each subscription with PayPal (Firebase Cloud Functions on the Blaze plan).
+- **Daily AI limits:** these are also counted in the browser.
+- **Reminder emails:** these need a server.
 
 ## Prices and the comparison chart
 
@@ -140,7 +225,3 @@ service cloud.firestore {
 ## Deleting accounts
 
 Learners can delete their account from **Profile › Delete account**. They confirm with their password (or Google) and by typing DELETE. This erases the account on the device, and once cloud accounts are on, also deletes their sign-in and saved data in Firebase. Deleting an account doesn't cancel a PayPal subscription, and the confirmation tells Pro members to cancel it in PayPal.
-
-## Limits of a static site
-
-Once cloud accounts are connected, each learner's progress, friends list, Pro status and certificates follow their account. Finding friends by code and Pro Family membership still only work between accounts on the same device. Payments are safe because PayPal handles them, but a technical visitor could unlock Pro features by editing their own browser storage. Verifying PayPal subscriptions with a server-side webhook would close that gap. League rivals and suggested friends are simulated, and the page says so.
