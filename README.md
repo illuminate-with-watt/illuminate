@@ -7,6 +7,7 @@ Interactive lessons for high school engineering, medical, science, math, Spanish
 | File | What it is |
 |---|---|
 | `index.html` | The whole site: landing page, app, lessons, Watt, Pro, owner panel |
+| `founder.jpg` | Photo for the Meet the founder section |
 | `settings.json` | PayPal, Google sign-in and GitHub settings, edited from the owner panel |
 | `promo.json` | The live promo code (stored only as a salted hash) |
 | `favicon.svg` | Lightbulb icon |
@@ -88,6 +89,53 @@ How it behaves once it's on:
 - If two devices disagree, the newer copy in the cloud wins, so an old device never overwrites newer progress.
 - Accounts that were created before Firebase was connected move to the cloud the first time their owner signs in.
 - Each learner can only read and write their own data. The Firebase values are public by design; the rules above are what protect the data.
+
+## Free trial and promo codes (once per person)
+
+- **7-day free trial:** learners start it from the Pro page, the pricing section, or any Pro feature. It needs no payment details and simply ends after 7 days.
+- **Promo codes:** each code works once per person. Saving a new code in Owner panel › Promo code turns the old one off right away.
+- With cloud accounts on, using a trial or a code is recorded against the learner's email in a `claims` list in Firestore. Learners can create that record but never change or delete it, so resetting or deleting an account doesn't make the trial or code usable again. Learners must verify their email first (Google accounts are already verified), so a made-up address can't be used to claim again.
+- **Update your Firestore rules** (Firebase › Firestore Database › Rules) to the version below, then click Publish. Without the new `claims` rules, the once-per-person check only works on each device.
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /learners/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    // Free trials and promo codes: one record per email.
+    // Learners can create their own record but never change or delete it.
+    match /claims/{claimId} {
+      function ownEmail() {
+        return request.auth != null && request.auth.token.email != null
+          && claimId.split(':')[0] == request.auth.token.email.lower();
+      }
+      allow get: if ownEmail();
+      allow create: if ownEmail() && request.auth.token.email_verified == true
+        && request.resource.data.uid == request.auth.uid;
+    }
+  }
+}
+```
+
+## Prices and the comparison chart
+
+- Pro is $6.99 a month or $49.99 a year; Pro Family is $9.99 a month or $79.99 a year. Create your four PayPal subscription plans at these prices.
+- Change any price, and the Brilliant and Duolingo prices in the comparison chart, in **Owner panel › PayPal & prices**, then publish `settings.json`. The chart shows the date you last checked, and leaves out any price a company doesn't publish.
+
+## Legal pages
+
+- Terms of Service, Privacy Policy and Cookie Policy are built in: open them from the footer, or at `#terms`, `#privacy` and `#cookies`.
+- New learners must tick "I'm 13 or older and I agree…" before creating an account, including with Google. Existing learners are asked to accept once when they next sign in, and again whenever the terms change. First-time visitors see a short cookie notice.
+- Add a contact email in **Owner panel › Legal**. Until you do, the policies point people to the YouTube channel.
+- These documents were written to match how Illuminate works, but they aren't legal advice. Have a lawyer review them, especially before you start charging.
+
+## SAT Prep, labs and solutions
+
+- **SAT Prep (Pro):** 8 sections and 5,824 lessons covering the digital SAT's Reading and Writing and Math domains. Also includes quick drills and half-length and full-length practice tests: adaptive modules, timers, review screens, a reference sheet and a 400–1600 score estimate.
+- **Science labs:** 11 virtual labs, opened from the matching science sections on the Learn page.
+- **Step-by-step solutions:** every generated problem has worked steps. Pro learners can also ask for a similar problem.
 
 ## Deleting accounts
 
