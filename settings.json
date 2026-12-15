@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-14T01:02:10Z",
+ "updated": "2026-12-14T15:54:04Z",
  "paypal": {
   "clientId": "PASTE_YOUR_PAYPAL_CLIENT_ID",
   "currency": "USD",
@@ -21,5 +21,32 @@
   "owner": "YOUR_GITHUB_USERNAME",
   "repo": "YOUR_REPO_NAME",
   "branch": "main"
+ },
+ "prices": {
+  "individual": {
+   "monthly": 6.99,
+   "annual": 49.99
+  },
+  "family": {
+   "monthly": 9.99,
+   "annual": 79.99
+  }
+ },
+ "competitors": {
+  "checked": "2026-12-14",
+  "note": "Regular US list prices on brilliant.org and duolingo.com. Sales, student and regional prices vary.",
+  "brilliant": {
+   "monthly": null,
+   "annual": 240,
+   "family": 480
+  },
+  "duolingo": {
+   "monthly": 12.99,
+   "annual": 83.99,
+   "family": 119.99
+  }
+ },
+ "legal": {
+  "contact": ""
  }
 }
