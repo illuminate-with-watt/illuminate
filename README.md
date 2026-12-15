@@ -6,11 +6,17 @@ Interactive lessons for high school engineering, medical, science, math, Spanish
 
 | File | What it is |
 |---|---|
-| `index.html` | The whole site: landing page, app, lessons, Watt, Pro, owner panel |
+| `index.html` | The page itself (small, loads fast) |
+| `app.js` | The app: lessons, Watt, Pro, owner panel and everything else |
+| `app.css` | The site's styles |
+| `founder.jpg` | Photo for Meet the founder (loads only when someone scrolls to it) |
 | `settings.json` | PayPal, Google sign-in and GitHub settings, edited from the owner panel |
 | `promo.json` | The live promo code (stored only as a salted hash) |
 | `favicon.svg` | Lightbulb icon |
 | `manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png` | Let people install Illuminate as an app and use it offline |
+| `og-image.png` | The preview picture when someone shares a link to Illuminate |
+| `robots.txt`, `sitemap.xml` | Help Google find and list the site |
+| `tests/check.js`, `.github/workflows/check.yml` | Automatic checks that run on GitHub after every change |
 
 ## How learning is organized
 
@@ -89,7 +95,9 @@ With cloud accounts on, these work across devices:
 - **Pro Family:** the family manager adds members by friend code.
 - **Classes:** teachers create a class, share its 6-character code, assign sections with due dates, and see each student's progress on those sections. Students join from **Classes › Join a class**.
 
-**Update your Firestore rules** (Firebase › Firestore Database › Rules) to this full version, then click **Publish**. It includes the trial and promo rules from before:
+**Update your Firestore rules** (Firebase › Firestore Database › Rules) to this full version, then click **Publish**. It includes everything from before, plus parent view and reports.
+
+Easiest way: in the owner panel, open **Reports**, save your admin email (the email of your own Illuminate account), then go to **Accounts & sync** and copy the rules from there. Your email is already filled in. If you copy from below instead, replace `ADMIN_EMAIL` with your email in lowercase.
 
 ```
 rules_version = '2';
@@ -132,6 +140,18 @@ service cloud.firestore {
       allow get: if me(uid) || (signedIn() && resource.data.owner == request.auth.uid);
       allow create: if signedIn() && request.resource.data.owner == request.auth.uid;
       allow update, delete: if signedIn() && resource.data.owner == request.auth.uid;
+    }
+    // Parent view: a teen shares a private 12-character code; anyone with the code can read the summary.
+    match /summaries/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+    // Reports about questions or learners: anyone signed in can send; only the site admin can read.
+    match /reports/{id} {
+      allow create: if signedIn() && request.resource.data.by == request.auth.uid;
+      allow read, delete: if signedIn() && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() == 'ADMIN_EMAIL';
     }
     // Classes: teachers own the class; students manage their own membership.
     match /classes/{code} {
@@ -225,3 +245,47 @@ Every page was checked with the axe accessibility checker against WCAG 2.1 AA, i
 ## Deleting accounts
 
 Learners can delete their account from **Profile › Delete account**. They confirm with their password (or Google) and by typing DELETE. This erases the account on the device, and once cloud accounts are on, also deletes their sign-in and saved data in Firebase. Deleting an account doesn't cancel a PayPal subscription, and the confirmation tells Pro members to cancel it in PayPal.
+
+
+## Safety: names, blocking and reports
+
+- **Name filter:** display names and class names are checked for swear words, slurs, links, emails and phone numbers (including tricks like `5h1t`). Real names that happen to contain a flagged word, like Dickens or Hancock, are allowed.
+- **Block:** tap any learner › **Block**. They disappear from your friends list and leagues, and their follows and high fives are ignored. Unblock from Profile.
+- **Report a learner:** tap any learner › **Report**.
+- **Report a question:** after answering, tap **Report** on the feedback bar (or **Report this question** in the SAT test review).
+- **Reading reports:** owner panel › **Reports**. To see reports from every device, save your admin email there, sign in to Illuminate with that email in the same browser, and publish the updated rules. **Resolve** deletes a report.
+
+## Smarter practice
+
+- **Adaptive difficulty:** Illuminate tracks how you do on each skill. Questions on skills you've mastered get harder (up to level 4); skills you're struggling with get easier until you've got them.
+- **Spaced review:** missed questions come back in Practice › Mistakes on a schedule: in 10 minutes, then after 1, 3, 7 and 14 days. Get one right at every step and it's retired. Get it wrong and it starts over.
+
+## Try before signing up
+
+The landing page has **Just looking? Try a lesson, no account needed**. Guests can open Learn, Courses and Practice. Anything else asks them to make a free account, and so does finishing their first lesson (then every third one). When a guest signs up, their lessons and XP move into the new account.
+
+## Parent view
+
+- **Teen:** Profile › **Parent access** › Create a parent code (like `PAR-7KQM-2XHD-9WTF`). Make a new code or turn it off anytime. The old code stops working right away.
+- **Parent:** in their own Illuminate account, open **Classes › Parents**, paste the code, and see the teen's streak, XP, lessons, sections, certificates and SAT scores. It never shows email, friends or messages.
+- Needs cloud accounts and the updated rules.
+
+## Spanish site language
+
+The **EN / ES** switch at the top of the landing page (and **Profile › Site language**) shows menus, buttons and headings in Spanish. Lessons stay in English, since they teach English-language courses. To translate more text, add lines to the `ES` list in `app.js` (search for `const ES=`).
+
+## Sharing and search (SEO)
+
+- Links shared in texts and on social media show a title, a description and `og-image.png`.
+- After uploading, add the site to [Google Search Console](https://search.google.com/search-console) (URL prefix: `https://illuminate-with-watt.github.io/illuminate/`) and submit `sitemap.xml`.
+- When you buy a domain, change `illuminate-with-watt.github.io/illuminate/` in `index.html`, `robots.txt` and `sitemap.xml` to the new address.
+
+## Faster loading
+
+The site is now split into `index.html` (about 20 KB), `app.js` and `app.css`, so the page appears quickly and browsers keep the big files cached. Each update changes the `?v=` code after `app.js` and `app.css` in `index.html`, so visitors always get the newest version. **Upload all three together.**
+
+## Automatic checks
+
+Every time you upload changes, GitHub runs `tests/check.js` (see the **Actions** tab). It checks `app.js` and `sw.js` for errors, checks that the JSON files are valid, and creates about 40,000 practice questions to make sure every answer is one of the choices. A red ✗ means something broke, so you'd know before learners do. You can run it yourself with `node tests/check.js`.
+
+Note: the `.github` folder starts with a dot. On GitHub, use **Add file › Create new file** and type `.github/workflows/check.yml` as the name, then paste the contents. Do the same for `tests/check.js`.
