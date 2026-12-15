@@ -1872,7 +1872,7 @@ function check(skipped){const it=L.items[L.i];CHECKED=true;let ok=false;
  if(!skipped){if(it.type==='mc')ok=SEL===it.answer;else ok=norm(SEL)===norm(it.answer)||(it.type==='type'&&norm(SEL).replace(/\s/g,'')===norm(it.answer).replace(/\s/g,''));}
  if(it.type==='mc')$$('.opt').forEach(o=>{const v=it.options[+o.dataset.o];if(v===it.answer)o.classList.add('ok');else if(v===SEL)o.classList.add('no');});
  if(['type','bank','listen'].includes(it.type))bumpQuest('typed',1);
- noteMastery(it,ok);
+ noteMastery(it,ok);noteStat(it,ok);
  if(ok){L.right++;L.combo++;if(it.hard)L.hardBonus=(L.hardBonus||0)+1;L.max=Math.max(L.max,L.combo);bumpQuest('combo',L.combo,true);noteMistake(it,true);sfx.ok();feedback(true,it.type==='type'&&it.es&&SEL.trim()!==it.answer?`Watch the accents: ${it.answer}`:'');}
  else{L.wrong++;L.combo=0;sfx.no();if(!L.practice&&!isPro()){P.hearts=Math.max(0,P.hearts-1);if(P.hearts===4)P.heartTs=Date.now();}
   if(!P.mistakes.some(m=>m.key===keyOf(it))){P.mistakes.push({key:keyOf(it),item:it,course:L.c.id,box:0,due:Date.now()+10*6e4});P.mistakes=P.mistakes.slice(-80);}else noteMistake(it,false);
@@ -1882,9 +1882,10 @@ function check(skipped){const it=L.items[L.i];CHECKED=true;let ok=false;
  if(L.mode==='speed'){const idx=L.i;setTimeout(()=>{if(L&&L.mode==='speed'&&!L.finished&&L.i===idx)next();},ok?350:900);}}
 const PRAISE=['Nicely done!','Brilliant!','Lit!','Correct!','Amazing!','Spot on!','Bright idea!'];
 function feedback(ok,note=''){const it=L.items[L.i],f=$('#lFoot');f.className='lFoot '+(ok?'ok':'no');
- $('#fb').innerHTML=`<div class="ic">${ok?IC.check.replace('#fff','var(--good)'):`<svg viewBox="0 0 32 32"><path d="M9 9 l14 14 M23 9 l-14 14" stroke="var(--bad)" stroke-width="4.5" stroke-linecap="round"/></svg>`}</div><div><b>${ok?esc(pick(PRAISE)):'Correct solution:'}</b><small>${ok?esc(note):esc(it.type==='match'?'':it.answer)}</small>${it.type!=='match'&&L.mode!=='speed'?`<span class="askRow"><button class="askW" id="askW">${charSVG('watt','happy','','width:24px;animation:none')} ${it.ex?'Show the steps':'Explain my answer'}</button><button class="askW" id="repQ" title="Report a problem with this question">${sm(IC.shield,20)} Report</button>${typeof aiConfigured==='function'&&aiConfigured()&&!['sectest','final','placement'].includes(L.mode)?`<button class="askW" id="aiW">${sm(IC.star,20)} Ask Watt (AI)</button>`:''}${it.gk&&!['sectest','final','placement','sat'].includes(L.mode)?`<button class="askW" id="simW">${isPro()?sm(IC.star,20):sm(IC.lock,20)} Try a similar problem${isPro()?'':' · Pro'}</button>`:''}</span>`:''}<div id="wNote"></div></div>`;
+ $('#fb').innerHTML=`<div class="ic">${ok?IC.check.replace('#fff','var(--good)'):`<svg viewBox="0 0 32 32"><path d="M9 9 l14 14 M23 9 l-14 14" stroke="var(--bad)" stroke-width="4.5" stroke-linecap="round"/></svg>`}</div><div><b>${ok?esc(pick(PRAISE)):'Correct solution:'}</b><small>${ok?esc(note):esc(it.type==='match'?'':it.answer)}</small>${it.type!=='match'&&L.mode!=='speed'?`<span class="askRow"><button class="askW" id="askW">${charSVG('watt','happy','','width:24px;animation:none')} ${it.ex?'Show the steps':'Explain my answer'}</button><button class="askW" id="saveQ" title="Save this question to your flashcards">☆ Save</button><button class="askW" id="repQ" title="Report a problem with this question">${sm(IC.shield,20)} Report</button>${typeof aiConfigured==='function'&&aiConfigured()&&!['sectest','final','placement'].includes(L.mode)?`<button class="askW" id="aiW">${sm(IC.star,20)} Ask Watt (AI)</button>`:''}${it.gk&&!['sectest','final','placement','sat'].includes(L.mode)?`<button class="askW" id="simW">${isPro()?sm(IC.star,20):sm(IC.lock,20)} Try a similar problem${isPro()?'':' · Pro'}</button>`:''}</span>`:''}<div id="wNote"></div></div>`;
  $('#lActs').innerHTML=`<button class="btn ${ok?'good':'bad'}" id="cont">Continue</button>`;$('#cont').onclick=next;$('#cont').focus();
  const aw=$('#askW');if(aw)aw.onclick=()=>{$('#wNote').innerHTML=it.ex&&it.ex.length?stepsHTML(it,ok):`<div class="wattNote">${esc(explain(it,L.c,ok))}</div>`;aw.remove();};
+ const svq=$('#saveQ');if(svq)svq.onclick=()=>{if(GUEST){guestNag('Create an account to save flashcards');return;}if(addCard(it)!==false){svq.textContent='★ Saved';svq.disabled=true;}};
  const rq=$('#repQ');if(rq)rq.onclick=()=>reportQuestion(it,SEL,L.c&&L.c.id);
  const aiw=$('#aiW');if(aiw)aiw.onclick=()=>{aiw.remove();aiExplain(it,SEL,ok);};
  const sw=$('#simW');if(sw)sw.onclick=()=>{if(!isPro()){proUpsell('Try a similar problem','Pro learners can ask Watt for a fresh problem just like this one, as many times as they want, until the idea clicks.');return;}
@@ -2246,6 +2247,7 @@ async function certImage(sj){const c=P.certs[sj],S=subjOf(sj),W=1600,H=1130,cv=d
  x.font='600 28px Sora, sans-serif';x.fillStyle='#0a1838';x.textAlign='left';x.fillText(new Date(c.passedAt).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}),170,900);x.textAlign='right';x.fillText(c.id,W-170,900);
  x.font='500 20px Sora, sans-serif';x.fillStyle='#53638b';x.textAlign='left';x.fillText('Date',170,935);x.textAlign='right';x.fillText('Certificate ID',W-170,935);
  x.textAlign='center';x.font='400 19px Sora, sans-serif';const words=CERT_NOTE.split(' ');let line='',y=1010;for(const w of words){if(x.measureText(line+w).width>W-300){x.fillText(line.trim(),W/2,y);line='';y+=28;}line+=w+' ';}x.fillText(line.trim(),W/2,y);
+ if(CERT_SHARE){CERT_SHARE=false;shareCanvas(cv,`Illuminate ${S.name} certificate.png`,`I earned the ${S.name} certificate on Illuminate!`);return;}
  let url;try{url=cv.toDataURL('image/png');}catch(e){$('#cOut').innerHTML='<p class="err">This browser blocked the image. Use Print instead.</p>';return;}
  const a=document.createElement('a');a.href=url;a.download=`Illuminate ${S.name} certificate.png`;document.body.append(a);try{a.click();}catch(e){}a.remove();
  $('#cOut').innerHTML=`<p class="note">If the download didn’t start, press and hold (or right-click) the image to save it.</p><img src="${url}" alt="Your ${esc(S.name)} certificate" style="width:100%;border-radius:12px;border:1px solid var(--line)">`;}
@@ -2466,7 +2468,7 @@ function openOwnerLogin(){if(sessionStorage.getItem(OWNER_KEY)==='1'){ownerPanel
   if(!ok){lock.n++;if(lock.n>=5)lock.until=Date.now()+5*6e4*Math.pow(2,Math.min(4,lock.n-5));try{localStorage.setItem('illuminate.ownerLock',JSON.stringify(lock));}catch(x){}err.textContent='Username or password is wrong.';btn.disabled=false;btn.textContent='Sign in';return;}
   try{localStorage.removeItem('illuminate.ownerLock');}catch(x){}sessionStorage.setItem(OWNER_KEY,'1');ownerPanel();};}
 let OTAB='promo';
-const OTABS=[['promo','Promo code'],['pay','PayPal & prices'],['ai','AI Watt'],['reports','Reports'],['legal','Legal'],['signin','Accounts & sync'],['pub','Publishing'],['learners','Learners'],['sec','Security']];
+const OTABS=[['promo','Promo code'],['pay','PayPal & prices'],['ai','AI Watt'],['reports','Reports'],['insights','Insights'],['legal','Legal'],['signin','Accounts & sync'],['pub','Publishing'],['learners','Learners'],['sec','Security']];
 function pubBox(path,text,id){return `<div id="${id}" class="pubBox"><div class="banner" style="margin-top:12px">${IC.gift}<span class="t">Saved in this browser. ${ghReady()&&GH_TOKEN?'Publish it so it works for everyone:':`To make it work for everyone, ${ghReady()?'add a GitHub token in Publishing, or ':''}commit this as <code>${path}</code> in your repo.`}</span></div>
  ${ghReady()&&GH_TOKEN?`<button type="button" class="btn" data-pub="${path}" style="width:100%;margin-top:10px">Publish ${path} to GitHub</button>`:''}<label class="field"><span>${path}</span><textarea readonly>${esc(text)}</textarea></label><button type="button" class="btn ghost" data-copy="${path}">Copy ${path}</button><div class="pubOut"></div></div>`;}
 async function ownerPanel(){const pr=await loadPromo();await loadSettings();const users=Object.entries(DB.prog),S=SET,pp=S.paypal,fb=S.firebase,payOn=pp.clientId&&!/PASTE/.test(pp.clientId);
@@ -2497,6 +2499,7 @@ async function ownerPanel(){const pr=await loadPromo();await loadSettings();cons
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gold">Save</button><button type="button" class="btn ghost" id="aiTest">Test AI Watt</button></div><div id="aiOut"></div></form>`;}
  if(OTAB==='reports')body=`<div class="box"><h3>Reports from learners</h3><p class="sub" style="font-size:14px">Learners can report a confusing or wrong question, or report another learner. To read reports sent from other devices, sign in to Illuminate on this browser with your admin email, and publish the Firestore rules from Accounts & sync after saving it here.</p>
  <form id="adForm" style="display:flex;gap:8px;flex-wrap:wrap"><input class="search" id="adMail" type="email" value="${esc(SET.adminEmail||'')}" placeholder="Admin email (your own Illuminate account)" aria-label="Admin email" style="flex:1;min-width:240px"><button class="btn">Save</button></form><div id="adOut"></div></div><div id="repList"><p class="sub">Loading reports…</p></div>`;
+ if(OTAB==='insights')body=`<div class="box"><h3>Insights</h3><p class="sub" style="font-size:14px">Anonymous totals from every learner: how often each skill is answered and missed, and how often lessons are left early. No names or accounts are stored. Use this with Reports to decide what to fix first.</p><div id="insList"><p class="sub">Loading…</p></div></div>`;
  if(OTAB==='legal')body=`<form class="box" id="lgForm"><h3>Legal pages</h3><p class="sub" style="font-size:14px">Your Terms of Service, Privacy Policy and Cookie Policy are built in (effective ${LEGAL_DATE}). Add a contact email so people can reach you about privacy, refunds and legal questions. Until you do, the pages point to your YouTube channel.</p>
  <label class="field"><span>Contact email shown in the policies</span><input id="lgMail" type="email" value="${esc((SET.legal&&SET.legal.contact)||'')}" placeholder="hello@example.com"></label>
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gold">Save</button><button type="button" class="btn ghost" data-legal="terms">Read the Terms</button><button type="button" class="btn ghost" data-legal="privacy">Read the Privacy Policy</button></div><div id="lgOut"></div>
@@ -2526,6 +2529,7 @@ async function ownerPanel(){const pr=await loadPromo();await loadSettings();cons
  if(OTAB==='ai'){$('#aiForm').onsubmit=e=>{e.preventDefault();SET.ai={enabled:$('#aiOn').checked,backend:$('#aiBack').value,model:$('#aiModel').value.trim()||'gemini-3.8-flash',free:Math.max(0,Math.min(50,+$('#aiFree').value||0)),recaptcha:$('#aiKey').value.trim()};AI_MODEL=null;AI_CHAT=null;saveSettings($('#aiOut'));};
   $('#aiTest').onclick=async()=>{const o=$('#aiOut');o.innerHTML='<p class="sub">Asking Gemini…</p>';AI_MODEL=null;try{const t=await aiOnce('Say hello to a student in one short sentence, as Watt the lightbulb tutor.');o.innerHTML=`<div class="wattNote">${esc(t)}</div>`;}catch(x){o.innerHTML=`<p class="err">${esc(aiErrText(x))} (${esc(String(x&&x.message||x).slice(0,160))})</p>`;}};}
  if(OTAB==='reports'){$('#adForm').onsubmit=e=>{e.preventDefault();const v=$('#adMail').value.trim().toLowerCase();if(v&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){$('#adOut').innerHTML='<p class="err">That email doesn’t look right.</p>';return;}SET.adminEmail=v;saveSettings($('#adOut'));};loadReports();}
+ if(OTAB==='insights')loadInsights();
  if(OTAB==='legal'){$('#lgForm').onsubmit=e=>{e.preventDefault();const v=$('#lgMail').value.trim();if(v&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){$('#lgOut').innerHTML='<p class="err">That email doesn’t look right.</p>';return;}SET.legal={...(SET.legal||{}),contact:v};saveSettings($('#lgOut'));};}
  if(OTAB==='pay'){$('#ppForm').onsubmit=e=>{e.preventDefault();const id=$('#ppId').value.trim();if(id&&id.length<20){$('#ppOut').innerHTML='<p class="err">That Client ID looks too short.</p>';return;}
    SET.paypal.clientId=id||'PASTE_YOUR_PAYPAL_CLIENT_ID';SET.paypal.currency=$('#ppCur').value;$$('#ppForm [data-pk]').forEach(i=>{const v=i.value.trim();SET.paypal.plans[i.dataset.pk]=v||'P-PASTE_PLAN_ID';});
@@ -2637,6 +2641,42 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.owner == request.auth.uid;
       allow update, delete: if signedIn() && resource.data.owner == request.auth.uid;
     }
+    // Anonymous question statistics: small counter bumps only, readable by signed-in users.
+    match /qstats/{k} {
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(['n', 'miss'])
+        && request.resource.data.n is int && request.resource.data.miss is int
+        && request.resource.data.n - (resource == null ? 0 : resource.data.n) >= 1
+        && request.resource.data.n - (resource == null ? 0 : resource.data.n) <= 40
+        && request.resource.data.miss - (resource == null ? 0 : resource.data.miss) >= 0
+        && request.resource.data.miss - (resource == null ? 0 : resource.data.miss)
+           <= request.resource.data.n - (resource == null ? 0 : resource.data.n);
+    }
+    match /secstats/{k} {
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(['starts', 'done'])
+        && request.resource.data.starts is int && request.resource.data.done is int
+        && request.resource.data.starts - (resource == null ? 0 : resource.data.starts) >= 0
+        && request.resource.data.starts - (resource == null ? 0 : resource.data.starts) <= 5
+        && request.resource.data.done - (resource == null ? 0 : resource.data.done) >= 0
+        && request.resource.data.done - (resource == null ? 0 : resource.data.done) <= 5;
+    }
+    // Email reminders: each learner manages their own settings, for their own verified email.
+    match /mail/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.auth.token.email_verified == true
+        && request.resource.data.email == request.auth.token.email;
+    }
+    // One-click unsubscribe and parent confirmation links (no sign-in needed).
+    match /unsub/{token} {
+      allow create: if token.size() >= 20 && request.resource.data.keys().hasOnly(['at']);
+    }
+    match /pconfirm/{token} {
+      allow create: if token.size() >= 20 && request.resource.data.keys().hasOnly(['at']);
+    }
     // Parent view: a teen shares a private 12-character code; anyone with the code can read the summary.
     match /summaries/{code} {
       allow get: if signedIn();
@@ -2711,7 +2751,7 @@ async function startTrial(){if(!P){PENDING_TRIAL=true;openAuth('up');toast(`${sm
 function perksHTML(n){return `<ul>${PRO_PERKS.slice(0,n||PRO_PERKS.length).map(p=>`<li>${esc(p[1])}</li>`).join('')}</ul>`;}
 
 /* ================= LEGAL: TERMS, PRIVACY, COOKIES & AGREEMENT ================= */
-const LEGAL_V='2026-12-14.4',LEGAL_DATE='December 14, 2026',CONSENT_KEY='illuminate.consent';
+const LEGAL_V='2026-12-14.5',LEGAL_DATE='December 14, 2026',CONSENT_KEY='illuminate.consent';
 function legalContact(){const c=(SET.legal&&SET.legal.contact||'').trim();return c?`email <a href="mailto:${esc(c)}">${esc(c)}</a>`:`message us through our official YouTube channel, <a href="https://www.youtube.com/@illuminateofficial11" target="_blank" rel="noopener">youtube.com/@illuminateofficial11</a>`;}
 const LEGAL_DOCS={
 terms:{t:'Terms of Service',b:()=>`
@@ -2777,6 +2817,10 @@ privacy:{t:'Privacy Policy',b:()=>`
 <li><b>Classes:</b> if you join a class, your teacher can see your display name, XP, streak, when you last practiced, and your progress on the sections they assigned. Nothing else from your account is shared with them.</li>
 <li><b>Parent access (optional):</b> if you create a parent access code, anyone signed in who enters it can see a progress summary: your display name and lightbulb, streak, XP, lessons, subject and section progress, certificates, SAT practice scores and when you were last active. It never includes your email, friends, messages or account details. Turning the code off deletes the summary.</li>
 <li><b>Reports:</b> if you report a question or a learner, we receive the report, the question or learner it’s about, any note you add, your display name and your account ID. We use reports only to fix content and keep Illuminate safe, and we delete them once they’re resolved. People you block or report are not told.</li>
+<li><b>Email reminders (optional, off by default):</b> if you turn them on, we store your verified email, display name, time zone, streak, XP this week, lesson count and the last day you practiced, so we can send a streak reminder and a weekly report. If you add a parent’s email, it’s used only to ask them to confirm, and then only for the weekly report if they agree. Emails are sent through Google’s Gmail service. Every email has a one-click unsubscribe link, and you can turn emails off in Profile at any time.</li>
+<li><b>Anonymous question statistics:</b> to find questions that need fixing, we count how many times each type of question is answered and missed, and how often lessons are left early. These totals contain no names, emails or account IDs.</li>
+<li><b>Flashcards and practice exams:</b> cards you save and your exam scores are stored with your progress, like everything else you do in lessons.</li>
+<li><b>Sharing images:</b> streak, exam and certificate images are made on your own device. They’re only shared if you choose to post them.</li>
 <li><b>Trying Illuminate without an account:</b> lessons you try as a guest are saved only in this browser. If you then create an account, that progress moves into it.</li>
 <li><b>AI Watt:</b> if AI Watt is turned on, the questions you type to Watt and the practice question you ask about are sent to Google’s Gemini service to generate an answer. Illuminate doesn’t save the conversation. Don’t type personal information to Watt.</li>
 <li><b>Your own AI key:</b> if you connect your own Claude, OpenAI, Gemini or other AI account, your key is stored only in your browser (not in your Illuminate account) and your questions to Watt go directly to that provider under its terms and privacy policy. Illuminate never receives your key.</li>
@@ -3452,6 +3496,232 @@ async function loadReports(){const box=$('#repList');if(!box)return;let cloud=[]
  box.innerHTML=`${note?`<p class="note" style="text-align:left">${note}</p>`:''}<h3>Questions · ${q.length}</h3>${q.map(row).join('')||'<p class="sub">No question reports.</p>'}<h3 style="margin-top:14px">Learners · ${u.length}</h3>${u.map(row).join('')||'<p class="sub">No learner reports.</p>'}`;
  box.onclick=async e=>{const b=e.target.closest('[data-res]');if(!b)return;const k=b.dataset.res;if(k[0]==='l'){DB.reports.splice(+k.slice(1),1);try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(x){}}else{try{await cloud[+k.slice(1)]._ref.delete();}catch(x){toast('Couldn’t resolve it.');return;}}loadReports();};}
 
+/* ================= LANDING: teacher links ================= */
+document.addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){e.preventDefault();const t=document.getElementById(g.dataset.goto);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return;}
+ const t=e.target.closest('[data-teach]');if(!t)return;e.preventDefault();
+ if(ME&&ME!==GUEST_ID){enterApp();CLS_TAB='teach';go('classes');return;}
+ try{localStorage.setItem('illuminate.next','teach');}catch(x){}openAuth('up');});
+function nextAfterLogin(){let n=null;try{n=localStorage.getItem('illuminate.next');localStorage.removeItem('illuminate.next');}catch(e){}
+ if(n==='teach')setTimeout(()=>{if(!ME||ME===GUEST_ID)return;CLS_TAB='teach';go('classes');toast(`${sm(IC.users,24)} Create your first class here`,3200);},400);}
+{const _al=afterLogin;afterLogin=function(){const r=_al.apply(this,arguments);nextAfterLogin();return r;};}
+const SITE_URL=()=>location.origin+location.pathname.replace(/index\.html$/,'');
+
+/* ================= PRO PERK ================= */
+PRO_PERKS.splice(2,0,['book','Practice exams','Timed exams in 11 courses, with a 1–5 score estimate and a full review']);
+
+/* ================= PRACTICE EXAMS (Pro) ================= */
+const EXAMS=[
+ {id:'bio',t:'Biology',sj:'science',sec:'Biology'},{id:'chem',t:'Chemistry',sj:'science',sec:'Chemistry'},{id:'phys',t:'Physics',sj:'science',sec:'Physics'},
+ {id:'env',t:'Environmental Science',sj:'science',sec:'Environmental Science'},{id:'hbs',t:'Human Body Systems',sj:'medical',sec:'Human Body Systems'},
+ {id:'precalc',t:'Precalculus',sj:'math',sec:'Precalculus'},{id:'calc',t:'Calculus',sj:'math',sec:'Calculus'},{id:'stats',t:'Statistics',sj:'math',sec:'Statistics'},
+ {id:'lang',t:'English Language',sj:'english',sec:'AP English Language'},{id:'lit',t:'English Literature',sj:'english',sec:'AP English Literature'},
+ {id:'span',t:'Spanish Language & Culture',sj:'spanish',sec:'AP Spanish Language & Culture'}];
+const EXAM_N=40,EXAM_MIN=60;
+let EXAM=null;
+const examSec=x=>SUBJ[x.sj]&&SUBJ[x.sj].secs.find(s=>s.title===x.sec);
+function examItems(x,n){const sec=examSec(x);if(!sec)return[];const out=[],seen=new Set();
+ for(let tries=0;tries<12&&out.length<n;tries++){for(const it of makeItems(sec,n,{d:3,share:.2})){if(out.length>=n)break;
+  if(it.type!=='mc'||!Array.isArray(it.options)||it.options.length<3)continue;const k=keyOf(it);if(seen.has(k))continue;seen.add(k);out.push(it);}}
+ return shuffle(out);}
+function examUpsell(){proUpsell('Practice exams are part of Pro','Take timed, exam-style tests in Biology, Chemistry, Physics, Calculus, Statistics and more. You get a 1–5 score estimate and a review of every question.');}
+function startExam(id){if(!isPro()){examUpsell();return;}const x=EXAMS.find(e=>e.id===id);if(!x)return;
+ const items=examItems(x,EXAM_N);if(items.length<20){toast('That exam isn’t available right now.');return;}
+ EXAM={x,items,ans:{},flag:{},i:0,stage:'intro',end:0};
+ let el=$('#examView');if(!el){document.body.insertAdjacentHTML('beforeend','<div id="examView" class="hidden" role="dialog" aria-modal="true" aria-label="Practice exam"></div>');el=$('#examView');}
+ el.classList.remove('hidden');document.body.style.overflow='hidden';examDraw();}
+function examClose(){clearInterval(EXAM&&EXAM.tm);EXAM=null;const el=$('#examView');if(el){el.classList.add('hidden');el.innerHTML='';}document.body.style.overflow='';if(VIEW==='practice')go('practice');}
+const apScore=p=>p>=.78?5:p>=.62?4:p>=.47?3:p>=.32?2:1;
+function examGrade(){const E=EXAM;E.stage='results';clearInterval(E.tm);let right=0;const dom={};
+ E.items.forEach((it,j)=>{const ok=String(E.ans[j])===String(it.answer);if(ok)right++;const k=(it.gk&&G[it.gk]&&G[it.gk].n)||'Course reading';dom[k]=dom[k]||{n:0,ok:0};dom[k].n++;if(ok)dom[k].ok++;noteStat(it,ok);});
+ const pct=right/E.items.length,score=apScore(pct);E.res={right,pct,score,dom,secs:Math.round((Date.now()-E.start)/1000)};
+ P.exams=P.exams||{};(P.exams[E.x.id]=P.exams[E.x.id]||[]).push({at:Date.now(),pct:Math.round(pct*100),score});P.exams[E.x.id]=P.exams[E.x.id].slice(-10);
+ P.xp+=Math.round(20+right);save();flushStats();examDraw();}
+function examDraw(){const el=$('#examView'),E=EXAM;if(!el||!E)return;const n=E.items.length,L2=['A','B','C','D','E'];
+ let h=`<div class="satTop"><div><small>PRACTICE EXAM · UNOFFICIAL</small><b>${esc(E.x.t)}</b></div><span style="flex:1"></span>${E.stage==='q'||E.stage==='review'?`<span class="satTimer"><span id="exTime">${mmss(E.end-Date.now())}</span></span>`:''}<button class="btn ghost" id="exX" aria-label="Close the exam">✕</button></div><div class="satBody">`;
+ if(E.stage==='intro')h+=`<div class="labCard" style="text-align:center"><div class="ch" style="width:96px;margin:0 auto">${charSVG('watt','think')}</div><h2>${esc(E.x.t)} practice exam</h2><p class="sub">${n} multiple-choice questions · ${EXAM_MIN} minutes</p><p>Questions come from every part of the ${esc(E.x.sec)} section and are a little harder than lessons. Mark questions to come back to, and answer every one: there’s no penalty for guessing.</p><p class="note">This is practice, not an official AP® or College Board exam. The 1–5 estimate is a rough guide.</p><button class="btn gold" id="exGo" style="min-width:220px">Start the exam</button></div>`;
+ if(E.stage==='q'){const it=E.items[E.i],a=E.ans[E.i],left=(it.passage||it.table)?`<div class="satL">${satBlock(it)}</div>`:'';
+  h+=`<div class="satQ ${left?'two':''}">${left}<div class="satR"><div class="satQh"><b>${E.i+1}</b><button class="satFlag ${E.flag[E.i]?'on':''}" id="exFlag">${E.flag[E.i]?'★ Marked for review':'☆ Mark for review'}</button></div><h2>${esc(it.prompt)}</h2><div class="satOpts">${it.options.map((o,j)=>`<button class="satOpt ${a===o?'sel':''}" data-a="${j}" aria-pressed="${a===o}"><span>${L2[j]}</span>${esc(o)}</button>`).join('')}</div></div></div>
+  <div class="satFoot"><button class="btn ghost" id="exGrid">Question ${E.i+1} of ${n} ▾</button><span style="flex:1"></span><button class="btn ghost" id="exBack" ${E.i===0?'disabled':''}>Back</button><button class="btn" id="exNext">${E.i+1<n?'Next':'Review'}</button></div>`;}
+ const grid=()=>`<div class="satGridP">${E.items.map((_,j)=>`<button data-j="${j}" class="${E.ans[j]!=null?'done':''} ${E.flag[j]?'flag':''} ${j===E.i?'cur':''}">${j+1}</button>`).join('')}</div>`;
+ if(E.stage==='review'){const un=E.items.filter((_,j)=>E.ans[j]==null).length;h+=`<div class="labCard"><h2>Check your work</h2><p class="sub">${un?`${un} question${un>1?'s are':' is'} unanswered.`:'Every question is answered.'} Tap a number to go back.</p>${grid()}<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn ghost" id="exBackQ">Back to questions</button><button class="btn gold" id="exSubmit">Submit</button></div></div>`;}
+ if(E.stage==='results'){const R=E.res,best=Math.max(...(P.exams[E.x.id]||[]).map(r=>r.score));
+  h+=`<div class="labCard" style="text-align:center"><small style="font:600 12px var(--mono);color:var(--muted)">ESTIMATED SCORE</small><div style="font:400 88px/1 var(--serif);margin:6px 0">${R.score}</div><p class="sub">${R.right} of ${n} correct (${Math.round(R.pct*100)}%) · ${Math.floor(R.secs/60)} min ${R.secs%60} s${best>R.score?` · Your best: ${best}`:''}</p>
+  <p>${R.score>=4?'Excellent work. You’re showing strong mastery.':R.score===3?'Solid. Review the skills below to push into a 4 or 5.':'Good start. Practice the skills below, then try again.'}</p><p class="note">Unofficial practice. Scores are estimated from the percent correct.</p></div>
+  <div class="labCard"><h3>How you did by skill</h3>${Object.entries(R.dom).sort((a,b)=>a[1].ok/a[1].n-b[1].ok/b[1].n).map(([k,v])=>`<div class="setrow"><span>${esc(k)}</span><b>${v.ok}/${v.n}</b></div>`).join('')}
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn" id="exRev">Review every question</button><button class="btn ghost" id="exAgain">New exam</button><button class="btn ghost" id="exShare">${sm(IC.star,18)} Share</button></div><div id="exRevL"></div></div>`;}
+ el.innerHTML=h+'</div>';
+ const q=s=>el.querySelector(s);q('#exX').onclick=()=>{if(E.stage==='q'||E.stage==='review'){askBox('Leave this exam?','Your answers won’t be saved.','Leave',examClose);}else examClose();};
+ if(q('#exGo'))q('#exGo').onclick=()=>{E.stage='q';E.start=Date.now();E.end=Date.now()+EXAM_MIN*6e4;E.tm=setInterval(()=>{const t=$('#exTime');if(!EXAM)return;if(Date.now()>=E.end){toast('Time’s up! Here are your results.');examGrade();return;}if(t)t.textContent=mmss(E.end-Date.now());},1000);examDraw();};
+ if(E.stage==='q'){q('.satOpts').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;E.ans[E.i]=E.items[E.i].options[+b.dataset.a];examDraw();};
+  q('#exFlag').onclick=()=>{E.flag[E.i]=!E.flag[E.i];examDraw();};q('#exBack').onclick=()=>{E.i--;examDraw();};q('#exNext').onclick=()=>{if(E.i+1<n)E.i++;else E.stage='review';examDraw();};
+  q('#exGrid').onclick=()=>{const sh=modal(`<h2>Jump to a question</h2>${grid()}<button class="btn ghost" data-close style="width:100%;margin-top:12px">Close</button>`);sh.querySelector('.satGridP').onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;E.i=+b.dataset.j;closeModal();examDraw();};};}
+ if(E.stage==='review'){q('.satGridP').onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;E.i=+b.dataset.j;E.stage='q';examDraw();};q('#exBackQ').onclick=()=>{E.stage='q';examDraw();};
+  q('#exSubmit').onclick=()=>{const un=E.items.filter((_,j)=>E.ans[j]==null).length;if(un)askBox('Submit with unanswered questions?',`${un} question${un>1?'s are':' is'} blank. Blank answers are marked wrong.`,'Submit',examGrade);else examGrade();};}
+ if(E.stage==='results'){q('#exAgain').onclick=()=>{const id=E.x.id;examClose();startExam(id);};q('#exShare').onclick=()=>shareResult(`${E.x.t} practice exam`,String(E.res.score),'estimated score (1–5)',`I scored an estimated ${E.res.score} on an Illuminate ${E.x.t} practice exam!`);
+  q('#exRev').onclick=()=>{q('#exRev').remove();const L=q('#exRevL');L.innerHTML=E.items.map((it,j)=>{const ok=String(E.ans[j])===String(it.answer);return `<details class="satRv"><summary><b style="color:var(${ok?'--good2':'--bad2'})">${ok?'✓':'✗'} ${j+1}.</b> ${esc(String(it.prompt).slice(0,110))}</summary>${it.passage?`<p class="sub">${esc(it.passage).slice(0,600)}</p>`:''}<p>Your answer: <b>${esc(E.ans[j]==null?'(blank)':E.ans[j])}</b> · Correct: <b>${esc(it.answer)}</b></p>${(it.ex||[]).length?`<div class="wattNote steps"><ol>${it.ex.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>`:''}<div style="display:flex;gap:12px"><button class="link" data-sv="${j}">☆ Save to flashcards</button><button class="link" data-rq="${j}">Report this question</button></div></details>`;}).join('');
+   L.onclick=e=>{const r=e.target.closest('[data-rq]'),s=e.target.closest('[data-sv]');if(r)reportQuestion(E.items[+r.dataset.rq],E.ans[+r.dataset.rq],'exam-'+E.x.id);if(s){addCard(E.items[+s.dataset.sv]);s.textContent='★ Saved';}};};}}
+function examsHTML(){const pro=isPro();return `<div class="box" id="examBox"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h3 style="margin:0">Practice exams ${pro?'':`<span class="chipm" style="font-size:11px;vertical-align:middle">${sm(IC.lock,14)} Pro</span>`}</h3><p class="sub" style="margin:4px 0 0">${EXAM_N} questions · ${EXAM_MIN} minutes · estimated score from 1 to 5</p></div></div>
+ <div class="labChips" style="margin-top:12px">${EXAMS.filter(x=>examSec(x)).map(x=>{const h=(P.exams||{})[x.id]||[],b=h.length?Math.max(...h.map(r=>r.score)):null;return `<button class="labChip" data-exam="${x.id}"><b>${esc(x.t)}</b><small>${b?`Best estimate: ${b}`:'Not taken yet'}</small></button>`;}).join('')}</div></div>`;}
+
+function askBox(title,body,label,fn){const sh=modal(`<h2>${esc(title)}</h2><p class="sub" style="text-align:center">${esc(body)}</p><div style="display:grid;gap:10px"><button class="btn" id="abY">${esc(label)}</button><button class="btn ghost" data-close>Cancel</button></div>`);sh.querySelector('#abY').onclick=()=>{closeModal();fn();};}
+/* ================= FLASHCARDS ================= */
+const CARD_DAYS=[0,1,3,7,14,30];
+function addCard(it){if(!it)return;P.deck=P.deck||[];const k=keyOf(it);if(P.deck.some(c=>c.key===k)){toast('Already in your flashcards.');return false;}
+ const clean={type:it.type,prompt:it.prompt,answer:it.answer,options:it.options,passage:it.passage?String(it.passage).slice(0,1500):undefined,ex:it.ex,gk:it.gk};
+ P.deck.push({key:k,item:clean,at:Date.now(),box:0,due:Date.now(),note:''});if(P.deck.length>500)P.deck.shift();save();toast(`${sm(IC.star,22)} Saved to your flashcards`);return true;}
+const dueCards=()=>(P.deck||[]).filter(c=>c.due<=Date.now());
+function openDeck(){const all=P.deck||[];if(!all.length){modal(`<div class="ch">${charSVG('watt','happy')}</div><h2>Your flashcards</h2><p class="sub" style="text-align:center">Tap <b>☆ Save</b> after any question to add it here. Saved cards come back on a schedule, so they stick.</p><button class="btn" data-close style="width:100%">Got it</button>`);return;}
+ let q=dueCards();const extra=q.length?null:shuffle(all.slice()).slice(0,10);if(!q.length)q=extra;q=shuffle(q.slice()).slice(0,20);let i=0,flip=false;
+ const sh=modal('<div id="fcBox"></div>',true);
+ const draw=()=>{const box=sh.querySelector('#fcBox');if(i>=q.length){box.innerHTML=`<div class="ch">${charSVG('watt','cheer')}</div><h2>Deck done!</h2><p class="sub" style="text-align:center">${dueCards().length?`${dueCards().length} more card${dueCards().length>1?'s are':' is'} due.`:'Nothing else is due right now. Cards come back after 1, 3, 7, 14 and 30 days.'}</p><button class="btn" data-close style="width:100%">Done</button>`;return;}
+  const c=q[i],it=c.item;box.innerHTML=`<p class="note" style="text-align:left;margin:0 0 8px">Card ${i+1} of ${q.length}${extra?' · extra review (nothing due)':''}</p>
+  <div class="fcCard ${flip?'back':''}">${it.passage?`<p class="sub" style="font-size:14px">${esc(it.passage).slice(0,500)}</p>`:''}<h3 style="margin:0 0 10px">${esc(it.prompt||'')}</h3>
+  ${flip?`<p style="font-size:18px">Answer: <b>${esc(it.answer)}</b></p>${(it.ex||[]).length?`<div class="wattNote steps"><ol>${it.ex.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>`:''}<label class="field"><span>Your note</span><textarea id="fcNote" rows="2" maxlength="300" style="width:100%;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:8px;font:inherit">${esc(c.note||'')}</textarea></label>`:(c.note?`<p class="note" style="text-align:left">Note: ${esc(c.note)}</p>`:'')}</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">${flip?`<button class="btn bad" id="fcAgain">Again</button><button class="btn good" id="fcGot">Got it</button><span style="flex:1"></span><button class="link" id="fcDel">Remove card</button>`:`<button class="btn" id="fcFlip" style="flex:1">Show answer</button>`}</div>`;
+  const g=s=>box.querySelector(s),keep=()=>{const n=g('#fcNote');if(n)c.note=n.value.trim().slice(0,300);};
+  if(g('#fcFlip'))g('#fcFlip').onclick=()=>{flip=true;draw();};
+  if(g('#fcAgain'))g('#fcAgain').onclick=()=>{keep();c.box=0;c.due=Date.now()+10*6e4;save();i++;flip=false;draw();};
+  if(g('#fcGot'))g('#fcGot').onclick=()=>{keep();c.box=Math.min(CARD_DAYS.length-1,(c.box||0)+1);c.due=Date.now()+CARD_DAYS[c.box]*864e5;P.xp+=2;save();i++;flip=false;draw();};
+  if(g('#fcDel'))g('#fcDel').onclick=()=>{P.deck=P.deck.filter(x=>x!==c);save();q.splice(i,1);flip=false;draw();};};
+ draw();}
+function deckHTML(){const n=(P.deck||[]).length,d=dueCards().length;return `<div class="box" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h3 style="margin:0">My flashcards</h3><p class="sub" style="margin:4px 0 0">${n?`${n} card${n>1?'s':''} · ${d} due now`:'Tap ☆ Save after any question to make a card.'}</p></div><button class="btn ${d?'gold':'ghost'}" id="deckGo">${n?(d?'Review due cards':'Review anyway'):'How it works'}</button></div>`;}
+{const _vp=vPractice;vPractice=function(V){_vp.apply(this,arguments);if(GUEST)return;const t=V.querySelector('h1')||V.firstElementChild;const html=deckHTML()+examsHTML();if(t)t.insertAdjacentHTML('afterend',`<div id="pxTop" style="display:grid;gap:14px;margin:14px 0">${html}</div>`);else V.insertAdjacentHTML('afterbegin',html);
+ const d=V.querySelector('#deckGo');if(d)d.onclick=openDeck;const eb=V.querySelector('#examBox');if(eb)eb.onclick=e=>{const b=e.target.closest('[data-exam]');if(b)startExam(b.dataset.exam);};};}
+
+/* ================= SHARE IMAGES ================= */
+let CERT_SHARE=false;
+async function shareCanvas(cv,file,text){const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob){toast('This browser blocked the image.');return;}
+ const f=new File([blob],file,{type:'image/png'});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:text+' '+SITE_URL(),title:'Illuminate'});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file;document.body.append(a);try{a.click();}catch(e){}a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+ const sh=modal(`<h2>Your image is ready</h2><img src="${url}" alt="${esc(text)}" style="width:100%;border-radius:16px;border:1px solid var(--line)"><p class="note">It was downloaded. Post it anywhere, or press and hold (right-click) the image to copy it.</p><div style="display:grid;gap:10px"><button class="btn" id="shCopy">Copy the caption</button><button class="btn ghost" data-close>Done</button></div>`);
+ sh.querySelector('#shCopy').onclick=()=>navigator.clipboard.writeText(text+' '+SITE_URL()).then(()=>toast('Caption copied')).catch(()=>{});}
+const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});
+async function shareResult(title,big,small,text,file){const W=1080,H=1080,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ const g=x.createRadialGradient(W*.7,H*.35,40,W*.5,H*.5,W*.9);g.addColorStop(0,'#2f73ee');g.addColorStop(.5,'#143f9c');g.addColorStop(1,'#0a1f55');x.fillStyle=g;x.fillRect(0,0,W,H);
+ const glow=x.createRadialGradient(W/2,380,10,W/2,380,330);glow.addColorStop(0,'rgba(246,197,68,.55)');glow.addColorStop(1,'rgba(246,197,68,0)');x.fillStyle=glow;x.fillRect(0,0,W,H);
+ const bulb=await loadImg('favicon.svg');if(bulb)x.drawImage(bulb,W/2-80,90,160,160);
+ x.textAlign='center';x.fillStyle='#ffe08a';x.font='600 34px Sora, Arial, sans-serif';x.fillText('ILLUMINATE',W/2,310);
+ x.fillStyle='#fff';x.font='400 260px "Instrument Serif", Georgia, serif';x.fillText(big,W/2,590);
+ x.font='500 46px Sora, Arial, sans-serif';x.fillStyle='#dce8ff';x.fillText(small,W/2,670);
+ x.font='italic 400 64px "Instrument Serif", Georgia, serif';x.fillStyle='#ffe08a';
+ let line='',y=790;for(const w of title.split(' ')){if(x.measureText(line+w).width>W-160){x.fillText(line.trim(),W/2,y);line='';y+=70;}line+=w+' ';}x.fillText(line.trim(),W/2,y);
+ x.font='500 34px Sora, Arial, sans-serif';x.fillStyle='#fff';x.fillText(P.name||'',W/2,y+90);
+ x.font='500 26px "JetBrains Mono", monospace';x.fillStyle='#b8ccf5';x.fillText(SITE_URL().replace(/^https?:\/\//,'').replace(/\/$/,''),W/2,H-50);
+ shareCanvas(cv,file||`Illuminate ${title}.png`.replace(/[^\w .-]/g,''),text);}
+const shareStreak=()=>shareResult('Learning something new every day','🔥'+(P.streak||0),'day streak',`I’m on a ${P.streak}-day learning streak on Illuminate!`,'Illuminate streak.png');
+{const _sc=showCert;showCert=function(sj){_sc.apply(this,arguments);const sh=$('#genModal');const dl=sh&&sh.querySelector('#cDl');if(dl&&!sh.querySelector('#cSh')){dl.insertAdjacentHTML('afterend','<button class="btn ghost" id="cSh">Share</button>');sh.querySelector('#cSh').onclick=()=>{CERT_SHARE=true;certImage(sj);};}};}
+
+/* ================= QUESTION INSIGHTS (anonymous counts) ================= */
+let STATQ={},STATS={};
+function noteStat(it,ok){if(!it||!it.gk||GUEST)return;const s=STATQ[it.gk]=STATQ[it.gk]||{n:0,miss:0};s.n++;if(!ok)s.miss++;}
+function noteSec(id,f){if(!id||GUEST)return;const s=STATS[id]=STATS[id]||{starts:0,done:0};s[f]++;}
+async function flushStats(){const q=STATQ,s=STATS;STATQ={};STATS={};if(!cloudOn()||!(Object.keys(q).length||Object.keys(s).length))return;
+ try{const db=await fbStore(),inc=firebase.firestore.FieldValue.increment;
+  await Promise.all([...Object.entries(q).map(([k,v])=>db.collection('qstats').doc(k.replace(/[\/.#$\[\]]/g,'_').slice(0,120)).set({n:inc(Math.min(40,v.n)),miss:inc(Math.min(Math.min(40,v.n),v.miss))},{merge:true})),
+   ...Object.entries(s).map(([k,v])=>db.collection('secstats').doc(String(k).replace(/[\/.#$\[\]]/g,'_').slice(0,120)).set({starts:inc(Math.min(5,v.starts)),done:inc(Math.min(5,v.done))},{merge:true}))]);}catch(e){}}
+{const _ol=openLesson;openLesson=function(){const r=_ol.apply(this,arguments);if(L&&L.c&&L.mode!=='speed')noteSec(L.c.id,'starts');return r;};
+ const _el=endLesson;endLesson=function(){if(L&&L.c)noteSec(L.c.id,'done');return _el.apply(this,arguments);};
+ const _cl=closeLesson;closeLesson=function(){const r=_cl.apply(this,arguments);flushStats();return r;};
+ addEventListener('pagehide',()=>{flushStats();});}
+async function loadInsights(){const box=$('#insList');if(!box)return;if(!cloudOn()){box.innerHTML='<p class="note" style="text-align:left">Insights need cloud accounts (Firebase).</p>';return;}
+ try{const db=await fbStore();const [qs,ss]=await Promise.all([db.collection('qstats').get(),db.collection('secstats').get()]);
+  const q=qs.docs.map(d=>({k:d.id,...d.data()})).filter(r=>r.n>=15).map(r=>({...r,rate:r.miss/r.n})).sort((a,b)=>b.rate-a.rate);
+  const s=ss.docs.map(d=>({k:d.id,...d.data()})).filter(r=>r.starts>=10).map(r=>({...r,quit:Math.max(0,1-r.done/r.starts)})).sort((a,b)=>b.quit-a.quit);
+  const pct=x=>Math.round(x*100)+'%',bar=(x,c)=>`<span class="pb" style="display:inline-block;width:90px;height:8px;border-radius:9px;background:var(--line);vertical-align:middle;overflow:hidden"><i style="display:block;height:100%;width:${Math.round(x*100)}%;background:${c}"></i></span>`;
+  box.innerHTML=`<h3>Most-missed skills</h3><p class="sub" style="font-size:14px">Skills with at least 15 answers. A high miss rate can mean a hard skill, or a question that needs fixing.</p>${q.slice(0,25).map(r=>`<div class="setrow"><span>${esc(G[r.k]?G[r.k].n:r.k)} <small style="color:var(--muted)">${esc(r.k)} · ${r.n.toLocaleString()} answers</small></span><span>${bar(r.rate,'var(--bad)')} <b>${pct(r.rate)}</b></span></div>`).join('')||'<p class="sub">Not enough answers yet.</p>'}
+  <h3 style="margin-top:16px">Lessons people leave early</h3><p class="sub" style="font-size:14px">Sections with at least 10 lessons started.</p>${s.slice(0,20).map(r=>`<div class="setrow"><span>${esc(BYID[r.k]?BYID[r.k].title:r.k)} <small style="color:var(--muted)">${r.starts.toLocaleString()} started</small></span><span>${bar(r.quit,'var(--gold)')} <b>${pct(r.quit)}</b> left early</span></div>`).join('')||'<p class="sub">Not enough lessons yet.</p>'}`;
+ }catch(e){box.innerHTML=`<p class="err">Couldn’t load insights (${esc(String(e&&e.code||e).slice(0,60))}). Publish the latest Firestore rules.</p>`;}}
+
+/* ================= EMAIL REMINDERS ================= */
+const rndTok=()=>{const A='abcdefghijkmnpqrstuvwxyz23456789';const b=new Uint32Array(24);crypto.getRandomValues(b);return [...b].map(x=>A[x%A.length]).join('');};
+async function publishMail(){if(!cloudOn()||!P||!P.mail||!(P.mail.daily||P.mail.weekly||P.mail.parent))return;
+ try{const u=await fbUser();if(!u||!u.email||!u.emailVerified)return;const db=await fbStore();const M=P.mail;
+  await db.collection('mail').doc(u.uid).set({uid:u.uid,email:u.email,name:P.name,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Los_Angeles',daily:!!M.daily,weekly:!!M.weekly,parentEmail:M.parent||'',token:M.token,ptoken:M.ptoken,streak:P.streak||0,lastDay:P.lastDay||'',weekXp:P.week===weekId()?P.weekXp:0,week:weekId(),lessons:P.lessons||0,site:SITE_URL(),updated:Date.now()},{merge:true});}catch(e){}}
+async function fbUser(){try{await fbStore();return firebase.auth().currentUser;}catch(e){return null;}}
+{const _pp=publishProfile;publishProfile=async function(){await _pp();await publishMail();};}
+async function openMailPrefs(){if(!cloudOn()){toast('Email reminders need an online account.');return;}
+ const u=await fbUser();if(!u){toast('Sign in again to set up emails.');return;}
+ if(!u.emailVerified){const sh=modal(`<div class="ch">${charSVG('watt','think')}</div><h2>Verify your email first</h2><p class="sub" style="text-align:center">We only send reminders to a verified address. Tap below, open the link we email you, then come back here.</p><div style="display:grid;gap:10px"><button class="btn" id="mvSend">Send verification email</button><button class="btn ghost" id="mvDone">I’ve verified it</button></div>`);sh.querySelector('#mvSend').onclick=async()=>{try{await u.sendEmailVerification();toast('Verification email sent. Check your inbox.');}catch(e){toast('Couldn’t send it. Try again in a minute.');}};sh.querySelector('#mvDone').onclick=async()=>{try{await u.reload();}catch(e){}closeModal();if(firebase.auth().currentUser&&firebase.auth().currentUser.emailVerified)openMailPrefs();else toast('Not verified yet. Open the link in the email first.');};return;}
+ const M=P.mail=P.mail||{};M.token=M.token||rndTok();M.ptoken=M.ptoken||rndTok();
+ const sh=modal(`<div class="ch">${charSVG('watt','happy')}</div><h2>Email reminders</h2><p class="sub" style="text-align:center">Sent to <b>${esc(u.email)}</b>. Every email has a one-click unsubscribe link.</p>
+ <label class="setrow"><span>Streak reminder<small style="display:block;color:var(--muted);font-weight:500;font-size:12px">Around 6 PM if you haven’t practiced that day</small></span><input type="checkbox" id="mDaily" ${M.daily?'checked':''}></label>
+ <label class="setrow"><span>Weekly progress report<small style="display:block;color:var(--muted);font-weight:500;font-size:12px">Sunday evening: your XP, lessons and streak</small></span><input type="checkbox" id="mWeekly" ${M.weekly?'checked':''}></label>
+ <label class="field"><span>Also send the weekly report to a parent (optional)</span><input class="search" type="email" id="mParent" value="${esc(M.parent||'')}" placeholder="parent@example.com" autocomplete="off"></label><p class="note" style="text-align:left">They’ll get one email asking them to confirm first. Nothing else is sent unless they click it.</p>
+ <div class="err" id="mErr"></div><div style="display:grid;gap:10px"><button class="btn" id="mSave">Save</button><button class="btn ghost" data-close>Cancel</button></div>`);
+ sh.querySelector('#mSave').onclick=async()=>{const pe=sh.querySelector('#mParent').value.trim().toLowerCase();if(pe&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(pe)){sh.querySelector('#mErr').textContent='That parent email doesn’t look right.';return;}
+  if(pe&&pe===String(u.email).toLowerCase()){sh.querySelector('#mErr').textContent='Use a different email for a parent, or just turn on the weekly report.';return;}
+  if(pe!==(M.parent||''))M.ptoken=rndTok();
+  M.daily=sh.querySelector('#mDaily').checked;M.weekly=sh.querySelector('#mWeekly').checked;M.parent=pe;save();
+  if(!M.daily&&!M.weekly&&!M.parent){try{const db=await fbStore();await db.collection('mail').doc(u.uid).delete();}catch(e){}}else await publishMail();
+  closeModal();toast(`${sm(IC.check,22)} Email settings saved`);if(VIEW==='profile')go('profile');};}
+/* links from emails: ?unsub=TOKEN  ·  ?pconfirm=TOKEN */
+(async()=>{const q=new URLSearchParams(location.search),un=q.get('unsub'),pc=q.get('pconfirm');if(!un&&!pc)return;
+ const tok=String(un||pc).replace(/[^a-z0-9]/g,'').slice(0,40);history.replaceState(null,'',location.pathname+location.hash);if(tok.length<20)return;
+ let ok=false;try{const db=await fbStore();await db.collection(un?'unsub':'pconfirm').doc(tok).set({at:Date.now()});ok=true;}catch(e){}
+ const show=()=>modal(`<div class="ch">${charSVG('watt',ok?'happy':'think')}</div><h2>${ok?(un?'You’re unsubscribed':'Thanks for confirming!'):'Something went wrong'}</h2><p class="sub" style="text-align:center">${ok?(un?'You won’t get these Illuminate emails anymore.':'You’ll get a weekly progress report on Sunday evenings. Every email has an unsubscribe link.'):'Please try the link again in a minute.'}</p><button class="btn" data-close style="width:100%">Close</button>`);
+ setTimeout(show,900);})();
+
+/* ================= PROFILE ROWS & FEEDBACK BUTTONS ================= */
+{const _vp=vProfile;vProfile=function(V){_vp.apply(this,arguments);const root=V||$('#view'),rem=root.querySelector('#sRem'),row=rem&&rem.closest('.setrow');
+ if(row&&!root.querySelector('#sMail')&&cloudOn()){const M=P.mail||{},on=[M.daily&&'streak',M.weekly&&'weekly',M.parent&&'parent'].filter(Boolean);row.insertAdjacentHTML('afterend',`<div class="setrow"><span>Email reminders<small style="display:block;color:var(--muted);font-weight:500;font-size:12px">${on.length?'On: '+on.join(', '):'Streak reminders and a weekly report'}</small></span><button class="btn ghost" id="sMail">${on.length?'Change':'Set up'}</button></div>`);root.querySelector('#sMail').onclick=openMailPrefs;}
+ if(P.streak>0&&!root.querySelector('#sShare')){const h=root.querySelector('h1');if(h)h.insertAdjacentHTML('afterend',`<button class="btn ghost" id="sShare" style="margin:4px 0 10px">${sm(IC.flame,18)} Share my streak</button>`);const b=root.querySelector('#sShare');if(b)b.onclick=shareStreak;}};}
+/* owner: insights tab */
+
+/* Extra site languages. Each line: English: [Hindi, Chinese (Simplified), Vietnamese] */
+const T3={
+'Meet Watt':['वॉट से मिलें','认识 Watt','Gặp Watt'],'Courses':['कोर्स','课程','Khóa học'],'How it works':['यह कैसे काम करता है','使用方式','Cách hoạt động'],'Pricing':['कीमतें','价格','Bảng giá'],'Meet the founder':['संस्थापक से मिलें','认识创始人','Gặp nhà sáng lập'],'Sign in':['साइन इन करें','登录','Đăng nhập'],'Get started':['शुरू करें','开始','Bắt đầu'],'Sign up':['साइन अप करें','注册','Đăng ký'],'Log in':['लॉग इन करें','登录','Đăng nhập'],'Sign out':['साइन आउट करें','退出登录','Đăng xuất'],
+'Meet Watt, your AI study buddy':['वॉट से मिलें, आपका पढ़ाई का साथी','认识 Watt，你的学习伙伴','Gặp Watt, bạn đồng hành học tập của bạn'],'Learn by doing.':['करके सीखें।','在实践中学习。','Học qua thực hành.'],'Light up':['रोशन करें','点亮','Thắp sáng'],'every course.':['हर कोर्स।','每一门课。','mọi khóa học.'],
+"Interactive lessons for high school engineering, medical, science, math, Spanish and English courses. Watt explains each step and helps when you're stuck.":['हाई स्कूल इंजीनियरिंग, मेडिकल, विज्ञान, गणित, स्पेनिश और अंग्रेज़ी के इंटरैक्टिव पाठ। वॉट हर कदम समझाता है और अटकने पर मदद करता है।','高中工程、医学、科学、数学、西班牙语和英语的互动课程。Watt 会讲解每一步，并在你卡住时帮助你。','Bài học tương tác cho các môn kỹ thuật, y khoa, khoa học, toán, tiếng Tây Ban Nha và tiếng Anh bậc trung học. Watt giải thích từng bước và giúp bạn khi gặp khó.'],
+"I'm a learner":['मैं विद्यार्थी हूँ','我是学生','Tôi là học sinh'],'Create a free account':['मुफ़्त खाता बनाएँ','创建免费账户','Tạo tài khoản miễn phí'],'Just looking?':['बस देख रहे हैं?','只是看看？','Chỉ xem thử?'],'Try a lesson, no account needed':['बिना खाते के एक पाठ आज़माएँ','无需账户，试学一课','Học thử một bài, không cần tài khoản'],
+"I'm a parent or teacher":['मैं अभिभावक या शिक्षक हूँ','我是家长或老师','Tôi là phụ huynh hoặc giáo viên'],'Share Pro with up to 6 people':['6 लोगों तक के साथ Pro साझा करें','最多与 6 人共享 Pro','Chia sẻ Pro với tối đa 6 người'],'+ lessons':['+ पाठ','+ 节课','+ bài học'],'subjects':['विषय','门学科','môn học'],'exercise types':['अभ्यास के प्रकार','种练习类型','dạng bài tập'],'Free':['मुफ़्त','免费','Miễn phí'],'to start':['शुरुआत','开始使用','để bắt đầu'],
+'Try it · live lesson':['आज़माएँ · लाइव पाठ','试一试 · 互动课','Thử ngay · bài học trực tiếp'],'Which switches must be closed to light the bulb?':['बल्ब जलाने के लिए कौन-से स्विच बंद होने चाहिए?','哪些开关必须闭合才能点亮灯泡？','Phải đóng công tắc nào để bóng đèn sáng?'],'Tap the switches to flip them, then check your circuit.':['स्विच बदलने के लिए उन पर टैप करें, फिर अपना सर्किट जाँचें।','点击开关切换它们，然后检查你的电路。','Chạm vào công tắc để bật tắt, rồi kiểm tra mạch điện.'],
+'Reset':['रीसेट','重置','Đặt lại'],'Check':['जाँचें','检查','Kiểm tra'],'Continue':['जारी रखें','继续','Tiếp tục'],'Got it':['समझ गया','明白了','Đã hiểu'],'An AI tutor that':['एक ट्यूटर जो','一位会','Một gia sư'],'shows':['दिखाता है','演示','chỉ cho'],'you, not just tells you':['सिर्फ़ बताता नहीं','而不只是讲解的老师','bạn, không chỉ nói cho bạn'],
+'Watt lives inside every lesson, so you can play with each idea, ask why, and see your progress grow.':['वॉट हर पाठ में साथ है, ताकि आप हर विचार से खेल सकें, पूछ सकें क्यों, और अपनी प्रगति बढ़ते देख सकें।','Watt 存在于每一课中，你可以动手探索每个概念、问为什么，并看到自己的进步。','Watt có mặt trong mọi bài học để bạn khám phá từng ý tưởng, hỏi tại sao và thấy mình tiến bộ.'],
+'Math':['गणित','数学','Toán'],'Science':['विज्ञान','科学','Khoa học'],'Spanish':['स्पेनिश','西班牙语','Tiếng Tây Ban Nha'],'English':['अंग्रेज़ी','英语','Tiếng Anh'],'Engineering':['इंजीनियरिंग','工程','Kỹ thuật'],'Medical':['मेडिकल','医学','Y khoa'],'Learn by doing':['करके सीखें','在实践中学习','Học qua thực hành'],
+'Drag the sliders and watch the line respond. Every concept in Illuminate is something you can touch.':['स्लाइडर खींचें और रेखा को बदलते देखें। Illuminate में हर अवधारणा को आप छूकर समझ सकते हैं।','拖动滑块，看直线如何变化。Illuminate 的每个概念都可以亲手操作。','Kéo thanh trượt và xem đường thẳng thay đổi. Mọi khái niệm trong Illuminate đều có thể chạm vào.'],
+'Try a full lesson →':['पूरा पाठ आज़माएँ →','试学完整一课 →','Học thử một bài đầy đủ →'],'online':['ऑनलाइन','在线','trực tuyến'],'Get help on demand':['जब चाहें मदद पाएँ','随时获得帮助','Nhận trợ giúp bất cứ lúc nào'],
+'Stuck on a question? Tap "Explain my answer" for a short explanation of that exact answer, or chat with Watt about courses and what to learn next.':['किसी सवाल पर अटके हैं? उसी उत्तर की छोटी व्याख्या के लिए "मेरा उत्तर समझाएँ" पर टैप करें, या कोर्स के बारे में वॉट से बात करें।','遇到难题？点击“解释我的答案”获取简短讲解，或与 Watt 聊聊课程和下一步学什么。','Bí một câu hỏi? Chạm "Giải thích câu trả lời" để xem giải thích ngắn, hoặc trò chuyện với Watt về khóa học.'],
+'Chat with Watt now →':['अभी वॉट से बात करें →','现在和 Watt 聊天 →','Trò chuyện với Watt ngay →'],'this week':['इस हफ़्ते','本周','tuần này'],'day streak':['दिन की लगातार पढ़ाई','天连续学习','ngày liên tiếp'],'XP earned':['XP अर्जित','获得的 XP','XP đã nhận'],'% accuracy':['% सटीकता','% 正确率','% chính xác'],'Sample learner':['उदाहरण विद्यार्थी','示例学生','Học sinh mẫu'],'Track your progress':['अपनी प्रगति देखें','追踪你的进度','Theo dõi tiến bộ'],
+"Streaks, XP, accuracy and a weekly report show how far you've come. Mastery checks tell you when you're ready to move on.":['लगातार पढ़ाई, XP, सटीकता और साप्ताहिक रिपोर्ट दिखाती है कि आप कितना आगे आए हैं। महारत जाँच बताती है कि आप आगे बढ़ने को तैयार हैं।','连续学习天数、XP、正确率和每周报告展示你的进步。掌握度测验告诉你何时可以继续前进。','Chuỗi ngày học, XP, độ chính xác và báo cáo hằng tuần cho thấy bạn đã tiến xa thế nào.'],
+'See your dashboard →':['अपना डैशबोर्ड देखें →','查看你的面板 →','Xem bảng điều khiển →'],'Subjects & sections':['विषय और खंड','学科与单元','Môn học và phần'],'Six subjects,':['छह विषय,','六门学科，','Sáu môn học,'],'5,800+ lessons each':['हर एक में 5,800+ पाठ','每门 5800+ 节课','mỗi môn hơn 5.800 bài'],', plus SAT Prep':[', साथ में SAT Prep','，外加 SAT 备考',', cùng SAT Prep'],
+'Each subject is made of sections. Take several at once, in any order, or test out of one you already know. Finish them all, then earn a certificate on the final test.':['हर विषय कई खंडों से बना है। एक साथ कई खंड किसी भी क्रम में लें, या जो आप जानते हैं उसे टेस्ट देकर छोड़ें। सब पूरे करें और अंतिम परीक्षा से प्रमाणपत्र पाएँ।','每门学科由多个单元组成。可同时学习多个单元，顺序随意，或通过测试跳过已掌握的单元。全部完成后，在期末测试中获得证书。','Mỗi môn gồm nhiều phần. Học nhiều phần cùng lúc, theo thứ tự bất kỳ, hoặc làm bài kiểm tra để bỏ qua phần đã biết. Hoàn thành tất cả để nhận chứng nhận.'],
+'Built to keep you coming back':['रोज़ वापस आने के लिए बना','让你每天都想回来','Được thiết kế để bạn quay lại mỗi ngày'],'The habits of a game,':['खेल जैसी आदतें,','游戏般的习惯，','Thói quen như trò chơi,'],'the depth of a':['और गहराई','加上','chiều sâu của một'],'classroom':['कक्षा जैसी','课堂的深度','lớp học'],
+'Families & classrooms':['परिवार और कक्षाएँ','家庭与班级','Gia đình và lớp học'],'Learn better,':['बेहतर सीखें,','一起','Học tốt hơn,'],'together':['साथ मिलकर','学得更好','cùng nhau'],'One Pro Family plan covers up to six learners, each with their own path, streak and league.':['एक Pro परिवार प्लान में छह विद्यार्थी तक, हर किसी का अपना रास्ता, स्ट्रीक और लीग।','一个 Pro 家庭方案最多覆盖六位学习者，每人都有自己的路径、连续天数和联赛。','Một gói Pro Gia đình dành cho tối đa sáu người, mỗi người có lộ trình, chuỗi ngày và giải đấu riêng.'],
+'See the family plan →':['परिवार प्लान देखें →','查看家庭方案 →','Xem gói gia đình →'],'Explain my answer':['मेरा उत्तर समझाएँ','解释我的答案','Giải thích câu trả lời'],'Wrong answers become':['गलत उत्तर बनते हैं','错误的答案变成','Câu trả lời sai trở thành'],'lessons':['पाठ','课程','bài học'],'Pick an answer, then ask Watt why.':['एक उत्तर चुनें, फिर वॉट से पूछें क्यों।','选一个答案，然后问 Watt 为什么。','Chọn một đáp án rồi hỏi Watt tại sao.'],'Ask Watt why':['वॉट से पूछें क्यों','问 Watt 为什么','Hỏi Watt tại sao'],
+'By the numbers':['आँकड़ों में','数据一览','Những con số'],'Real courses,':['असली कोर्स,','真实的课程，','Khóa học thật,'],'real depth':['असली गहराई','真正的深度','chiều sâu thật'],
+'Every subject is open to everyone, with no prerequisites. Similar courses are combined into single sections, and new questions are generated for every lesson and test.':['हर विषय सबके लिए खुला है, कोई पूर्व-शर्त नहीं। मिलते-जुलते कोर्स एक खंड में जोड़े गए हैं, और हर पाठ व टेस्ट के लिए नए सवाल बनते हैं।','所有学科对所有人开放，没有先修要求。相似课程合并为单元，每节课和每次测试都会生成新题目。','Mọi môn đều mở cho tất cả mọi người, không cần điều kiện trước. Các khóa tương tự được gộp thành một phần, và mỗi bài học, bài kiểm tra đều có câu hỏi mới.'],
+'sections, including 8 in SAT Prep':['खंड, SAT Prep के 8 सहित','个单元，包括 8 个 SAT 备考单元','phần, gồm 8 phần SAT Prep'],'+ lessons in every subject':['+ पाठ हर विषय में','+ 节课（每门学科）','+ bài học mỗi môn'],'guides, led by Watt':['मार्गदर्शक, वॉट के नेतृत्व में','位向导，由 Watt 带领','người hướng dẫn, do Watt dẫn dắt'],
+'The person behind':['इसके पीछे की शख़्सियत','背后的人','Người đứng sau'],'Founder, CEO & Lead Developer':['संस्थापक, CEO और मुख्य डेवलपर','创始人、CEO 兼首席开发者','Nhà sáng lập, CEO và lập trình viên chính'],'About me':['मेरे बारे में','关于我','Về tôi'],'Why I started Illuminate':['मैंने Illuminate क्यों शुरू किया','我为什么创建 Illuminate','Vì sao tôi tạo ra Illuminate'],
+'Plans':['प्लान','方案','Gói'],'Start free. Go':['मुफ़्त शुरू करें। लें','免费开始。以更低价格','Bắt đầu miễn phí. Nâng cấp'],'for less.':['कम कीमत में।','升级。','với giá thấp hơn.'],'Illuminate Pro costs less than Brilliant Premium and Super Duolingo, for one learner or the whole family.':['Illuminate Pro, Brilliant Premium और Super Duolingo से सस्ता है, एक विद्यार्थी या पूरे परिवार के लिए।','无论个人还是全家，Illuminate Pro 都比 Brilliant Premium 和 Super Duolingo 更便宜。','Illuminate Pro rẻ hơn Brilliant Premium và Super Duolingo, cho một người hoặc cả gia đình.'],
+'Monthly':['मासिक','按月','Hằng tháng'],'Annual':['वार्षिक','按年','Hằng năm'],'save 40%':['40% बचाएँ','省 40%','tiết kiệm 40%'],'Redeem':['रिडीम करें','兑换','Đổi mã'],'Pull the cord':['डोरी खींचें','拉一下灯绳','Kéo dây'],'Your next idea is':['आपका अगला विचार बस','你的下一个灵感只差','Ý tưởng tiếp theo chỉ cách'],'one lesson away':['एक पाठ दूर है','一节课','một bài học'],
+'Free to start. Five minutes a day. Watt is ready when you are.':['शुरुआत मुफ़्त। दिन में पाँच मिनट। वॉट तैयार है।','免费开始。每天五分钟。Watt 随时准备好。','Bắt đầu miễn phí. Năm phút mỗi ngày. Watt luôn sẵn sàng.'],'Interactive lessons for every high school course, guided by Watt.':['हर हाई स्कूल कोर्स के लिए इंटरैक्टिव पाठ, वॉट के मार्गदर्शन में।','由 Watt 指导的高中全科互动课程。','Bài học tương tác cho mọi khóa trung học, có Watt hướng dẫn.'],
+'Watch us on YouTube':['YouTube पर देखें','在 YouTube 上观看','Xem chúng tôi trên YouTube'],'Product':['प्रोडक्ट','产品','Sản phẩm'],'Create account':['खाता बनाएँ','创建账户','Tạo tài khoản'],'Subjects':['विषय','学科','Môn học'],'Pro individual':['Pro व्यक्तिगत','Pro 个人版','Pro cá nhân'],'Pro family':['Pro परिवार','Pro 家庭版','Pro gia đình'],'Redeem a promo code':['प्रोमो कोड रिडीम करें','兑换优惠码','Đổi mã khuyến mãi'],'Behind the scenes':['पर्दे के पीछे','幕后','Hậu trường'],'Owner login':['मालिक लॉगिन','所有者登录','Đăng nhập chủ sở hữu'],
+'Terms':['शर्तें','条款','Điều khoản'],'Privacy':['गोपनीयता','隐私','Quyền riêng tư'],'Cookies':['कुकीज़','Cookie','Cookie'],'Accounts and progress are saved in this browser.':['खाते और प्रगति इस ब्राउज़र में सहेजे जाते हैं।','账户和进度保存在此浏览器中。','Tài khoản và tiến độ được lưu trong trình duyệt này.'],
+'Learn':['सीखें','学习','Học'],'Practice':['अभ्यास','练习','Luyện tập'],'Leaderboard':['लीडरबोर्ड','排行榜','Bảng xếp hạng'],'Friends':['दोस्त','好友','Bạn bè'],'Quests':['क्वेस्ट','任务','Nhiệm vụ'],'Stories':['कहानियाँ','故事','Truyện'],'Shop':['दुकान','商店','Cửa hàng'],'Profile':['प्रोफ़ाइल','个人资料','Hồ sơ'],'Classes':['कक्षाएँ','班级','Lớp học'],'SAT Prep':['SAT Prep','SAT 备考','SAT Prep'],'Pro':['Pro','Pro','Pro'],
+'Practice hub':['अभ्यास केंद्र','练习中心','Trung tâm luyện tập'],'Daily quests':['दैनिक क्वेस्ट','每日任务','Nhiệm vụ hằng ngày'],'All courses':['सभी कोर्स','全部课程','Tất cả khóa học'],'Course catalog':['कोर्स सूची','课程目录','Danh mục khóa học'],'Garden shop':['दुकान','商店','Cửa hàng'],
+'My classes':['मेरी कक्षाएँ','我的班级','Lớp của tôi'],'Teach':['पढ़ाएँ','教学','Giảng dạy'],'Parents':['अभिभावक','家长','Phụ huynh'],'Add':['जोड़ें','添加','Thêm'],'Join':['जुड़ें','加入','Tham gia'],'Create':['बनाएँ','创建','Tạo'],'Save':['सहेजें','保存','Lưu'],'Cancel':['रद्द करें','取消','Hủy'],'Close':['बंद करें','关闭','Đóng'],'Done':['हो गया','完成','Xong'],'Next':['अगला','下一个','Tiếp'],'Back':['वापस','返回','Quay lại'],'Start':['शुरू करें','开始','Bắt đầu'],'Retry':['फिर से कोशिश करें','重试','Thử lại'],'Skip':['छोड़ें','跳过','Bỏ qua'],'Copy code':['कोड कॉपी करें','复制代码','Sao chép mã'],
+'Display name':['दिखने वाला नाम','显示名称','Tên hiển thị'],'Dark mode':['डार्क मोड','深色模式','Chế độ tối'],'Sound effects':['ध्वनि प्रभाव','音效','Hiệu ứng âm thanh'],'Site language':['साइट की भाषा','网站语言','Ngôn ngữ trang'],'Daily reminder':['दैनिक रिमाइंडर','每日提醒','Nhắc nhở hằng ngày'],'Install the app':['ऐप इंस्टॉल करें','安装应用','Cài đặt ứng dụng'],'Delete account':['खाता हटाएँ','删除账户','Xóa tài khoản'],'Parent access':['अभिभावक पहुँच','家长查看','Quyền xem của phụ huynh'],'Blocked learners':['ब्लॉक किए गए विद्यार्थी','已屏蔽的学生','Người học đã chặn'],'Watt’s AI brain':['वॉट का AI दिमाग़','Watt 的 AI 大脑','Bộ não AI của Watt'],'Find my level':['मेरा स्तर पता करें','测出我的水平','Tìm trình độ của tôi'],'Start from the beginning':['शुरुआत से शुरू करें','从头开始','Bắt đầu từ đầu'],
+'Report':['रिपोर्ट करें','举报','Báo cáo'],'Block':['ब्लॉक करें','屏蔽','Chặn'],'Unblock':['अनब्लॉक करें','取消屏蔽','Bỏ chặn'],'Send report':['रिपोर्ट भेजें','发送举报','Gửi báo cáo'],'Report this question':['इस सवाल की रिपोर्ट करें','报告此题','Báo lỗi câu hỏi này'],
+'Show the steps':['चरण दिखाएँ','显示步骤','Xem các bước'],'Ask Watt (AI)':['वॉट से पूछें (AI)','问 Watt（AI）','Hỏi Watt (AI)'],'Try a similar problem':['मिलता-जुलता सवाल करें','做一道类似的题','Thử bài tương tự'],'Correct!':['सही!','正确！','Chính xác!'],'Not quite':['पूरी तरह नहीं','不太对','Chưa đúng'],
+'Create my free account':['मेरा मुफ़्त खाता बनाएँ','创建我的免费账户','Tạo tài khoản miễn phí'],'Keep trying lessons':['पाठ आज़माते रहें','继续试学','Tiếp tục học thử'],'Save your progress':['अपनी प्रगति सहेजें','保存你的进度','Lưu tiến độ của bạn'],'Nice work! Save your progress':['शाबाश! अपनी प्रगति सहेजें','做得好！保存你的进度','Giỏi lắm! Hãy lưu tiến độ'],
+'Follow your teen’s progress':['अपने किशोर की प्रगति देखें','关注孩子的学习进度','Theo dõi tiến độ của con'],'Taking now':['अभी चल रहे','正在学习','Đang học'],'Streak':['स्ट्रीक','连续天数','Chuỗi ngày'],'XP this week':['इस हफ़्ते XP','本周 XP','XP tuần này'],'Lessons':['पाठ','课程','Bài học'],'Best SAT':['सर्वश्रेष्ठ SAT','最高 SAT','SAT cao nhất'],
+'Mistakes':['गलतियाँ','错题','Lỗi sai'],'Review':['दोहराएँ','复习','Ôn tập'],'Labs':['प्रयोगशालाएँ','实验室','Phòng thí nghiệm'],'Certificate':['प्रमाणपत्र','证书','Chứng nhận'],'Final test':['अंतिम परीक्षा','期末测试','Bài kiểm tra cuối'],'Section test':['खंड परीक्षा','单元测试','Bài kiểm tra phần'],
+'Achievements':['उपलब्धियाँ','成就','Thành tích'],'Add a friend':['दोस्त जोड़ें','添加好友','Thêm bạn'],'Assignments':['असाइनमेंट','作业','Bài tập được giao'],'Break time':['ब्रेक का समय','休息时间','Giờ nghỉ'],'Certificates':['प्रमाणपत्र','证书','Chứng nhận'],'Check your work':['अपना काम जाँचें','检查你的答案','Kiểm tra bài làm'],'Conclusion':['निष्कर्ष','结论','Kết luận'],'Create a class':['कक्षा बनाएँ','创建班级','Tạo lớp'],'Daily goal':['दैनिक लक्ष्य','每日目标','Mục tiêu hằng ngày'],'Find friends':['दोस्त खोजें','查找好友','Tìm bạn'],'Followers':['फ़ॉलोअर','关注者','Người theo dõi'],'Friend quest':['दोस्तों का क्वेस्ट','好友任务','Nhiệm vụ cùng bạn'],'Go legendary':['लेजेंडरी बनें','挑战传奇','Lên huyền thoại'],'Goal':['लक्ष्य','目标','Mục tiêu'],'Join a class':['कक्षा से जुड़ें','加入班级','Tham gia lớp'],'Make a hypothesis':['परिकल्पना बनाएँ','提出假设','Đặt giả thuyết'],'Math reference':['गणित संदर्भ','数学参考','Tham khảo toán'],'My subjects':['मेरे विषय','我的学科','Môn học của tôi'],'Out of hearts':['दिल खत्म हो गए','红心用完了','Hết tim'],'Pick a daily goal':['दैनिक लक्ष्य चुनें','选择每日目标','Chọn mục tiêu hằng ngày'],'Pick a subject to begin':['शुरू करने के लिए विषय चुनें','选择一门学科开始','Chọn một môn để bắt đầu'],'Practice tests':['अभ्यास परीक्षाएँ','模拟测试','Bài thi thử'],'Quick drills':['त्वरित अभ्यास','快速练习','Luyện nhanh'],'Sections':['खंड','单元','Các phần'],'Settings':['सेटिंग्स','设置','Cài đặt'],'Students':['विद्यार्थी','学生','Học sinh'],'Suggested':['सुझाए गए','推荐','Gợi ý'],'Tap the matching pairs':['मिलते जोड़ों पर टैप करें','点击配对的选项','Chạm vào các cặp tương ứng'],'Tap what you hear':['जो सुनें उस पर टैप करें','点击你听到的内容','Chạm vào những gì bạn nghe'],'The full course':['पूरा कोर्स','完整课程','Toàn bộ khóa học'],'This week':['इस हफ़्ते','本周','Tuần này'],'Last 4 weeks':['पिछले 4 हफ़्ते','最近 4 周','4 tuần qua'],'Verify your email first':['पहले अपना ईमेल सत्यापित करें','请先验证你的邮箱','Hãy xác minh email trước'],'Words':['शब्द','单词','Từ vựng'],'Your hypothesis':['आपकी परिकल्पना','你的假设','Giả thuyết của bạn'],'Your lab data':['आपका प्रयोग डेटा','你的实验数据','Dữ liệu thí nghiệm'],'Your scores':['आपके अंक','你的分数','Điểm của bạn'],'How you did by domain':['क्षेत्र के अनुसार प्रदर्शन','各领域表现','Kết quả theo lĩnh vực'],'Jump to a question':['किसी सवाल पर जाएँ','跳到某题','Đến câu hỏi'],'Trial already used':['ट्रायल पहले ही इस्तेमाल हो चुका','试用已使用','Đã dùng bản dùng thử'],
+'Lessons done':['पूरे पाठ','已完成课程','Bài đã học'],'Streak freezes':['स्ट्रीक फ़्रीज़','连续保护','Đóng băng chuỗi'],'Legendary levels':['लेजेंडरी स्तर','传奇关卡','Cấp huyền thoại'],'Try Pro':['Pro आज़माएँ','试用 Pro','Dùng thử Pro'],'See Pro':['Pro देखें','查看 Pro','Xem Pro'],'Go Pro':['Pro लें','升级 Pro','Nâng cấp Pro'],'Try free for 7 days':['7 दिन मुफ़्त आज़माएँ','免费试用 7 天','Dùng thử miễn phí 7 ngày'],'View':['देखें','查看','Xem'],'View all':['सब देखें','查看全部','Xem tất cả'],'Spark league':['स्पार्क लीग','火花联赛','Giải Tia lửa'],'Test out of this section':['टेस्ट देकर यह खंड छोड़ें','通过测试跳过本单元','Kiểm tra để bỏ qua phần này'],'Stop taking':['लेना बंद करें','停止学习','Ngừng học'],'Guide':['गाइड','指南','Hướng dẫn'],'Getting started':['शुरुआत','入门','Bắt đầu'],'Not started':['शुरू नहीं हुआ','未开始','Chưa bắt đầu'],'Lesson':['पाठ','课','Bài'],'Start a lesson':['पाठ शुरू करें','开始一课','Bắt đầu bài học'],'Mistakes review':['गलतियों का दोहराव','错题复习','Ôn lỗi sai'],'Timed challenge':['समयबद्ध चुनौती','限时挑战','Thử thách tính giờ'],'Upgrade':['अपग्रेड करें','升级','Nâng cấp'],'Keep learning':['सीखते रहें','继续学习','Tiếp tục học'],'Earn 30 XP':['30 XP कमाएँ','获得 30 XP','Nhận 30 XP'],'Read a story':['एक कहानी पढ़ें','读一个故事','Đọc một truyện'],'Complete 2 lessons':['2 पाठ पूरे करें','完成 2 节课','Hoàn thành 2 bài'],'Spend 5 minutes learning':['5 मिनट सीखें','学习 5 分钟','Học trong 5 phút'],
+'Email':['ईमेल','邮箱','Email'],'Password':['पासवर्ड','密码','Mật khẩu'],'Name':['नाम','姓名','Tên'],'Forgot password?':['पासवर्ड भूल गए?','忘记密码？','Quên mật khẩu?'],'Continue with Google':['Google से जारी रखें','使用 Google 继续','Tiếp tục với Google']
+};
+/* New text (this update). Each line: English: [Spanish, Hindi, Chinese, Vietnamese] */
+const T4={
+"I'm a teacher or parent":['Soy docente, madre o padre','मैं शिक्षक या अभिभावक हूँ','我是老师或家长','Tôi là giáo viên hoặc phụ huynh'],'Classes, parent view and family plans':['Clases, vista para padres y planes familiares','कक्षाएँ, अभिभावक दृश्य और परिवार प्लान','班级、家长查看和家庭方案','Lớp học, chế độ phụ huynh và gói gia đình'],
+'Teachers':['Docentes','शिक्षक','教师','Giáo viên'],'Founder':['Fundadora','संस्थापक','创始人','Nhà sáng lập'],'For teachers and parents':['Para docentes y familias','शिक्षकों और अभिभावकों के लिए','面向老师和家长','Dành cho giáo viên và phụ huynh'],'Bring Illuminate to':['Lleva Illuminate a','Illuminate को लाएँ','把 Illuminate 带进','Đưa Illuminate vào'],'your class':['tu clase','अपनी कक्षा में','你的班级','lớp của bạn'],
+"Classes are free for every teacher. Assign sections, then see who's practicing and who needs help.":['Las clases son gratis para todo docente. Asigna secciones y ve quién practica y quién necesita ayuda.','कक्षाएँ हर शिक्षक के लिए मुफ़्त हैं। खंड असाइन करें, फिर देखें कौन अभ्यास कर रहा है और किसे मदद चाहिए।','班级功能对所有老师免费。布置单元，查看谁在练习、谁需要帮助。','Lớp học miễn phí cho mọi giáo viên. Giao phần học, rồi xem ai đang luyện tập và ai cần giúp đỡ.'],
+'Create a class in seconds':['Crea una clase en segundos','सेकंडों में कक्षा बनाएँ','几秒钟创建班级','Tạo lớp trong vài giây'],'Assign sections, track progress':['Asigna secciones y sigue el progreso','खंड असाइन करें, प्रगति देखें','布置单元，追踪进度','Giao phần học, theo dõi tiến độ'],'Parent view':['Vista para padres','अभिभावक दृश्य','家长查看','Chế độ phụ huynh'],'Practice exams and SAT Prep':['Exámenes de práctica y SAT Prep','अभ्यास परीक्षाएँ और SAT Prep','模拟考试和 SAT 备考','Bài thi thử và SAT Prep'],
+'Create a free class':['Crear una clase gratis','मुफ़्त कक्षा बनाएँ','创建免费班级','Tạo lớp miễn phí'],'See the family plan':['Ver el plan familiar','परिवार प्लान देखें','查看家庭方案','Xem gói gia đình'],
+'Practice exams':['Exámenes de práctica','अभ्यास परीक्षाएँ','模拟考试','Bài thi thử'],'My flashcards':['Mis tarjetas','मेरे फ़्लैशकार्ड','我的抽认卡','Thẻ ghi nhớ của tôi'],'Flashcards':['Tarjetas','फ़्लैशकार्ड','抽认卡','Thẻ ghi nhớ'],'Show answer':['Ver respuesta','उत्तर दिखाएँ','显示答案','Xem đáp án'],'Again':['Otra vez','फिर से','再来','Lại lần nữa'],'Remove':['Quitar','हटाएँ','移除','Xóa'],'Share':['Compartir','साझा करें','分享','Chia sẻ'],'Share my streak':['Compartir mi racha','मेरी स्ट्रीक साझा करें','分享我的连续天数','Chia sẻ chuỗi ngày'],'Email reminders':['Recordatorios por correo','ईमेल रिमाइंडर','邮件提醒','Nhắc nhở qua email'],'Start the exam':['Empezar el examen','परीक्षा शुरू करें','开始考试','Bắt đầu bài thi'],'Submit':['Entregar','जमा करें','提交','Nộp bài'],'Insights':['Estadísticas','जानकारी','数据洞察','Thống kê'],'Language':['Idioma','भाषा','语言','Ngôn ngữ']
+};
+const LANG_NAMES={en:'English',es:'Español',hi:'हिन्दी',zh:'中文',vi:'Tiếng Việt'};
+
 /* ================= SITE LANGUAGE (English / Español) =================
    Translates the site's menus, buttons and headings. Lessons stay in their own language. */
 const ES={
@@ -3498,27 +3768,35 @@ const ES={
 };
 const ES_AL={'Pull the cord to switch light or dark mode':'Tira del cordón para cambiar entre modo claro y oscuro','Watch us on YouTube (opens in a new tab)':'Míranos en YouTube (se abre en otra pestaña)','Site language':'Idioma del sitio'};
 const ES_PH={'Search courses':'Buscar cursos','Search':'Buscar','Your name':'Tu nombre','Email or username':'Correo o usuario','Ask Watt anything…':'Pregúntale a Watt…','Friend code or name':'Código de amigo o nombre','Class code':'Código de clase'};
-let LANG=(()=>{try{return localStorage.getItem('illuminate.lang')||'en';}catch(e){return 'en';}})();
+const DICTS={es:ES,hi:{},zh:{},vi:{}};
+for(const [k,v] of Object.entries(T3)){DICTS.hi[k]=v[0];DICTS.zh[k]=v[1];DICTS.vi[k]=v[2];}
+for(const [k,v] of Object.entries(T4)){DICTS.es[k]=v[0];DICTS.hi[k]=v[1];DICTS.zh[k]=v[2];DICTS.vi[k]=v[3];}
+const AL3={'Pull the cord to switch light or dark mode':['डार्क या लाइट मोड के लिए डोरी खींचें','拉灯绳切换浅色或深色模式','Kéo dây để chuyển chế độ sáng hoặc tối'],'Watch us on YouTube (opens in a new tab)':['YouTube पर देखें (नए टैब में खुलता है)','在 YouTube 上观看（在新标签页中打开）','Xem chúng tôi trên YouTube (mở trong thẻ mới)'],'Site language':['साइट की भाषा','网站语言','Ngôn ngữ trang']};
+const PH3={'Search courses':['कोर्स खोजें','搜索课程','Tìm khóa học'],'Search':['खोजें','搜索','Tìm kiếm'],'Your name':['आपका नाम','你的名字','Tên của bạn'],'Ask Watt anything…':['वॉट से कुछ भी पूछें…','问 Watt 任何问题…','Hỏi Watt bất cứ điều gì…'],'Class code':['कक्षा कोड','班级代码','Mã lớp']};
+const ALS={es:null,hi:{},zh:{},vi:{}},PHS={es:null,hi:{},zh:{},vi:{}};
+for(const [k,v] of Object.entries(AL3)){ALS.hi[k]=v[0];ALS.zh[k]=v[1];ALS.vi[k]=v[2];}for(const [k,v] of Object.entries(PH3)){PHS.hi[k]=v[0];PHS.zh[k]=v[1];PHS.vi[k]=v[2];}
+let LANG=(()=>{try{const l=localStorage.getItem('illuminate.lang')||'en';return LANG_NAMES[l]?l:'en';}catch(e){return 'en';}})();
 const I18N_ORIG=new WeakMap();
 function trNode(n){const raw=I18N_ORIG.has(n)?I18N_ORIG.get(n):n.nodeValue;const k=raw.trim();if(!k)return;
- if(LANG==='es'){const t=ES[k];if(t){if(!I18N_ORIG.has(n))I18N_ORIG.set(n,raw);const v=raw.replace(k,t);if(n.nodeValue!==v)n.nodeValue=v;}}
+ if(LANG!=='en'){const t=DICTS[LANG][k];if(t){if(!I18N_ORIG.has(n))I18N_ORIG.set(n,raw);const v=raw.replace(k,t);if(n.nodeValue!==v)n.nodeValue=v;}}
  else if(I18N_ORIG.has(n)){const v=I18N_ORIG.get(n);I18N_ORIG.delete(n);if(n.nodeValue!==v)n.nodeValue=v;}}
 function trEl(el){if(el.closest&&el.closest('.lesson,#lesson,#satView .satQ,#labView .labBody,.storyBody,script,style,textarea,[data-noi18n]'))return;
- const al=el.getAttribute&&el.getAttribute('aria-label');if(al){const o=el.dataset.al||al;if(LANG==='es'&&ES_AL[o]){el.dataset.al=o;el.setAttribute('aria-label',ES_AL[o]);}else if(LANG==='en'&&el.dataset.al){el.setAttribute('aria-label',el.dataset.al);delete el.dataset.al;}}
- if(el.placeholder!==undefined&&el.placeholder){const o=el.dataset.ph||el.placeholder;if(LANG==='es'&&ES_PH[o]){el.dataset.ph=o;el.placeholder=ES_PH[o];}else if(LANG==='en'&&el.dataset.ph){el.placeholder=el.dataset.ph;delete el.dataset.ph;}}}
+ const al=el.getAttribute&&el.getAttribute('aria-label');if(al){const o=el.dataset.al||al;const AD=LANG==='es'?ES_AL:ALS[LANG]||{};if(LANG!=='en'&&AD[o]){el.dataset.al=o;el.setAttribute('aria-label',AD[o]);}else if(el.dataset.al){el.setAttribute('aria-label',el.dataset.al);delete el.dataset.al;}}
+ if(el.placeholder!==undefined&&el.placeholder){const o=el.dataset.ph||el.placeholder;const PD=LANG==='es'?ES_PH:PHS[LANG]||{};if(LANG!=='en'&&PD[o]){el.dataset.ph=o;el.placeholder=PD[o];}else if(el.dataset.ph){el.placeholder=el.dataset.ph;delete el.dataset.ph;}}}
 function trTree(root){if(!root)return;if(root.nodeType===3){const p=root.parentElement;if(p&&!p.closest('.lesson,#lesson,script,style,textarea,[data-noi18n]'))trNode(root);return;}
  if(root.nodeType!==1)return;if(root.closest('.lesson,#lesson,script,style,textarea,[data-noi18n]'))return;
  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,{acceptNode:n=>n.nodeType===1&&n.matches('.lesson,#lesson,script,style,textarea,[data-noi18n]')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
  let n=root;do{n.nodeType===3?trNode(n):trEl(n);}while((n=w.nextNode()));}
 let I18N_OBS=null;
-function setLang(l){LANG=l==='es'?'es':'en';try{localStorage.setItem('illuminate.lang',LANG);}catch(e){}document.documentElement.lang=LANG;
- document.querySelectorAll('[data-lang]').forEach(b=>{b.classList.toggle('on',b.dataset.lang===LANG);b.setAttribute('aria-pressed',b.dataset.lang===LANG);});
+function setLang(l){const prev=LANG;LANG=LANG_NAMES[l]?l:'en';if(prev!=='en'&&prev!==LANG&&LANG!=='en'){const o=LANG;LANG='en';trTree(document.body);LANG=o;}try{localStorage.setItem('illuminate.lang',LANG);}catch(e){}document.documentElement.lang=LANG;
+ document.querySelectorAll('select.langSel').forEach(s=>{s.value=LANG;});
  trTree(document.body);
- if(LANG==='es'&&!I18N_OBS){I18N_OBS=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trNode(m.target);else m.addedNodes.forEach(trTree);}});I18N_OBS.observe(document.body,{childList:true,subtree:true,characterData:true});}
+ if(LANG!=='en'&&!I18N_OBS){I18N_OBS=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trNode(m.target);else m.addedNodes.forEach(trTree);}});I18N_OBS.observe(document.body,{childList:true,subtree:true,characterData:true});}
  if(LANG==='en'&&I18N_OBS){I18N_OBS.disconnect();I18N_OBS=null;}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;e.preventDefault();setLang(b.dataset.lang);if(typeof VIEW!=='undefined'&&VIEW==='profile'&&ME)go('profile');});
-{const _vp=vProfile;vProfile=function(V){_vp.apply(this,arguments);const r=(V||$('#view')).querySelector('#sdark');const row=r&&r.closest('.setrow');if(row&&!$('#sLang'))row.insertAdjacentHTML('afterend',`<div class="setrow" id="sLang"><span>Site language<small style="display:block;color:var(--muted);font-weight:500;font-size:12px" data-noi18n>Lessons stay in English · Las lecciones siguen en inglés</small></span><span class="langSw" role="group" aria-label="Site language"><button data-lang="en" class="${LANG==='en'?'on':''}" aria-pressed="${LANG==='en'}">English</button><button data-lang="es" class="${LANG==='es'?'on':''}" aria-pressed="${LANG==='es'}">Español</button></span></div>`);};}
-if(LANG==='es')setTimeout(()=>setLang('es'),0);
+const langSelHTML=(id)=>`<select class="langSel" id="${id}" aria-label="Site language" data-noi18n>${Object.entries(LANG_NAMES).map(([k,v])=>`<option value="${k}" ${k===LANG?'selected':''} lang="${k}">${v}</option>`).join('')}</select>`;
+document.addEventListener('change',e=>{const s=e.target.closest('select.langSel');if(!s)return;setLang(s.value);});
+{const _vp=vProfile;vProfile=function(V){_vp.apply(this,arguments);const r=(V||$('#view')).querySelector('#sdark');const row=r&&r.closest('.setrow');if(row&&!$('#sLang'))row.insertAdjacentHTML('afterend',`<div class="setrow" id="sLang"><label for="sLangSel">Site language<small style="display:block;color:var(--muted);font-weight:500;font-size:12px" data-noi18n>Menus and buttons only. Lessons stay in English.</small></label>${langSelHTML('sLangSel')}</div>`);};}
+if(LANG!=='en')setTimeout(()=>setLang(LANG),0);document.documentElement.lang=LANG;
 
 /* ================= LANDING INTERACTIVITY ================= */
 document.head.insertAdjacentHTML('beforeend',`<style>@keyframes flow{to{stroke-dashoffset:-28}}.flow{stroke:#f6c544;stroke-width:4;fill:none;stroke-dasharray:6 8;animation:flow .6s linear infinite;filter:drop-shadow(0 0 4px #f6c544)}</style>`);
