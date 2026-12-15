@@ -1,0 +1,26 @@
+name: Send Illuminate emails
+on:
+  schedule:
+    - cron: '7 * * * *'   # every hour, 7 minutes past
+  workflow_dispatch:
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install mail tools
+        if: env.HAS_KEY == 'true'
+        run: npm install --no-save firebase-admin@12 nodemailer@6
+      - name: Send due emails
+        if: env.HAS_KEY == 'true'
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          MAIL_USER: ${{ secrets.MAIL_USER }}
+          MAIL_PASS: ${{ secrets.MAIL_PASS }}
+          MAIL_FROM_NAME: Illuminate
+        run: node .github/scripts/send-emails.js
