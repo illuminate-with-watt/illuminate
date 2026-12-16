@@ -1,0 +1,9 @@
+// Settings for Cloudflare (Workers static assets). Illuminate is a static site:
+// Cloudflare serves the files in this folder as-is, with no server code.
+{
+  "name": "illuminate",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./"
+  }
+}

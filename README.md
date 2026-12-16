@@ -19,7 +19,8 @@ Interactive lessons for high school engineering, medical, science, math, Spanish
 | `tests/check.js`, `.github/workflows/check.yml` | Automatic checks that run on GitHub after every change |
 | `.github/workflows/emails.yml`, `.github/scripts/send-emails.js` | Sends streak reminders and weekly reports (after you add 3 secrets, below) |
 | `.github/workflows/domain.yml`, `.github/scripts/set-domain.js` | Switches the site's links to a new address (Cloudflare Pages or your own domain) with one click |
-| `_headers` | Caching and security settings for Cloudflare Pages (GitHub Pages ignores it) |
+| `_headers` | Caching and security settings for Cloudflare (GitHub Pages ignores it) |
+| `wrangler.jsonc`, `.assetsignore` | Tell Cloudflare to serve the site's files as-is, and which repo files to keep private |
 
 ## How learning is organized
 
@@ -49,16 +50,16 @@ Interactive lessons for high school engineering, medical, science, math, Spanish
 GitHub Pages doesn't allow sites whose main purpose is selling things (Illuminate sells Pro), and it has a soft limit of 100 GB of traffic a month. Cloudflare Pages is free, has no bandwidth limit, and deploys straight from this same GitHub repo, so you keep working exactly as you do now.
 
 1. **Create a free account** at dash.cloudflare.com. (If you're under 18, a parent or guardian may need to create it.)
-2. Go to **Workers & Pages › Create › Pages › Connect to Git**. Sign in with GitHub and allow Cloudflare to see the `illuminate-with-watt/illuminate` repository.
-3. Pick the repo and set: **Framework preset** = None, **Build command** = leave empty, **Build output directory** = `/`. Click **Save and Deploy**.
-4. When it finishes you get an address like `https://illuminate.pages.dev` (if that name is taken, Cloudflare adds letters; you can see it in the project's page). Open it and check the site works.
-5. **Firebase › Authentication › Settings › Authorized domains › Add domain**: add your `….pages.dev` address. Without this, Google sign-in won't work on the new address. If you set up AI Watt, also add it to your reCAPTCHA key.
-6. On GitHub: **Actions › Use my address › Run workflow**, and type the address without `https://` (like `illuminate.pages.dev`). This updates the links Google and sharing previews use. Cloudflare redeploys by itself.
+2. Make sure `wrangler.jsonc` and `.assetsignore` are in the repo (they tell Cloudflare to serve the site's files as-is and to keep repo-only files like this README private).
+3. In the dashboard: **Compute › Workers & Pages › Create application › Import a repository**. Sign in with GitHub, allow the `illuminate-with-watt` organization, and pick `illuminate`.
+4. On "Set up your application": Project name `illuminate`, **Build command** empty, **Deploy command** `npx wrangler deploy` (the default), turn **Enable Preview builds** off, Path `/`. Click **Deploy**. You get an address like `https://illuminate.YOUR-NAME.workers.dev` (shown on the project page). Open it and check the site works.
+5. **Firebase › Authentication › Settings › Authorized domains › Add domain**: add your new address (like `illuminate.YOUR-NAME.workers.dev`). Without this, Google sign-in won't work on the new address. If you set up AI Watt, also add it to your reCAPTCHA key.
+6. On GitHub: **Actions › Use my address › Run workflow**, and type the address without `https://` (like `illuminate.YOUR-NAME.workers.dev`). This updates the links Google and sharing previews use. Cloudflare redeploys by itself.
 7. Open the owner panel **on the new address** › **Publishing › Site address**, enter the new address and save (then publish settings.json as usual). From then on, anyone who opens the old github.io address sees a short "Illuminate has moved" note and is taken to the same page on the new address. Reminder emails use the new address too.
 8. Leave GitHub Pages turned on, so old links keep redirecting. Update your YouTube description and other links to the new address.
 
 Good to know:
-- Everything you publish from the owner panel still goes to GitHub, and Cloudflare redeploys within a minute or two. The free plan allows 500 deploys a month.
+- Everything you publish from the owner panel still goes to GitHub, and Cloudflare redeploys within a minute or two. The free plan allows a limited number of builds each month (more than enough for normal publishing).
 - Signed-in learners keep everything: their progress is in their account. Guest progress, the cookie notice choice and theme were stored on the old address, so guests start fresh on the new one (they can sign up on the old address first to keep their progress).
 - Anyone who installed Illuminate as an app from the old address should reinstall it from the new one.
 - Your owner login on the new address works the same way; settings saved "in this browser only" need to be saved again there.
