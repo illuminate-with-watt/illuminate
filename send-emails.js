@@ -37,9 +37,9 @@ function plan(d, now, flags) {
   return { out, L, site };
 }
 
-function shell(title, body, unsubUrl) {
+function shell(title, body, unsubUrl, site) {
   return `<!doctype html><html><body style="margin:0;background:#eef3fc;font-family:Arial,Helvetica,sans-serif;color:#13203d">
-<div style="max-width:560px;margin:0 auto;padding:28px 18px"><div style="font:700 18px Arial;color:#1d5bd8;margin-bottom:14px">💡 Illuminate</div>
+<div style="max-width:560px;margin:0 auto;padding:28px 18px"><div style="font:700 18px Arial;color:#1d5bd8;margin-bottom:14px"><img src="${site}icon-192.png" width="28" height="28" alt="" style="vertical-align:middle;border-radius:8px;margin-right:6px">Illuminate</div>
 <div style="background:#fff;border-radius:18px;padding:26px 24px;border:1px solid #dbe4f5"><h1 style="font:400 30px Georgia,serif;margin:0 0 12px">${title}</h1>${body}</div>
 <p style="font-size:12px;color:#5b6b8c;line-height:1.5;margin-top:16px">You’re getting this because of your Illuminate email settings. <a href="${unsubUrl}" style="color:#1d5bd8">Unsubscribe</a> with one click.</p></div></body></html>`;
 }
@@ -48,9 +48,9 @@ const button = (href, text) => `<p style="margin:22px 0 4px"><a href="${href}" s
 function compose(m, d, site) {
   const name = esc(d.name || 'there'), un = `${site}?unsub=${d.token}`, pun = `${site}?unsub=${d.ptoken}`;
   if (m.kind === 'daily') return {
-    subject: d.streak > 1 ? `🔥 Keep your ${d.streak}-day streak alive` : '💡 Five minutes with Watt today?',
+    subject: d.streak > 1 ? `Keep your ${d.streak}-day streak alive` : 'Five minutes with Watt today?',
     html: shell(d.streak > 1 ? `Your ${d.streak}-day streak is waiting` : 'Time for a quick lesson',
-      `<p style="font-size:16px;line-height:1.6">Hi ${name}! You haven’t practiced yet today. One short lesson keeps your streak going${d.streak > 1 ? ` at <b>${d.streak} days</b>` : ''}.</p>${button(site, 'Start a lesson')}`, un),
+      `<p style="font-size:16px;line-height:1.6">Hi ${name}! You haven’t practiced yet today. One short lesson keeps your streak going${d.streak > 1 ? ` at <b>${d.streak} days</b>` : ''}.</p>${button(site, 'Start a lesson')}`, un, site),
     text: `Hi ${d.name || 'there'}! You haven't practiced yet today. One short lesson keeps your streak going. ${site}\n\nUnsubscribe: ${un}` };
   const stats = `<table style="width:100%;border-collapse:collapse;margin:14px 0;font-size:15px">
 <tr><td style="padding:10px;border-bottom:1px solid #e3e9f5">XP this week</td><td style="padding:10px;border-bottom:1px solid #e3e9f5;text-align:right"><b>${m.weekXp || 0}</b></td></tr>
@@ -58,15 +58,15 @@ function compose(m, d, site) {
 <tr><td style="padding:10px">Lessons completed (all time)</td><td style="padding:10px;text-align:right"><b>${(d.lessons || 0).toLocaleString('en-US')}</b></td></tr></table>`;
   if (m.kind === 'weekly') return {
     subject: `Your Illuminate week: ${m.weekXp || 0} XP`,
-    html: shell('Your week on Illuminate', `<p style="font-size:16px;line-height:1.6">Hi ${name}, here’s how your week went.</p>${stats}${button(site, 'Keep learning')}`, un),
+    html: shell('Your week on Illuminate', `<p style="font-size:16px;line-height:1.6">Hi ${name}, here’s how your week went.</p>${stats}${button(site, 'Keep learning')}`, un, site),
     text: `Your week on Illuminate: ${m.weekXp || 0} XP, ${d.streak || 0}-day streak, ${d.lessons || 0} lessons. ${site}\n\nUnsubscribe: ${un}` };
   if (m.kind === 'parent') return {
     subject: `${d.name || 'Your learner'}’s week on Illuminate`,
-    html: shell(`${name}’s week on Illuminate`, `<p style="font-size:16px;line-height:1.6">Here’s ${name}’s weekly progress report.</p>${stats}<p style="font-size:14px;color:#5b6b8c;line-height:1.5">For more detail, ask ${name} for a parent access code (Profile › Parent access) and add it under Classes › Parents in your own free Illuminate account.</p>`, pun),
+    html: shell(`${name}’s week on Illuminate`, `<p style="font-size:16px;line-height:1.6">Here’s ${name}’s weekly progress report.</p>${stats}<p style="font-size:14px;color:#5b6b8c;line-height:1.5">For more detail, ask ${name} for a parent access code (Profile › Parent access) and add it under Classes › Parents in your own free Illuminate account.</p>`, pun, site),
     text: `${d.name || 'Your learner'}'s week on Illuminate: ${m.weekXp || 0} XP, ${d.streak || 0}-day streak, ${d.lessons || 0} lessons.\n\nUnsubscribe: ${pun}` };
   if (m.kind === 'pconfirm') return {
     subject: `${d.name || 'A learner'} would like to send you weekly Illuminate reports`,
-    html: shell('Get weekly progress reports?', `<p style="font-size:16px;line-height:1.6">${name} uses Illuminate, a learning site for high school courses, and added this email address to receive a short weekly progress report on Sunday evenings.</p><p style="font-size:16px;line-height:1.6">Nothing will be sent unless you confirm.</p>${button(`${site}?pconfirm=${d.ptoken}`, 'Yes, send me weekly reports')}<p style="font-size:14px;color:#5b6b8c">Didn’t expect this? Just ignore this email.</p>`, pun),
+    html: shell('Get weekly progress reports?', `<p style="font-size:16px;line-height:1.6">${name} uses Illuminate, a learning site for high school courses, and added this email address to receive a short weekly progress report on Sunday evenings.</p><p style="font-size:16px;line-height:1.6">Nothing will be sent unless you confirm.</p>${button(`${site}?pconfirm=${d.ptoken}`, 'Yes, send me weekly reports')}<p style="font-size:14px;color:#5b6b8c">Didn’t expect this? Just ignore this email.</p>`, pun, site),
     text: `${d.name || 'A learner'} added this address to get weekly Illuminate progress reports. Confirm: ${site}?pconfirm=${d.ptoken}\nIgnore this email if you didn't expect it.\n\nNever email me: ${pun}` };
 }
 
