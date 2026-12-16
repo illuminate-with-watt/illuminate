@@ -302,7 +302,10 @@ Every page was checked with the axe accessibility checker against WCAG 2.1 AA, i
 ## SAT Prep, labs and solutions
 
 - **SAT Prep (Pro):** 8 sections and 5,824 lessons covering the digital SAT's Reading and Writing and Math domains. Also includes quick drills and half-length and full-length practice tests: adaptive modules, timers, review screens, a reference sheet and a 400–1600 score estimate.
-- **ACT Prep (Pro):** 15 sections and 5,850 lessons for the enhanced ACT: English (Conventions of Standard English, Production of Writing, Knowledge of Language), Math (Number and Quantity, Algebra, Functions, Geometry, Statistics and Probability, Integrating Essential Skills), Reading (Key Ideas and Details, Craft and Structure, Integration of Knowledge and Ideas) and optional Science (Interpretation of Data, Scientific Investigation, Evaluation of Models). Every unit has a teaching lesson. Includes quick drills plus full-length tests (English 50 questions/35 min, Math 45/50 min, Reading 36/40 min, optional Science 40/40 min) and half-length tests, with timers, mark-for-review, a break after Math, and estimated 1–36 section scores, a Composite (the rounded average of English, Math and Reading) and a STEM score. All passages and questions are original; score estimates are unofficial.
+- **ACT Prep (Pro):** 16 sections and about 5,850 lessons for the enhanced ACT: English (Conventions of Standard English, Production of Writing, Knowledge of Language), Math (Number and Quantity, Algebra, Functions, Geometry, Statistics and Probability, Integrating Essential Skills, Challenge Problems), Reading (Key Ideas and Details, Craft and Structure, Integration of Knowledge and Ideas) and optional Science (Interpretation of Data, Scientific Investigation, Evaluation of Models). Every unit has a teaching lesson. Includes quick drills plus full-length tests (English 50 questions/35 min, Math 45/50 min, Reading 36/40 min, optional Science 40/40 min) and half-length tests, with timers, mark-for-review, a break after Math, and estimated 1–36 section scores, a Composite (the rounded average of English, Math and Reading) and a STEM score. All passages and questions are original; score estimates are unofficial. Reading has 11 passages (99 questions), and practice tests rotate in passages the learner hasn't seen recently. Math questions get harder toward the end of a test, as on the real ACT.
+- **ACT essay practice (Pro):** six original prompts in the ACT Writing format (an issue and three perspectives), a 40-minute timer, and a self-check on ACT's four domains (Ideas and Analysis, Development and Support, Organization, Language Use and Conventions), giving 2–12 domain scores and a 2–12 Writing score. If Watt's AI is on (or the learner added their own key), "Ask Watt to score it" adds practice scores and feedback. Essays themselves aren't saved to the account, only the scores.
+- **SAT or ACT? (free):** a 20-minute check on the SAT and ACT pages: 10 ACT-style and 8 SAT-style timed questions plus 4 quick preference questions, ending with a recommendation and the reasons.
+- **Study plans (Pro):** on the SAT and ACT pages, learners enter a test date and target score and get a week-by-week plan built from their weakest areas (from their latest practice test, or course progress if they haven't taken one). Reminder emails mention the current week's focus.
 - **Science labs:** 11 virtual labs, opened from the matching science sections on the Learn page.
 - **Step-by-step solutions:** every generated problem has worked steps. Pro learners can also ask for a similar problem.
 
@@ -353,6 +356,23 @@ The site is now split into `index.html` (about 20 KB), `app.js` and `app.css`, s
 Every time you upload changes, GitHub runs `tests/check.js` (see the **Actions** tab). It checks `app.js` and `sw.js` for errors, checks that the JSON files are valid, and creates about 40,000 practice questions to make sure every answer is one of the choices. A red ✗ means something broke, so you'd know before learners do. You can run it yourself with `node tests/check.js`.
 
 Note: the `.github` folder starts with a dot. On GitHub, use **Add file › Create new file** and type `.github/workflows/check.yml` as the name, then paste the contents. Do the same for `tests/check.js`.
+
+## Adding the hidden .github folder (needed for emails and automatic checks)
+
+Mac and web uploads skip folders that start with a dot, so the `.github` folder may be missing from your repo. Check: your repo's **Actions** tab should list "Check Illuminate", "Send Illuminate emails" and "Use my address". If it only shows "pages-build-deployment", add the files by hand:
+
+1. In your repo on GitHub, click **Add file › Create new file**.
+2. In the name box, type the full path, including the folders, for example `.github/workflows/check.yml`. Typing each `/` creates a folder.
+3. Paste that file's contents and click **Commit changes**.
+4. Repeat for each file:
+   - `.github/workflows/check.yml`
+   - `.github/workflows/emails.yml`
+   - `.github/workflows/domain.yml`
+   - `.github/scripts/send-emails.js`
+   - `.github/scripts/set-domain.js`
+5. Also make sure `tests/check.js` is up to date (upload the latest copy).
+
+The automatic checks start on your next commit. The emails start once you add the three secrets below.
 
 ## Email reminders and weekly reports
 
