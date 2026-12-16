@@ -1,4 +1,4 @@
-/* Switches Illuminate's links to your own domain. Run from GitHub: Actions › "Use my domain" › Run workflow.
+/* Switches Illuminate's links (canonical, sharing previews, sitemap) to a new address, such as your Cloudflare Pages address or your own domain. Run from GitHub: Actions › "Use my domain" › Run workflow.
    Or on a computer: node .github/scripts/set-domain.js learnilluminate.com */
 const fs = require('fs'), path = require('path');
 let dom = String(process.argv[2] || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
@@ -10,5 +10,6 @@ for (const f of ['index.html', 'robots.txt', 'sitemap.xml']) {
   const s = fs.readFileSync(p, 'utf8'), t = s.replace(/https:\/\/[a-z0-9.-]+(\/illuminate)?\/(?=["'<\s]|og-image|icon-|sitemap)/g, NEW);
   if (t !== s) { fs.writeFileSync(p, t); changed++; console.log(`Updated ${f}`); }
 }
-fs.writeFileSync(path.join(root, 'CNAME'), dom + '\n'); console.log(`Wrote CNAME: ${dom}`);
+if (process.env.GITHUB_PAGES_DOMAIN === 'yes') { fs.writeFileSync(path.join(root, 'CNAME'), dom + '\n'); console.log(`Wrote CNAME: ${dom}`); }
+else if (fs.existsSync(path.join(root, 'CNAME'))) { fs.unlinkSync(path.join(root, 'CNAME')); console.log('Removed CNAME (not needed on Cloudflare Pages).'); }
 console.log(changed ? 'Done.' : 'Links were already up to date.');
