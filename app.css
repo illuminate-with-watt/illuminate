@@ -613,6 +613,18 @@ footer .legal a{color:inherit;text-decoration:underline;text-underline-offset:2p
 .chData summary{cursor:pointer;font:600 13px var(--ui);color:var(--blue);margin-top:6px}
 .chData .satTblW{margin-top:8px}
 .tvRich .passage{margin:0;border:0;padding:0;background:none}
+.wrText{width:100%;min-height:52vh;resize:vertical;font:400 17px/1.6 var(--serif);padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
+.wrStats{display:flex;flex-wrap:wrap;gap:8px 18px;font:500 14px var(--ui);margin:6px 0 12px}
+.wrDom{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 10px;text-align:left}
+.wrDom legend{padding:0 6px;font:500 15px/1.4 var(--ui)}
+.wrLv{display:grid;gap:2px;margin:4px 0 8px;color:var(--muted);font-size:13px}
+.wrRad{display:flex;flex-wrap:wrap;gap:8px 16px}.wrRad label{display:inline-flex;align-items:center;gap:6px;font:600 15px var(--ui);min-height:32px;cursor:pointer}
+.wrRad input{width:20px;height:20px;accent-color:var(--blue)}
+.planWeeks{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.planWeeks>li{border:1px solid var(--line);border-radius:14px;padding:10px 14px;text-align:left}
+.planWeeks>li.now{border-color:var(--gold);box-shadow:0 0 0 2px var(--goldsoft)}
+.planWeeks ul{margin:6px 0 0;padding-left:20px;font-size:14.5px}
+.planChips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.planChips .labChip{padding:6px 12px;font-size:13px}
 .proHero.actHero{background:linear-gradient(135deg,#0b3d33,#0f6e57 55%,#164e8a)}
 #satView{position:fixed;inset:0;z-index:8000;background:var(--bg);overflow:auto;color:var(--ink)}#satView.hidden{display:none}.satTop{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--line)}.satTop small{display:block;font:600 11px var(--mono);letter-spacing:.06em;color:var(--muted)}.satTop b{font:600 17px var(--ui)}.satTop .x{position:static;font-size:28px;background:none;border:0;color:var(--ink);cursor:pointer;width:40px;height:40px}.satTimer{display:flex;gap:8px;align-items:center;font:700 20px var(--mono)}.satTimer .link{font:600 12px var(--ui)}
 .satBody{max-width:1180px;margin:0 auto;padding:22px 20px 90px}.satQ{display:grid;gap:22px}.satQ.two{grid-template-columns:1fr 1fr}.satL{border-right:1px solid var(--line);padding-right:22px}.satR h2{font:600 18px/1.45 var(--ui);margin:10px 0 14px}.satQh{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px dashed var(--line);padding-bottom:8px}.satQh b{background:var(--ink);color:var(--bg);border-radius:6px;padding:2px 9px;font:700 14px var(--mono)}.satFlag{background:none;border:0;color:var(--muted);font:600 13px var(--ui);cursor:pointer}.satFlag.on{color:var(--gold2)}
