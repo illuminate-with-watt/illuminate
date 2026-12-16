@@ -4727,11 +4727,11 @@ function finishFinal(){const sj=L.sj,S=subjOf(sj),total=L.items.length,score=Mat
 
 /* ================= SITE SETTINGS (edited from the owner panel) ================= */
 let SET={paypal:JSON.parse(JSON.stringify(CONFIG.paypal)),firebase:{apiKey:'',authDomain:'',projectId:'',appId:''},github:{owner:CONFIG.github.owner,repo:CONFIG.github.repo,branch:CONFIG.github.branch},updated:''};
-function mergeSet(s){if(!s)return;if(s.paypal)SET.paypal={...SET.paypal,...s.paypal,plans:{...SET.paypal.plans,...(s.paypal.plans||{})}};if(s.firebase)SET.firebase={...SET.firebase,...s.firebase};if(s.github)SET.github={...SET.github,...s.github};if(s.prices)CONFIG.prices=JSON.parse(JSON.stringify({...CONFIG.prices,...s.prices}));if(s.competitors)CONFIG.competitors={...CONFIG.competitors,...s.competitors,brilliant:{...CONFIG.competitors.brilliant,...(s.competitors.brilliant||{})},duolingo:{...CONFIG.competitors.duolingo,...(s.competitors.duolingo||{})}};if(s.legal)SET.legal={...(SET.legal||{}),...s.legal};if(s.ai)SET.ai={...(SET.ai||{}),...s.ai};if(s.adminEmail)SET.adminEmail=s.adminEmail;if(s.updated)SET.updated=s.updated;if(typeof drawPricing==='function')try{drawPricing();}catch(e){}}
+function mergeSet(s){if(!s)return;if(s.paypal)SET.paypal={...SET.paypal,...s.paypal,plans:{...SET.paypal.plans,...(s.paypal.plans||{})}};if(s.firebase)SET.firebase={...SET.firebase,...s.firebase};if(s.github)SET.github={...SET.github,...s.github};if(s.prices)CONFIG.prices=JSON.parse(JSON.stringify({...CONFIG.prices,...s.prices}));if(s.competitors)CONFIG.competitors={...CONFIG.competitors,...s.competitors,brilliant:{...CONFIG.competitors.brilliant,...(s.competitors.brilliant||{})},duolingo:{...CONFIG.competitors.duolingo,...(s.competitors.duolingo||{})}};if(s.legal)SET.legal={...(SET.legal||{}),...s.legal};if(s.ai)SET.ai={...(SET.ai||{}),...s.ai};if(s.adminEmail)SET.adminEmail=s.adminEmail;if(typeof s.siteUrl==='string')SET.siteUrl=s.siteUrl;if(s.updated)SET.updated=s.updated;if(typeof drawPricing==='function')try{drawPricing();}catch(e){}}
 async function loadSettings(){let remote=null,local=null;try{const r=await fetch(CONFIG.settingsUrl||'settings.json',{cache:'no-store'});if(r.ok)remote=await r.json();}catch(e){}
  try{local=JSON.parse(localStorage.getItem('illuminate.settingsLocal')||'null');}catch(e){}
  mergeSet(remote);if(local&&(!remote||(local.updated||'')>(remote.updated||'')))mergeSet(local);return SET;}
-const settingsJSON=()=>({version:1,updated:SET.updated,paypal:SET.paypal,firebase:SET.firebase,github:SET.github,prices:CONFIG.prices,competitors:CONFIG.competitors,legal:SET.legal||{},ai:SET.ai||{},adminEmail:SET.adminEmail||''});
+const settingsJSON=()=>({version:1,updated:SET.updated,paypal:SET.paypal,firebase:SET.firebase,github:SET.github,prices:CONFIG.prices,competitors:CONFIG.competitors,legal:SET.legal||{},ai:SET.ai||{},adminEmail:SET.adminEmail||'',siteUrl:SET.siteUrl||''});
 let GH_TOKEN='';
 const ghReady=()=>!!(SET.github.owner&&SET.github.repo&&!/YOUR_/.test(SET.github.owner+SET.github.repo));
 const b64e=s=>btoa(unescape(encodeURIComponent(s))),b64d=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,''))));
@@ -4960,7 +4960,7 @@ async function ownerPanel(){const pr=await loadPromo();await loadSettings();cons
   <div class="two"><label class="field"><span>GitHub user or organization</span><input id="ghO" value="${esc(ghReady()?S.github.owner:'')}" autocomplete="off" spellcheck="false"></label><label class="field"><span>Repository</span><input id="ghR" value="${esc(ghReady()?S.github.repo:'')}" autocomplete="off" spellcheck="false"></label></div>
   <label class="field"><span>Branch</span><input id="ghB" value="${esc(S.github.branch||'main')}"></label>
   <label class="field"><span>Fine-grained token (Repository access: only this repo · Contents: read and write)</span><input id="ghT" type="password" autocomplete="off" placeholder="${GH_TOKEN?'Token is set for this tab':'github_pat_…'}"></label>
-  <button class="btn gold" style="width:100%">Save</button><div id="ghOut"></div></form>`;
+  <button class="btn gold" style="width:100%">Save</button><div id="ghOut"></div></form><form class="box" id="siteForm"><h3>Site address</h3><p class="sub" style="font-size:14px">After you move Illuminate to a new host (like Cloudflare Pages), enter the new address and save. Visitors to the old GitHub Pages address are then sent to the new one automatically. Leave it blank to turn redirects off.</p><input class="search" id="siteUrl" type="url" placeholder="https://illuminate.pages.dev/" value="${esc(SET.siteUrl||'')}" aria-label="New site address" style="width:100%"><div style="margin-top:10px"><button class="btn">Save</button></div><div id="siteOut"></div></form>`;
  if(OTAB==='learners')body=`<div class="box"><h3>Learners on this device</h3><div class="scroll"><table><tr><th>Name</th><th>Sign-in</th><th>XP</th><th>Plan</th><th></th></tr>${users.map(([em,p])=>`<tr><td>${esc(p.name)}<br><small style="color:var(--muted)">${esc(em)}</small></td><td>${esc(DB.users[em]?.provider||'local')}</td><td>${p.xp}</td><td>${proActive(p)?'Pro':'Free'}</td><td><button class="btn ghost act" data-gp="${esc(em)}" style="min-height:36px">${proActive(p)?'Remove Pro':'Gift 30 days'}</button></td></tr>`).join('')||'<tr><td colspan="5">No learner accounts yet.</td></tr>'}</table></div></div>`;
  if(OTAB==='sec')body=`<form class="box" id="pwForm"><h3>Change owner username or password</h3><label class="field"><span>New username (leave blank to make a random one)</span><input id="nu" autocomplete="off" spellcheck="false"></label><label class="field"><span>New password (16+ characters, leave blank to make a random one)</span><input type="password" id="pw1" autocomplete="new-password"></label><label class="field"><span>Repeat the password</span><input type="password" id="pw2" autocomplete="new-password"></label><button class="btn gold" style="width:100%">Make new owner login</button><div id="pwOut"></div></form>`;
  const sh=modal(`<h2 style="text-align:left">Owner panel</h2><p class="sub" style="margin:4px 0 12px">Signed in as the owner for this tab.</p><div class="subtabs otabs">${OTABS.map(t=>`<button type="button" data-ot="${t[0]}" class="${OTAB===t[0]?'on':''}">${t[1]}</button>`).join('')}</div><div class="adm">${body}</div><button class="btn ghost" id="owOut" style="margin-top:14px">Sign out of owner panel</button>`,true);
@@ -4989,6 +4989,7 @@ async function ownerPanel(){const pr=await loadPromo();await loadSettings();cons
   $('#ppClear').onclick=()=>{SET.paypal.clientId='PASTE_YOUR_PAYPAL_CLIENT_ID';Object.keys(SET.paypal.plans).forEach(k=>SET.paypal.plans[k]='P-PASTE_PLAN_ID');window.paypal=undefined;PP_LOADING=null;saveSettings($('#ppOut'));};}
  if(OTAB==='signin'){$('#fbRulesCopy').onclick=()=>navigator.clipboard.writeText(FIRESTORE_RULES).then(()=>toast('Rules copied')).catch(()=>{});$('#fbForm').onsubmit=e=>{e.preventDefault();SET.firebase={apiKey:$('#fbK').value.trim(),authDomain:$('#fbD').value.trim(),projectId:$('#fbP').value.trim(),appId:$('#fbA').value.trim()};FBA=null;if(SET.firebase.apiKey&&!SET.firebase.authDomain){$('#fbOut').innerHTML='<p class="err">authDomain is needed too.</p>';return;}saveSettings($('#fbOut'));};
   $('#fbOff').onclick=()=>{SET.firebase={apiKey:'',authDomain:'',projectId:'',appId:''};FBA=null;saveSettings($('#fbOut'));};}
+ if(OTAB==='pub')$('#siteForm').onsubmit=e=>{e.preventDefault();let v=$('#siteUrl').value.trim();if(v&&!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/.*)?$/i.test(v)){$('#siteOut').innerHTML='<p class="err">Use a full https:// address.</p>';return;}if(v&&!v.endsWith('/'))v+='/';SET.siteUrl=v;saveSettings($('#siteOut'));};
  if(OTAB==='pub')$('#ghForm').onsubmit=async e=>{e.preventDefault();SET.github={owner:$('#ghO').value.trim(),repo:$('#ghR').value.trim(),branch:$('#ghB').value.trim()||'main'};const t=$('#ghT').value.trim();if(t)GH_TOKEN=t;$('#ghT').value='';
   if(ghReady()&&GH_TOKEN){const r=await fetch(`https://api.github.com/repos/${SET.github.owner}/${SET.github.repo}`,{headers:{Authorization:'Bearer '+GH_TOKEN}}).catch(()=>null);$('#ghOut').innerHTML=r&&r.ok?'<p style="color:var(--good2);font-weight:600">Connected to the repo. You can publish from the other tabs now.</p>':'<p class="err">Couldn’t reach that repo with this token.</p>';}
   SET.updated=new Date().toISOString();try{localStorage.setItem('illuminate.settingsLocal',JSON.stringify(settingsJSON()));}catch(x){}if(!ghReady())$('#ghOut').innerHTML='<p class="note" style="text-align:left">Saved.</p>';};
@@ -5751,7 +5752,7 @@ const isUid=id=>typeof id==='string'&&id.startsWith('u:');
 const myUid=()=>CLOUD.uid;
 async function fsx(){return fbStore();}
 function publicProfile(){return{name:P.name,avatar:P.avatar||null,xp:P.xp,weekXp:P.week===weekId()?P.weekXp:0,week:weekId(),streak:P.streak,league:P.league,lw:`${P.league}|${weekId()}`,hue:P.hue||215,code:friendCode(ME),pro:isPro(),updated:Date.now()};}
-async function publishProfile(){if(!cloudOn()||!P||CLOUD.dead)return;try{const db=await fsx();await db.collection('profiles').doc(myUid()).set(publicProfile());
+async function publishProfile(){if(!cloudOn()||!P||CLOUD.dead)return;try{const db=await fsx();{const pp=publicProfile(),h=JSON.stringify(pp);if(h!==CLOUD.pubHash){await db.collection('profiles').doc(myUid()).set(pp);CLOUD.pubHash=h;}}
  if(P.codeReg!==friendCode(ME)){try{await db.collection('codes').doc(friendCode(ME)).set({uid:myUid()});P.codeReg=friendCode(ME);}catch(e){}}
  if((P.classes||[]).length)await publishClassProgress(db);}catch(e){}}
 async function loadProfiles(ids){if(!cloudOn())return;const db=await fsx();await Promise.all(ids.filter(isUid).map(async id=>{try{const d=await db.collection('profiles').doc(id.slice(2)).get();if(d.exists)RPF[id]={...d.data(),uid:id.slice(2)};}catch(e){}}));}
@@ -5806,9 +5807,9 @@ async function famCheck(){if(!cloudOn()||!P)return;try{const db=await fsx();cons
 const CLS={};let CLS_TAB='learn';
 const clsCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++)s+=A[Math.floor(Math.random()*32)];return s;};
 const secPct=id=>{const s=BYID[id];return s?Math.min(100,Math.round(secStep(s)/SUBJ[s.subj].SPS*100)):0;};
-async function getClass(code,fresh){if(!fresh&&CLS[code]&&Date.now()-CLS[code]._at<30000)return CLS[code];const db=await fbStore();const d=await db.collection('classes').doc(code).get();if(!d.exists)return null;CLS[code]={...d.data(),code,_at:Date.now()};return CLS[code];}
-async function publishClassProgress(db){for(const code of P.classes||[]){try{const c=await getClass(code);if(!c)continue;const prog={};(c.assign||[]).forEach(a=>prog[a.sec]=secPct(a.sec));
- await db.collection('classes').doc(code).collection('members').doc(CLOUD.uid).set({name:P.name,xp:P.xp,streak:P.streak,prog,updated:Date.now()});}catch(e){}}}
+async function getClass(code,fresh){if(!fresh&&CLS[code]&&Date.now()-CLS[code]._at<(fresh===false?18e5:30000))return CLS[code];const db=await fbStore();const d=await db.collection('classes').doc(code).get();if(!d.exists)return null;CLS[code]={...d.data(),code,_at:Date.now()};return CLS[code];}
+async function publishClassProgress(db){CLOUD.clsHash=CLOUD.clsHash||{};for(const code of P.classes||[]){try{const c=await getClass(code,false);if(!c)continue;const prog={};(c.assign||[]).forEach(a=>prog[a.sec]=secPct(a.sec));
+ const rec={name:P.name,xp:P.xp,streak:P.streak,prog},h=JSON.stringify(rec);if(CLOUD.clsHash[code]===h)continue;await db.collection('classes').doc(code).collection('members').doc(CLOUD.uid).set({...rec,updated:Date.now()});CLOUD.clsHash[code]=h;}catch(e){}}}
 async function joinClass(raw){const code=raw.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==6){toast('Class codes have 6 letters and numbers.');return;}
  try{const c=await getClass(code,true);if(!c){toast('No class found with that code.');return;}if(c.teacher===CLOUD.uid){toast('That’s your own class.');return;}P.classes=P.classes||[];if(P.classes.includes(code)){toast('You’re already in that class.');return;}
   P.classes.push(code);save();const db=await fbStore();await publishClassProgress(db);toast(`${sm(IC.users,24)} You joined ${esc(c.name)}`);go('classes');}catch(e){toast('Couldn’t join right now. Try again.');}}
@@ -5910,7 +5911,7 @@ const pCode=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';const b=new Uint32Arr
 function parentSummary(){const subj=P.subjects.filter(s=>SUBJ[s]).map(s=>{const X=SUBJ[s];return{n:X.S.name,c:X.S.c,pct:Math.round(pathOf(s)/X.steps*1000)/10,done:X.secs.filter(secDone).length,of:X.secs.length};});
  const taking=(P.taking||[]).map(id=>BYID[id]).filter(Boolean).map(s=>({t:s.title,s:s.S.name,pct:Math.min(100,Math.round(secStep(s)/SUBJ[s.subj].SPS*100))}));const t=(P.sat&&P.sat.tests)||[];
  return{uid:CLOUD.uid,name:P.name,avatar:P.avatar||null,streak:P.streak,xp:P.xp,weekXp:P.week===weekId()?P.weekXp:0,lessons:P.lessons||0,active:Date.now(),subj,taking,certs:Object.entries(P.certs||{}).filter(([k,v])=>v&&v.passed).map(([k,v])=>({n:SUBJ[k]?SUBJ[k].S.name:k,best:v.best})),sat:t.length?{best:Math.max(...t.map(x=>x.total)),last:t[t.length-1].total,n:t.length}:null,labs:Object.keys(P.labs||{}).length,updated:Date.now()};}
-async function publishParent(){if(!cloudOn()||!P||!P.parentCode)return;try{const db=await fbStore();await db.collection('summaries').doc(P.parentCode).set(parentSummary());}catch(e){}}
+async function publishParent(){if(!cloudOn()||!P||!P.parentCode)return;try{const db=await fbStore();const s=parentSummary(),h=JSON.stringify({...s,active:0,updated:0});if(CLOUD.parHash===h+P.parentCode)return;await db.collection('summaries').doc(P.parentCode).set(s);CLOUD.parHash=h+P.parentCode;}catch(e){}}
 {const _pp=publishProfile;publishProfile=async function(){await _pp();await publishParent();};}
 async function makeParentCode(){if(!cloudOn()){toast('Parent access needs an online account.');return;}const db=await fbStore();if(P.parentCode){try{await db.collection('summaries').doc(P.parentCode).delete();}catch(e){}}P.parentCode=pCode();save();await publishParent();openParentAccess();}
 async function stopParentCode(){if(P.parentCode){try{const db=await fbStore();await db.collection('summaries').doc(P.parentCode).delete();}catch(e){}}P.parentCode=null;save();closeModal();toast('Parent access turned off.');}
@@ -6073,8 +6074,8 @@ async function flushStats(){const q=STATQ,s=STATS;STATQ={};STATS={};if(!cloudOn(
    ...Object.entries(s).map(([k,v])=>db.collection('secstats').doc(String(k).replace(/[\/.#$\[\]]/g,'_').slice(0,120)).set({starts:inc(Math.min(5,v.starts)),done:inc(Math.min(5,v.done))},{merge:true}))]);}catch(e){}}
 {const _ol=openLesson;openLesson=function(){const r=_ol.apply(this,arguments);if(L&&L.c&&L.mode!=='speed')noteSec(L.c.id,'starts');return r;};
  const _el=endLesson;endLesson=function(){if(L&&L.c)noteSec(L.c.id,'done');return _el.apply(this,arguments);};
- const _cl=closeLesson;closeLesson=function(){const r=_cl.apply(this,arguments);flushStats();return r;};
- addEventListener('pagehide',()=>{flushStats();});}
+ const _cl=closeLesson;closeLesson=function(){const r=_cl.apply(this,arguments);const pend=Object.values(STATQ).reduce((a,v)=>a+v.n,0);if(pend>=30)flushStats();return r;};
+ addEventListener('pagehide',()=>{flushStats();});addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushStats();});}
 async function loadInsights(){const box=$('#insList');if(!box)return;if(!cloudOn()){box.innerHTML='<p class="note" style="text-align:left">Insights need cloud accounts (Firebase).</p>';return;}
  try{const db=await fbStore();const [qs,ss]=await Promise.all([db.collection('qstats').get(),db.collection('secstats').get()]);
   const q=qs.docs.map(d=>({k:d.id,...d.data()})).filter(r=>r.n>=15).map(r=>({...r,rate:r.miss/r.n})).sort((a,b)=>b.rate-a.rate);
@@ -6088,7 +6089,7 @@ async function loadInsights(){const box=$('#insList');if(!box)return;if(!cloudOn
 const rndTok=()=>{const A='abcdefghijkmnpqrstuvwxyz23456789';const b=new Uint32Array(24);crypto.getRandomValues(b);return [...b].map(x=>A[x%A.length]).join('');};
 async function publishMail(){if(!cloudOn()||!P||!P.mail||!(P.mail.daily||P.mail.weekly||P.mail.parent))return;
  try{const u=await fbUser();if(!u||!u.email||!u.emailVerified)return;const db=await fbStore();const M=P.mail;
-  await db.collection('mail').doc(u.uid).set({uid:u.uid,email:u.email,name:P.name,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Los_Angeles',daily:!!M.daily,weekly:!!M.weekly,parentEmail:M.parent||'',token:M.token,ptoken:M.ptoken,streak:P.streak||0,lastDay:P.lastDay||'',weekXp:P.week===weekId()?P.weekXp:0,week:weekId(),lessons:P.lessons||0,site:SITE_URL(),updated:Date.now()},{merge:true});}catch(e){}}
+  const rec={uid:u.uid,email:u.email,name:P.name,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Los_Angeles',daily:!!M.daily,weekly:!!M.weekly,parentEmail:M.parent||'',token:M.token,ptoken:M.ptoken,streak:P.streak||0,lastDay:P.lastDay||'',weekXp:P.week===weekId()?P.weekXp:0,week:weekId(),lessons:P.lessons||0,site:SITE_URL()};const h=JSON.stringify(rec);if(CLOUD.mailHash===h)return;await db.collection('mail').doc(u.uid).set({...rec,updated:Date.now()},{merge:true});CLOUD.mailHash=h;}catch(e){}}
 async function fbUser(){try{await fbStore();return firebase.auth().currentUser;}catch(e){return null;}}
 {const _pp=publishProfile;publishProfile=async function(){await _pp();await publishMail();};}
 async function openMailPrefs(){if(!cloudOn()){toast('Email reminders need an online account.');return;}
@@ -6404,6 +6405,34 @@ function calD(k,d){const r=CAL[k];if(r==null)return d;return Math.max(1,Math.min
 /* ---------- flashcards show any answer type ---------- */
 {const _ac=addCard;addCard=function(it){if(it&&NEWTYPES.includes(it.type)&&it.type!=='write'){const c={...it,answer:answerText(it),type:'mc'};return _ac(c);}if(it&&it.type==='write')return _ac({...it,type:'mc'});return _ac(it);};}
 
+/* =====================================================================
+   LOWER DATABASE USE (keeps Illuminate inside Firebase's free daily limits)
+   - During a lesson, SAT test, lab or exam: changes stay on the device and
+     are saved to the cloud when it ends (or after 2 minutes at most).
+   - Elsewhere: saved 20 seconds after the last change.
+   - Always saved right away when the tab is hidden or closed.
+   ===================================================================== */
+function nextPacificMidnight(){const now=new Date(),pt=new Date(now.toLocaleString('en-US',{timeZone:'America/Los_Angeles'})),diff=now-pt;const m=new Date(pt);m.setHours(24,5,0,0);return m.getTime()+diff;}
+queuePush=function(){if(!cloudOn())return;if(P&&DB.users[ME]&&DB.users[ME].uid)P._dirty=P._dirty||Date.now();CLOUD.status='pending';
+ const wait=busy()?120000:20000,due=Date.now()+wait;if(CLOUD.timer&&CLOUD.due&&CLOUD.due<=due)return;clearTimeout(CLOUD.timer);CLOUD.due=due;CLOUD.timer=setTimeout(()=>{CLOUD.timer=null;CLOUD.due=0;cloudPush();},wait);};
+function flushNow(publish){if(!cloudOn()||CLOUD.dead)return;if(publish)CLOUD.pubNow=true;if(CLOUD.status==='pending'||CLOUD.timer){clearTimeout(CLOUD.timer);CLOUD.timer=null;CLOUD.due=0;cloudPush();}else if(publish&&typeof publishProfile==='function'&&Date.now()-(CLOUD.pubAt||0)>120000){CLOUD.pubAt=Date.now();publishProfile();}}
+{const _cl=closeLesson;closeLesson=function(){const r=_cl.apply(this,arguments);setTimeout(()=>flushNow(true),300);return r;};}
+{const _eg=examGrade;examGrade=function(){const r=_eg.apply(this,arguments);setTimeout(()=>flushNow(true),300);return r;};}
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushNow(false);});
+addEventListener('pagehide',()=>flushNow(false));
+{const _sf=satFinish;satFinish=function(){const r=_sf.apply(this,arguments);setTimeout(()=>flushNow(true),300);return r;};}
+{const _lc=closeLab;closeLab=function(){const r=_lc.apply(this,arguments);setTimeout(()=>flushNow(true),300);return r;};}
+
+/* =====================================================================
+   MOVED HOSTS: if settings.json has a siteUrl and this page is the old
+   GitHub Pages copy, send visitors to the new address.
+   ===================================================================== */
+(async()=>{try{if(!/\.github\.io$/i.test(location.hostname))return;const r=await fetch('settings.json',{cache:'no-store'});if(!r.ok)return;const s=await r.json();const to=String(s.siteUrl||'');
+ if(!/^https:\/\//.test(to))return;const u=new URL(to);if(u.hostname===location.hostname)return;
+ const bar=document.createElement('div');bar.setAttribute('role','status');bar.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;padding:14px 18px;background:#1d5bd8;color:#fff;font:600 15px/1.4 system-ui,sans-serif;text-align:center';
+ bar.textContent='Illuminate has moved to '+u.host+'. Taking you there now… If you have an account, sign in again there; your progress is saved to your account.';document.body.append(bar);
+ setTimeout(()=>location.replace(u.origin+u.pathname+location.search+location.hash),2500);}catch(e){}})();
+
 /* ================= SYNC ACROSS DEVICES =================
    - Every save merges with whatever other devices saved, so two devices never erase each other's progress.
    - When you come back to a tab, it picks up progress made on your other devices.
@@ -6461,7 +6490,7 @@ cloudPull=async function(uid){const db=await fbStore();const s=await db.collecti
  return{prog,updated:d.updated||0,name:d.name||'',user:d.user?(()=>{try{return JSON.parse(d.user);}catch(e){return null;}})():null};};
 
 let PUSHING=null;
-cloudPush=async function(){if(!cloudOn()||CLOUD.dead)return;if(PUSHING){CLOUD.again=true;return PUSHING;}clearTimeout(CLOUD.timer);CLOUD.status='saving';paintSync();
+cloudPush=async function(){if(!cloudOn()||CLOUD.dead)return;if(CLOUD.pausedUntil&&Date.now()<CLOUD.pausedUntil){CLOUD.status='error';paintSync();return;}if(PUSHING){CLOUD.again=true;return PUSHING;}clearTimeout(CLOUD.timer);CLOUD.status='saving';paintSync();
  PUSHING=(async()=>{try{const db=await fbStore(),ref=db.collection('learners').doc(CLOUD.uid);
   /* 1. if another device saved since our last sync, merge its progress in first */
   let merged=false;try{const s=await ref.get();if(s.exists){const d=s.data();if((d.updated||0)>(P._sync||0)){const R=await unpack(d);if(R){const L=clone(P),M=fixWeek(mergeProg(loadBase(),L,R),L,R);replaceP(M,d.updated);merged=true;}}}}catch(e){}
@@ -6472,10 +6501,10 @@ cloudPush=async function(){if(!cloudOn()||CLOUD.dead)return;if(PUSHING){CLOUD.ag
   const copy=clone(P),pk=await packProg(copy);
   CLOUD.inflight=ref.set({data:pk.data,z:pk.z,user:JSON.stringify(user),updated,name:P.name,email:ME,v:2});await CLOUD.inflight;
   const savedCopy=clone(P);delete savedCopy._dirty;saveBase(savedCopy);
-  if(typeof publishProfile==='function'&&Date.now()-(CLOUD.pubAt||0)>20000){CLOUD.pubAt=Date.now();publishProfile();}
+  if(typeof publishProfile==='function'&&Date.now()-(CLOUD.pubAt||0)>(CLOUD.pubNow?0:300000)){CLOUD.pubNow=false;CLOUD.pubAt=Date.now();publishProfile();}
   try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}CLOUD.status='saved';CLOUD.last=updated;CLOUD.err='';
   if(merged)afterRemote(true);}
- catch(e){if(P)P._dirty=P._dirty||Date.now();CLOUD.status='error';CLOUD.err=e&&e.code==='permission-denied'?'The database rules are blocking saves. The owner can fix this in Owner panel › Accounts & sync.':'Couldn’t reach your account. Changes are kept on this device and will sync later.';}
+ catch(e){if(P)P._dirty=P._dirty||Date.now();CLOUD.status='error';if(e&&e.code==='resource-exhausted'){CLOUD.pausedUntil=nextPacificMidnight();}CLOUD.err=e&&e.code==='resource-exhausted'?'Cloud saving is paused until about midnight Pacific time because Illuminate reached its daily limit. Your progress is safe on this device and will sync automatically.':e&&e.code==='permission-denied'?'The database rules are blocking saves. The owner can fix this in Owner panel › Accounts & sync.':'Couldn’t reach your account. Changes are kept on this device and will sync later.';}
  paintSync();})();
  try{await PUSHING;}finally{PUSHING=null;if(CLOUD.again){CLOUD.again=false;queuePush();}}};
 
@@ -6490,13 +6519,13 @@ function afterRemote(fromMerge){applyPrefs();if(busy()){REMOTE_PENDING=true;retu
  if(!fromMerge)toast(`${sm(IC.shield,22)} Updated with progress from your other device`,2800);}
 /* pick up progress from other devices when this tab comes back into view */
 let LAST_CHECK=0;
-async function checkRemote(force){if(!cloudOn()||CLOUD.dead||PUSHING)return;if(!force&&Date.now()-LAST_CHECK<15000)return;LAST_CHECK=Date.now();
+async function checkRemote(force){if(!cloudOn()||CLOUD.dead||PUSHING)return;if(!force&&(Date.now()-LAST_CHECK<120000||Date.now()-(CLOUD.last||0)<60000))return;if(CLOUD.pausedUntil&&Date.now()<CLOUD.pausedUntil)return;LAST_CHECK=Date.now();
  try{const db=await fbStore();const s=await db.collection('learners').doc(CLOUD.uid).get();if(!s.exists)return;const d=s.data();if((d.updated||0)<=(P._sync||0))return;
   if(P._dirty||CLOUD.status==='pending'){cloudPush();return;}
   const R=await unpack(d);if(!R)return;replaceP(R,d.updated);const c=clone(P);saveBase(c);CLOUD.last=d.updated;afterRemote(false);}catch(e){}}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkRemote();});
 addEventListener('focus',()=>checkRemote());
-setInterval(()=>{if(document.visibilityState==='visible')checkRemote();},90000);
+setInterval(()=>{if(document.visibilityState==='visible')checkRemote();},600000);
 /* when a lesson or dialog closes, show anything that arrived meanwhile */
 {const _cl=closeLesson;closeLesson=function(){const r=_cl.apply(this,arguments);if(REMOTE_PENDING)setTimeout(()=>afterRemote(true),300);return r;};}
 

@@ -18,7 +18,8 @@ Interactive lessons for high school engineering, medical, science, math, Spanish
 | `robots.txt`, `sitemap.xml` | Help Google find and list the site |
 | `tests/check.js`, `.github/workflows/check.yml` | Automatic checks that run on GitHub after every change |
 | `.github/workflows/emails.yml`, `.github/scripts/send-emails.js` | Sends streak reminders and weekly reports (after you add 3 secrets, below) |
-| `.github/workflows/domain.yml`, `.github/scripts/set-domain.js` | Switches the site to your own domain with one click, when you buy one |
+| `.github/workflows/domain.yml`, `.github/scripts/set-domain.js` | Switches the site's links to a new address (Cloudflare Pages or your own domain) with one click |
+| `_headers` | Caching and security settings for Cloudflare Pages (GitHub Pages ignores it) |
 
 ## How learning is organized
 
@@ -42,6 +43,25 @@ Interactive lessons for high school engineering, medical, science, math, Spanish
 1. Create a repository in your organization and upload all four files to the root.
 2. Go to **Settings → Pages**, set **Source** to *Deploy from a branch*, pick `main` and `/ (root)`, and save.
 3. After a minute the site is live at `https://YOUR-ORG.github.io/YOUR-REPO/`.
+
+## 1b. Move to Cloudflare Pages (recommended before you market Illuminate)
+
+GitHub Pages doesn't allow sites whose main purpose is selling things (Illuminate sells Pro), and it has a soft limit of 100 GB of traffic a month. Cloudflare Pages is free, has no bandwidth limit, and deploys straight from this same GitHub repo, so you keep working exactly as you do now.
+
+1. **Create a free account** at dash.cloudflare.com. (If you're under 18, a parent or guardian may need to create it.)
+2. Go to **Workers & Pages › Create › Pages › Connect to Git**. Sign in with GitHub and allow Cloudflare to see the `illuminate-with-watt/illuminate` repository.
+3. Pick the repo and set: **Framework preset** = None, **Build command** = leave empty, **Build output directory** = `/`. Click **Save and Deploy**.
+4. When it finishes you get an address like `https://illuminate.pages.dev` (if that name is taken, Cloudflare adds letters; you can see it in the project's page). Open it and check the site works.
+5. **Firebase › Authentication › Settings › Authorized domains › Add domain**: add your `….pages.dev` address. Without this, Google sign-in won't work on the new address. If you set up AI Watt, also add it to your reCAPTCHA key.
+6. On GitHub: **Actions › Use my address › Run workflow**, and type the address without `https://` (like `illuminate.pages.dev`). This updates the links Google and sharing previews use. Cloudflare redeploys by itself.
+7. Open the owner panel **on the new address** › **Publishing › Site address**, enter the new address and save (then publish settings.json as usual). From then on, anyone who opens the old github.io address sees a short "Illuminate has moved" note and is taken to the same page on the new address. Reminder emails use the new address too.
+8. Leave GitHub Pages turned on, so old links keep redirecting. Update your YouTube description and other links to the new address.
+
+Good to know:
+- Everything you publish from the owner panel still goes to GitHub, and Cloudflare redeploys within a minute or two. The free plan allows 500 deploys a month.
+- Signed-in learners keep everything: their progress is in their account. Guest progress, the cookie notice choice and theme were stored on the old address, so guests start fresh on the new one (they can sign up on the old address first to keep their progress).
+- Anyone who installed Illuminate as an app from the old address should reinstall it from the new one.
+- Your owner login on the new address works the same way; settings saved "in this browser only" need to be saved again there.
 
 ## 2. Owner panel
 
@@ -242,6 +262,10 @@ Setup:
 
 ## Custom domain (when you buy one)
 
+**If you're on Cloudflare Pages (recommended):** in your Pages project, open **Custom domains › Set up a custom domain**, enter the domain and follow the steps (if the domain is registered with Cloudflare, it sets up DNS for you). Then do steps 5–7 of "Move to Cloudflare Pages" with the new domain.
+
+**If you're still on GitHub Pages:**
+
 1. Buy a domain from any registrar (for example, illuminate-learn.com).
 2. In your repo, open **Settings › Pages › Custom domain**, enter the domain and click **Save**. GitHub adds a `CNAME` file for you.
 3. At your registrar, add DNS records:
@@ -374,8 +398,8 @@ The language menu (top of the landing page, and Profile › Site language) now h
 
 **Domain.** Buy one from a registrar such as Cloudflare, Porkbun or Namecheap (often about $10–15 a year for a .com; check current prices). Then:
 1. At your registrar, add the DNS records from "Custom domain" above.
-2. On GitHub: **Actions › Use my domain › Run workflow**, type your domain (like `learnilluminate.com`). This updates the links in `index.html`, `robots.txt` and `sitemap.xml` and adds a `CNAME` file for you.
-3. Repo **Settings › Pages**: check your domain appears, wait for the certificate, then tick **Enforce HTTPS**.
+2. On GitHub: **Actions › Use my address › Run workflow**, type your domain (like `learnilluminate.com`). This updates the links in `index.html`, `robots.txt` and `sitemap.xml`. Only if you're still on GitHub Pages, set **Still hosting on GitHub Pages** to `yes` so it adds a `CNAME` file (Cloudflare doesn't need one).
+3. On GitHub Pages: repo **Settings › Pages**, check your domain appears, wait for the certificate, then tick **Enforce HTTPS**. On Cloudflare this happens automatically.
 4. Firebase › Authentication › Settings › **Authorized domains**: add your domain.
 5. Google Search Console: add the new address and submit `sitemap.xml` again.
 
@@ -386,7 +410,8 @@ The language menu (top of the landing page, and Profile › Site language) now h
 Signed-in learners' progress is saved to their account and follows them to any device: XP, streaks, lessons and sections, mistakes, flashcards, practice exam scores, certificates, SAT tests, labs, friends, blocked learners, parent codes, email settings, Pro, and their theme and site language.
 
 - **Using two devices at once:** each save combines the changes from both devices instead of overwriting. XP and lessons from both are added up, new flashcards from both are kept, and something removed on one device stays removed.
-- **Coming back to a tab:** when a learner returns to Illuminate (or every 90 seconds while it's open), it picks up progress made on their other devices.
+- **Coming back to a tab:** when a learner returns to Illuminate (or every 10 minutes while it's open), it picks up progress made on their other devices.
+- **When it saves:** a short while after each change, when a lesson, exam or lab ends, and when the learner leaves or hides the tab. During a lesson it waits until the lesson ends, to save database use.
 - **Offline:** changes are kept on the device and saved to the account when it's back online.
 - **Big accounts:** progress is compressed automatically to fit Firestore's 1 MB limit per account.
 - **Not synced, on purpose:** a learner's own AI key (it stays on the device for safety), and the cookie notice choice (asked once per browser).
@@ -419,3 +444,19 @@ Each teaching lesson has: why it matters → short explanation pages (with formu
 **Real reading in English.** English units include short passages from public-domain works (published before 1929) and U.S. presidential speeches: Dickens, Austen, Twain, Poe, Shelley, Douglass, Dunbar, Dickinson, Hughes, Shakespeare, Wells, Forster, Chopin, Gilman, Emerson, Thoreau, Lincoln, Roosevelt and Kennedy.
 
 **Checks.** `tests/check.js` now also checks the new question types, confirms every skill has a teaching lesson and every course has an overview, and runs every question generator hundreds of times. Medical and first-aid content follows American Heart Association and Red Cross guidance and is marked as learning material, not certification. Please still have the science teacher, nurse and SAT tutor review the new units (see the review checklist).
+
+## Database use (staying on the free plan)
+
+Firebase's free Spark plan allows 50,000 reads, 20,000 writes and 20,000 deletes a day, and 1 GB of storage. The counts reset around midnight Pacific time. Illuminate is built to use as little as possible:
+
+- Progress is saved once at the end of a lesson (not after every answer), plus when a learner leaves the tab.
+- Profiles, class progress, parent view and email settings are only written when something actually changed.
+- Answer statistics are sent in batches of 30 answers, or when the learner leaves.
+- Other devices are checked at most every 10 minutes while the page is open, and when a learner comes back to it.
+- Class details are cached for 30 minutes.
+
+In a test, 40 answers across 4 lessons went from 45 reads and 52 writes to 14 reads and 11 writes. That's roughly 20 writes for a typical 20-minute session, so the free plan should cover about **1,000 learner sessions a day** (writes run out first).
+
+**If the daily limit is reached**, nothing is lost: progress stays on each learner's device, Illuminate shows a short note that cloud saving is paused until about midnight Pacific, and it syncs automatically afterward. Sign-in still works.
+
+**Keep an eye on it:** Firebase console › Firestore Database › **Usage** shows reads and writes per day. If you're regularly above about half the limits, it's time to consider the Blaze plan (pay as you go; the same free amounts are included every day, and you can set a budget alert under Google Cloud › Billing › Budgets).

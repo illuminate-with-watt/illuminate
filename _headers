@@ -1,0 +1,27 @@
+# Cloudflare Pages headers (ignored by GitHub Pages).
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: microphone=(self), camera=(), geolocation=()
+
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache
+/settings.json
+  Cache-Control: no-cache
+/promo.json
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+/app.js
+  Cache-Control: public, max-age=604800
+/app.css
+  Cache-Control: public, max-age=604800
+/*.png
+  Cache-Control: public, max-age=2592000
+/founder.jpg
+  Cache-Control: public, max-age=2592000
