@@ -7,7 +7,9 @@
    Set DRY_RUN=1 to print what would be sent without sending anything. */
 const DAILY_FROM = 18, DAILY_TO = 22;      // send the streak reminder between 6 PM and 10 PM local time
 const WEEKLY_FROM = 17, WEEKLY_TO = 22;    // weekly report on Sunday between 5 PM and 10 PM
-const DEFAULT_SITE = 'https://illuminate-with-watt.github.io/illuminate/';
+const DEFAULT_SITE = 'https://illuminate.learnwithwatt.workers.dev/';
+let MOVED_SITE = '';
+try { const s = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'settings.json'), 'utf8')); if (/^https:\/\//.test(s.siteUrl || '')) MOVED_SITE = s.siteUrl; } catch (e) {}
 
 function local(tz, now = new Date()) {
   let parts;
@@ -22,7 +24,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 
 /* Decide what one learner should get right now. Pure function, so it can be tested. */
 function plan(d, now, flags) {
-  const out = [], L = local(d.tz || 'America/Los_Angeles', now), site = (d.site && /^https:\/\//.test(d.site)) ? d.site : DEFAULT_SITE;
+  const out = [], L = local(d.tz || 'America/Los_Angeles', now), site = MOVED_SITE || ((d.site && /^https:\/\//.test(d.site)) ? d.site : DEFAULT_SITE);
   if (!d.email || flags.unsub) return { out, L, site };
   const practicedToday = d.lastDay === L.date;
   const recent = d.lastDay && daysBetween(d.lastDay, L.date) <= 7;
@@ -50,8 +52,8 @@ function compose(m, d, site) {
   if (m.kind === 'daily') return {
     subject: d.streak > 1 ? `Keep your ${d.streak}-day streak alive` : 'Five minutes with Watt today?',
     html: shell(d.streak > 1 ? `Your ${d.streak}-day streak is waiting` : 'Time for a quick lesson',
-      `<p style="font-size:16px;line-height:1.6">Hi ${name}! You haven’t practiced yet today. One short lesson keeps your streak going${d.streak > 1 ? ` at <b>${d.streak} days</b>` : ''}.</p>${button(site, 'Start a lesson')}`, un, site),
-    text: `Hi ${d.name || 'there'}! You haven't practiced yet today. One short lesson keeps your streak going. ${site}\n\nUnsubscribe: ${un}` };
+      `<p style="font-size:16px;line-height:1.6">Hi ${name}! You haven’t practiced yet today. One short lesson keeps your streak going${d.streak > 1 ? ` at <b>${d.streak} days</b>` : ''}.</p>${d.focus ? `<p style="font-size:15px;line-height:1.6;color:#3a4a6b">${esc(String(d.focus).slice(0, 160))}</p>` : ''}${button(site, 'Start a lesson')}`, un, site),
+    text: `Hi ${d.name || 'there'}! You haven't practiced yet today. One short lesson keeps your streak going.${d.focus ? ' ' + String(d.focus).slice(0, 160) : ''} ${site}\n\nUnsubscribe: ${un}` };
   const stats = `<table style="width:100%;border-collapse:collapse;margin:14px 0;font-size:15px">
 <tr><td style="padding:10px;border-bottom:1px solid #e3e9f5">XP this week</td><td style="padding:10px;border-bottom:1px solid #e3e9f5;text-align:right"><b>${m.weekXp || 0}</b></td></tr>
 <tr><td style="padding:10px;border-bottom:1px solid #e3e9f5">Current streak</td><td style="padding:10px;border-bottom:1px solid #e3e9f5;text-align:right"><b>${d.streak || 0} day${d.streak === 1 ? '' : 's'}</b></td></tr>
