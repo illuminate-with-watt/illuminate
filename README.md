@@ -394,3 +394,28 @@ Signed-in learners' progress is saved to their account and follows them to any d
 ## Watercolor icons
 
 Every emoji on the site has been replaced with hand-painted-style watercolor icons that match Watt (stars, checks, hearts, flames and more). Emails use the Illuminate icon instead of emojis, since email apps can't show these icons.
+
+## Teaching lessons and course quality
+
+**Teaching lessons.** Every course and every unit now has an optional teaching lesson:
+- **Course guide**: the button next to the course name on the Learn page. It gives an overview of the course and lists every unit in order, each with a **Teach me** button.
+- **Unit lessons**: the book button on each unit. They are also offered automatically before the first lesson of a new unit ("Teach me first" or "Skip to practice"). Learners can turn the offer off in **Profile › Offer teaching lessons**.
+- **Review the lesson**: appears after a wrong answer in regular lessons.
+
+Each teaching lesson has: why it matters → short explanation pages (with formulas and key terms) → a **worked example** revealed step by step (made fresh each time, using the same checked steps as practice questions) → **common mistakes** → a **quick check** with feedback → a summary. A read-aloud button reads each page. Finishing a lesson earns 10 XP the first time.
+
+**Fuller courses.** Each course now follows a unit-by-unit outline (about 6 units per course, up from about 3), with about 120 new units across science, engineering, medical, Spanish, English and math. Human Body Systems shares its units with Anatomy & Physiology.
+
+**More variety.** The question types that repeated most were rebuilt. For example, out of 400 sample questions: blood pressure went from 8 different questions to 360, Punnett squares from 7 to 33, and polygons from 8 to 46. SAT Reading & Writing gained about 50 new questions.
+
+**New question types:** put steps in order, select all that apply, plot a point on a grid (with typed coordinates for keyboard and screen-reader users), short written answers (learners compare with a model answer and its key points; Watt can give feedback if AI is on), and Spanish speaking practice (in browsers that support speech recognition; "I can’t speak right now" switches to a listening question).
+
+**Feedback for each wrong answer.** Many questions now explain why a specific wrong choice is wrong ("Why not 'Chloroplasts'? Animal cells don’t have chloroplasts.").
+
+**Self-adjusting difficulty.** Once the Insights counts reach 40 answers for a skill, questions on skills that most learners miss get a little easier, and skills almost nobody misses get a little harder. This combines with each learner's own adaptive difficulty.
+
+**Mixed review.** From the third unit on, each lesson includes 1–2 "Quick review" questions from earlier units, favoring the learner's weakest skills.
+
+**Real reading in English.** English units include short passages from public-domain works (published before 1929) and U.S. presidential speeches: Dickens, Austen, Twain, Poe, Shelley, Douglass, Dunbar, Dickinson, Hughes, Shakespeare, Wells, Forster, Chopin, Gilman, Emerson, Thoreau, Lincoln, Roosevelt and Kennedy.
+
+**Checks.** `tests/check.js` now also checks the new question types, confirms every skill has a teaching lesson and every course has an overview, and runs every question generator hundreds of times. Medical and first-aid content follows American Heart Association and Red Cross guidance and is marked as learning material, not certification. Please still have the science teacher, nurse and SAT tutor review the new units (see the review checklist).

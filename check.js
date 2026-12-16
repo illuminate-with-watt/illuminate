@@ -15,7 +15,7 @@ else{
  const stub=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'':stub(),apply:()=>stub(),construct:()=>stub()});
  const ctx={console,Math,JSON,Date,localStorage:{getItem:()=>null,setItem(){},removeItem(){}},document:stub(),window:{},navigator:{language:'en'},location:{hash:'',search:'',href:''},matchMedia:()=>({matches:false,addEventListener(){}}),setTimeout:()=>0,clearTimeout(){},requestAnimationFrame:()=>0,atob:s=>Buffer.from(s,'base64').toString('binary'),btoa:s=>Buffer.from(s,'binary').toString('base64')};
  ctx.window=ctx;ctx.self=ctx;vm.createContext(ctx);
- try{vm.runInContext(app.slice(0,cut)+'\n;globalThis.__G=G;globalThis.__S=typeof SECTION_DEFS!=="undefined"?SECTION_DEFS:null;',ctx,{filename:'generators'});}catch(e){bad('generators failed to load: '+e.message);}
+ try{vm.runInContext(app.slice(0,cut)+'\n;globalThis.__G=G;globalThis.__S=typeof SECTION_DEFS!=="undefined"?SECTION_DEFS:null;globalThis.__T=typeof TEACH!=="undefined"?TEACH:null;globalThis.__C=typeof COURSE_INFO!=="undefined"?COURSE_INFO:null;',ctx,{filename:'generators'});}catch(e){bad('generators failed to load: '+e.message);}
  const G=ctx.__G||{},keys=Object.keys(G),RUNS=+(process.env.RUNS||300);let n=0;
  for(const k of keys){const g=G[k]&&G[k].g;if(typeof g!=='function')continue;
   for(let i=0;i<RUNS;i++){const d=1+(i%4);let it;try{it=g(d);}catch(e){bad(`${k}: crashed (${e.message})`);break;}n++;
@@ -25,8 +25,15 @@ else{
    if(Array.isArray(it.options)&&it.answer!==undefined&&!Array.isArray(it.answer)){
     if(!it.options.map(String).includes(String(it.answer))){bad(`${k}: answer "${it.answer}" is not a choice in "${String(it.prompt).slice(0,60)}"`);break;}
     if(new Set(it.options.map(String)).size!==it.options.length){bad(`${k}: repeated choices in "${String(it.prompt).slice(0,60)}"`);break;}}
+   if(it.type==='order'){if(!Array.isArray(it.answer)||it.answer.length<3||!Array.isArray(it.tiles)||[...it.tiles].sort().join('|')!==[...it.answer].sort().join('|')){bad(`${k}: broken ordering question`);break;}continue;}
+   if(it.type==='multi'){if(!Array.isArray(it.answer)||!it.answer.length||!it.answer.every(x=>it.options.includes(x))||it.options.length-it.answer.length<1||new Set(it.options).size!==it.options.length){bad(`${k}: broken select-all question`);break;}continue;}
+   if(it.type==='plot'){if(!Array.isArray(it.answer)||it.answer.length!==2||!it.answer.every(v=>Number.isInteger(v)&&Math.abs(v)<=6)){bad(`${k}: plot point off the grid ${JSON.stringify(it.answer)}`);break;}continue;}
+   if(it.type==='write'){if(!it.prompt||!it.answer||!Array.isArray(it.points)){bad(`${k}: broken written-answer question`);break;}continue;}
+   if(it.type==='mc'&&it.options.length<2){bad(`${k}: fewer than 2 choices in "${String(it.prompt).slice(0,60)}"`);break;}
    if(/NaN|\[object Object\]|\bundefined\b(?!")|"undefined\w/.test(it.pairs||it.words?"":JSON.stringify([it.prompt,it.answer]))||[...(it.pairs||it.words?[]:[it.prompt,it.answer]),...(it.options||[])].some(x=>x===undefined||x===null||/NaN|\[object Object\]|\w+undefined|undefined\w+/.test(String(x)))){bad(`${k}: text contains undefined/NaN in "${String(it.prompt).slice(0,60)}"`);break;}}}
  console.log(`✓ ran ${keys.length} question generators ${n.toLocaleString()} times`);
+ const T=ctx.__T,CI=ctx.__C;if(T){const used=new Set(Object.values(ctx.__S||{}).flat().flatMap(x=>x.k));const miss=[...used].filter(k=>!T[k]||!Array.isArray(T[k].l)||!T[k].l.length||!Array.isArray(T[k].k));if(miss.length)bad('skills without a teaching lesson: '+miss.join(', '));else console.log(`✓ all ${used.size} skills in use have a teaching lesson`);
+  const noIntro=Object.values(ctx.__S||{}).flat().filter(x=>!CI||!CI[x.t]||!CI[x.t].intro).map(x=>x.t);if(noIntro.length)bad('courses without an overview: '+noIntro.join(', '));else console.log('✓ every course has an overview lesson');}
  const S=ctx.__S;if(S){const miss=[];for(const [sj,list] of Object.entries(S))for(const sec of list)for(const sk of (sec.skills||[]))if(!G[sk])miss.push(`${sj}/${sec.id||sec.t}: ${sk}`);if(miss.length)bad('sections use missing generators: '+miss.slice(0,8).join(', '));else console.log('✓ every section points to real generators');}
 }
 if(fail){console.log(`\n${fail} problem(s) found.`);process.exit(1);}console.log('\nAll checks passed.');

@@ -1412,6 +1412,2428 @@ G.sat_bnd2=sk('Boundaries',()=>{const [a,b]=rp(BND_PAIRS),last=a.split(' ').pop(
  const ans=`${last}. ${b[0].toUpperCase()+b.slice(1).split(' ')[0]}`;return X(MC('Which choice completes the text so that it conforms to the conventions of Standard English?',ans,[`${last}, ${b.split(' ')[0]}`,`${last} ${b.split(' ')[0]}`,`${last}, ${b[0].toUpperCase()+b.slice(1).split(' ')[0]}`],{passage:`${a.split(' ').slice(0,-1).join(' ')} ______ ${b.split(' ').slice(1).join(' ')}.`,dom:'Standard English Conventions',skill:'Boundaries',sat:1,lvl:1}),['Each part could stand alone as a sentence.','A period separates them correctly; the next word starts with a capital letter.','A comma alone would create a comma splice.']);});
 SAT_RW.push('sat_bnd2');SECTION_DEFS.sat[2].k.push('sat_bnd2');
 
+/* =====================================================================
+   MORE VARIETY: richer versions of the question types that repeated most.
+   Loaded after gens2.js; every item keeps step-by-step reasoning (ex).
+   ===================================================================== */
+const SUPN=n=>String(n).replace(/[-0-9]/g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)]);
+const SUBN=n=>String(n).replace(/[0-9]/g,c=>'₀₁₂₃₄₅₆₇₈₉'[+c]);
+const mns=v=>String(v).replace(/^-/,'−');
+const piFrac=(num,den)=>{const g=gcd(num,den)||1;num/=g;den/=g;if(num===0)return '0';const n=num===1?'π':num===-1?'−π':`${mns(num)}π`;return den===1?n:`${n}/${den}`;};
+
+/* ---------------- MATH ---------------- */
+G.pythag=sk('Pythagorean theorem',d=>{const T=[[3,4,5],[5,12,13],[8,15,17],[7,24,25],[20,21,29],[9,40,41],[12,35,37],[11,60,61]];let [a,b,c]=rp(d<=1?T.slice(0,3):T);const k=c>30?1:ri(1,d>=3?5:3);a*=k;b*=k;c*=k;const r=Math.random();
+ if(r<.45)return Q(`A right triangle has legs ${a} and ${b}. How long is the hypotenuse?`,c,[`a² + b² = c²`,`${a}² + ${b}² = ${a*a} + ${b*b} = ${c*c}`,`c = √${c*c} = ${c}`],[a+b,c+1,c*c,Math.round((a+b)/2)]);
+ if(r<.8)return Q(`A right triangle has hypotenuse ${c} and one leg ${a}. How long is the other leg?`,b,[`b² = c² − a²`,`${c}² − ${a}² = ${c*c} − ${a*a} = ${b*b}`,`b = √${b*b} = ${b}`],[c-a,c,Math.round(Math.sqrt(c*c+a*a)),b+1]);
+ const x1=ri(-5,5),y1=ri(-5,5),sx=rp([1,-1]),sy=rp([1,-1]);return Q(`What is the distance between (${x1}, ${y1}) and (${x1+sx*a}, ${y1+sy*b})?`,c,[`Horizontal change: ${a}; vertical change: ${b}.`,`These are the legs of a right triangle.`,`d = √(${a}² + ${b}²) = √${c*c} = ${c}`],[a+b,c+2,c*c]);});
+const PNAME={3:'triangle',4:'quadrilateral',5:'pentagon',6:'hexagon',7:'heptagon',8:'octagon',9:'nonagon',10:'decagon',12:'dodecagon',15:'15-gon',18:'18-gon',20:'20-gon'};
+G.polygon=sk('Polygons',d=>{const n=+rp(Object.keys(PNAME)),N=PNAME[n],sum=(n-2)*180,r=Math.random();
+ if(r<.35)return Q(`What is the sum of the interior angles of a ${N}?`,sum,[`Sum = (n − 2) × 180°`,`(${n} − 2) × 180 = ${n-2} × 180 = ${sum}°`],[n*180,(n-1)*180,360,sum-180]);
+ if(r<.6&&sum%n===0)return Q(`Each interior angle of a regular ${N} measures how many degrees?`,sum/n,[`Sum = (${n} − 2) × 180 = ${sum}°`,`Regular → all ${n} angles equal: ${sum} ÷ ${n} = ${sum/n}°`],[360/n,sum,180-sum/n]);
+ if(r<.8&&360%n===0)return Q(`Each exterior angle of a regular ${N} measures how many degrees?`,360/n,[`Exterior angles of any convex polygon add to 360°.`,`360 ÷ ${n} = ${360/n}°`],[sum/n,180/n,360]);
+ return Q(`The interior angles of a polygon add up to ${sum}°. How many sides does it have?`,n,[`(n − 2) × 180 = ${sum}`,`n − 2 = ${sum} ÷ 180 = ${n-2}`,`n = ${n}`],[n-2,n+2,n-1]);});
+G.logs=sk('Logarithms',d=>{const b=rp([2,3,4,5,10]),r=Math.random(),L=b===10?'log':`log${SUBN(b)}`;
+ if(r<.35){const k=ri(d<=1?0:-2,b===10?5:b===2?7:4),v=k>=0?Math.pow(b,k):`1/${Math.pow(b,-k)}`;return Q(`Evaluate: ${L}(${v})`,k,[`Ask: ${b} to what power equals ${v}?`,k>=0?`${b}${SUPN(k)} = ${v}`:`${b}${SUPN(k)} = 1/${b}${SUPN(-k)} = ${v}`,`So ${L}(${v}) = ${mns(k)}`],[k+1,-k,typeof v==='number'?v/b:k-1]);}
+ if(r<.6){const k=ri(1,b===2?8:4);return Q(`If ${L}(x) = ${k}, what is x?`,Math.pow(b,k),[`${L}(x) = ${k} means ${b}${SUPN(k)} = x.`,`x = ${Math.pow(b,k)}`],[b*k,k*k,Math.pow(k,b)]);}
+ if(r<.8){const m=ri(1,4),n=ri(1,4);return Q(`Evaluate: ${L}(${Math.pow(b,m)}) + ${L}(${Math.pow(b,n)})`,m+n,[`${L}(${Math.pow(b,m)}) = ${m} and ${L}(${Math.pow(b,n)}) = ${n}.`,`Sum = ${m+n}. (Same as ${L}(${Math.pow(b,m+n)}), because log M + log N = log MN.)`],[m*n,Math.pow(b,m+n),m+n+1]);}
+ const k=ri(2,6);return X(MC(`Simplify: ln(e${SUPN(k)})`,String(k),[`e${SUPN(k)}`,String(k+1),'1']),[`ln is log base e.`,`ln(e${SUPN(k)}) asks: e to what power gives e${SUPN(k)}? Answer: ${k}.`]);});
+const cx=(a,b)=>{if(b===0)return mns(a);const bi=b===1?'i':b===-1?'−i':`${mns(b)}i`;if(a===0)return bi;return `${mns(a)} ${b<0?'−':'+'} ${Math.abs(b)===1?'':Math.abs(b)}i`;};
+G.complex=sk('Complex numbers',d=>{const r=Math.random();
+ if(r<.3){const n=ri(2,d>=3?200:60),v=['1','i','−1','−i'][n%4];return X(MC(`Simplify: i${SUPN(n)}`,v,['1','i','−1','−i']),[`Powers of i repeat every 4: i, −1, −i, 1.`,`${n} ÷ 4 leaves a remainder of ${n%4}.`,`So i${SUPN(n)} = ${n%4===0?'i⁴':'i'+SUPN(n%4)} = ${v}.`]);}
+ const a=nz(-6,6),b=nz(-6,6),c=nz(-6,6),e=nz(-6,6);
+ if(r<.55)return X(MC(`Simplify: (${cx(a,b)}) + (${cx(c,e)})`,cx(a+c,b+e),[cx(a+c,b-e),cx(a-c,b+e),cx(a*c,b*e)]),[`Add real parts: ${a} + ${par(c)} = ${a+c}.`,`Add imaginary parts: ${b} + ${par(e)} = ${b+e}.`,`Result: ${cx(a+c,b+e)}`]);
+ if(r<.85){const re=a*c-b*e,im=a*e+b*c;return X(MC(`Multiply: (${cx(a,b)})(${cx(c,e)})`,cx(re,im),[cx(a*c+b*e,im),cx(a*c,b*e),cx(re,a*e-b*c)]),[`FOIL: ${a}·${par(c)} + ${a}·${par(e)}i + ${b}i·${par(c)} + ${b}i·${par(e)}i`,`= ${a*c} + ${a*e}i + ${b*c}i + ${b*e}i²`,`i² = −1, so ${b*e}i² = ${-b*e}.`,`Real: ${a*c} + ${par(-b*e)} = ${re}; imaginary: ${a*e} + ${par(b*c)} = ${im}.`,`Answer: ${cx(re,im)}`]);}
+ const [p,q,m]=rp([[3,4,5],[6,8,10],[5,12,13],[8,6,10]]);return Q(`What is the modulus |${cx(p,q)}|?`,m,[`|a + bi| = √(a² + b²)`,`√(${p}² + ${q}²) = √${m*m} = ${m}`],[p+q,m*m,m+1],{mcOnly:true});});
+const UC={0:['0','1','0'],30:['1/2','√3/2','√3/3'],45:['√2/2','√2/2','1'],60:['√3/2','1/2','√3'],90:['1','0','undefined']};
+const negS=v=>v==='0'||v==='undefined'?v:(v.startsWith('−')?v.slice(1):'−'+v);
+function trigVal(f,deg){let t=((deg%360)+360)%360;const q=t<90?1:t<180?2:t<270?3:4;let ref=q===1?t:q===2?180-t:q===3?t-180:360-t;
+ if(t===90||t===270){const s=t===90?'1':'−1';return f==='sin'?s:f==='cos'?'0':'undefined';}if(t===180)return f==='sin'?'0':f==='cos'?'−1':'0';
+ let [s,c,tn]=UC[ref];if(q===2){c=negS(c);tn=negS(tn);}if(q===3){s=negS(s);c=negS(c);}if(q===4){s=negS(s);tn=negS(tn);}return f==='sin'?s:f==='cos'?c:tn;}
+G.trig=sk('Unit circle values',d=>{const pool=[0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330,360];const deg=d<=1?rp([0,30,45,60,90]):d>=3&&Math.random()<.25?-rp([30,45,60,90,120]):rp(pool);
+ const f=rp(['sin','cos','tan']),v=trigVal(f,deg),t=((deg%360)+360)%360,q=t%90===0?null:t<90?'I':t<180?'II':t<270?'III':'IV',ref=t<=90?t:t<=180?180-t:t<=270?t-180:360-t;
+ return X(MC(`${f}(${mns(deg)}°) = ?`,v,['0','1','−1','1/2','−1/2','√2/2','−√2/2','√3/2','−√3/2','√3','−√3','√3/3','undefined'].filter(x=>x!==v).sort(()=>Math.random()-.5).slice(0,3)),
+  [deg<0?`${mns(deg)}° is the same position as ${t}°.`:`Locate ${t}° on the unit circle.`,q?`It is in quadrant ${q}; the reference angle is ${ref}°.`:`It lies on an axis.`,q?`${f}(${ref}°) = ${trigVal(f,ref)}. ${q==='I'?'All functions are positive in quadrant I.':q==='II'?'Only sin is positive in quadrant II.':q==='III'?'Only tan is positive in quadrant III.':'Only cos is positive in quadrant IV.'}`:`Use the coordinates (cos, sin) of that point.`,`Answer: ${v}`]);});
+G.radians=sk('Degrees and radians',d=>{const deg=rp([15,30,45,60,75,90,105,120,135,150,180,210,225,240,270,300,315,330,360,450,540,720]);
+ if(Math.random()<.5){const ans=piFrac(deg,180);return X(MC(`Convert ${deg}° to radians.`,ans,[piFrac(deg,90),piFrac(deg,360),piFrac(180,deg),piFrac(deg+30,180)].filter(x=>x!==ans)),[`Multiply by π/180.`,`${deg} × π/180 = ${deg}π/180`,`Simplify: ${ans}`]);}
+ const r=piFrac(deg,180);return Q(`Convert ${r} radians to degrees.`,deg,[`Multiply by 180/π.`,`${r} × 180/π = ${deg}°`],[deg/2,deg*2,deg+180]);});
+G.trig_graph=sk('Graphing sine waves',d=>{const A=nz(-5,6),Bn=rp([1,2,3,4,6]),Bd=d>=3?rp([1,1,2]):1,D=d>=2?ri(-4,4):0,f=rp(['sin','cos']);
+ const Bs=Bd===1?(Bn===1?'':String(Bn)):`(${Bn}/${Bd})`,eq=`y = ${A===1?'':A===-1?'−':mns(A)}${f}(${Bs}x)${D?` ${D<0?'−':'+'} ${Math.abs(D)}`:''}`,per=piFrac(2*Bd,Bn),r=Math.random();
+ if(r<.3)return Q(`What is the amplitude of ${eq}?`,Math.abs(A),[`Amplitude = |A|, the coefficient in front of ${f}.`,`|${mns(A)}| = ${Math.abs(A)}`],[A,Math.abs(A)*2,Bn],{mcOnly:true});
+ if(r<.6)return X(MC(`What is the period of ${eq}?`,per,[piFrac(Bn,1),piFrac(Bd,Bn),piFrac(2*Bn,Bd),'2π'].filter(x=>x!==per)),[`Period = 2π ÷ |B|.`,`B = ${Bd===1?Bn:Bn+'/'+Bd}, so period = 2π ÷ ${Bd===1?Bn:'('+Bn+'/'+Bd+')'} = ${per}.`]);
+ if(r<.8)return Q(`What is the maximum value of ${eq}?`,Math.abs(A)+D,[`The wave oscillates around the midline y = ${D}.`,`Max = midline + amplitude = ${D} + ${Math.abs(A)} = ${Math.abs(A)+D}`],[D,Math.abs(A),D-Math.abs(A)],{mcOnly:true});
+ return Q(`What is the midline of ${eq}? (Give the y-value.)`,D,[`The vertical shift D sets the midline.`,`Midline: y = ${D}`],[A,0,D+1],{mcOnly:true});});
+G.integral=sk('Definite integrals',d=>{const r=Math.random();
+ if(r<.4){const a=rp([2,4,6,8]),lo=d>=3?ri(0,2):0,hi=lo+ri(1,4);const v=a/2*(hi*hi-lo*lo);return Q(`Evaluate ∫ from ${lo} to ${hi} of ${a}x dx`,v,[`Antiderivative of ${a}x is ${a/2===1?'':a/2}x².`,`${a/2}(${hi})² − ${a/2}(${lo})² = ${a/2*hi*hi} − ${a/2*lo*lo}`,`= ${v}`],[a*hi,a*(hi-lo),v*2]);}
+ if(r<.7){const a=rp([3,6,9]),hi=ri(1,3);const v=a/3*hi*hi*hi;return Q(`Evaluate ∫ from 0 to ${hi} of ${a}x² dx`,v,[`Antiderivative of ${a}x² is ${a/3}x³.`,`${a/3}(${hi})³ − 0 = ${a/3} × ${hi*hi*hi} = ${v}`],[a*hi*hi,a*hi,2*a*hi]);}
+ const m=rp([2,4]),c=ri(1,6),hi=ri(1,4),v=m/2*hi*hi+c*hi;return Q(`Evaluate ∫ from 0 to ${hi} of (${m}x + ${c}) dx`,v,[`Antiderivative: ${m/2===1?'':m/2}x² + ${c}x.`,`At ${hi}: ${m/2*hi*hi} + ${c*hi} = ${v}. At 0: 0.`,`Answer: ${v}`],[m*hi+c,m*hi*hi+c*hi,v+c]);});
+G.deriv_fn=sk('Derivatives of eˣ, sin x, cos x and ln x',d=>{const k=ri(2,7),a=ri(2,5),r=Math.random();
+ if(r<.25)return X(MC(`d/dx of ${a}e^(${k}x)`,`${a*k}e^(${k}x)`,[`${a}e^(${k}x)`,`${k}e^(${k}x)`,`${a*k}xe^(${k}x)`]),[`Chain rule: d/dx e^(${k}x) = ${k}e^(${k}x).`,`Multiply by the constant ${a}: ${a*k}e^(${k}x).`]);
+ if(r<.45)return X(MC(`d/dx of sin(${k}x)`,`${k}cos(${k}x)`,[`cos(${k}x)`,`−${k}cos(${k}x)`,`${k}sin(${k}x)`]),[`d/dx sin u = cos u · u′.`,`u = ${k}x, u′ = ${k}.`,`Answer: ${k}cos(${k}x)`]);
+ if(r<.65)return X(MC(`d/dx of cos(${k}x)`,`−${k}sin(${k}x)`,[`${k}sin(${k}x)`,`−sin(${k}x)`,`${k}cos(${k}x)`]),[`d/dx cos u = −sin u · u′.`,`u′ = ${k}.`,`Answer: −${k}sin(${k}x)`],'Watch the negative sign: cos differentiates to −sin.');
+ if(r<.8)return X(MC(`d/dx of ln(${k}x)`,`1/x`,[`1/(${k}x)`,`${k}/x`,`ln(${k})`]),[`d/dx ln u = u′/u.`,`${k}/(${k}x) = 1/x.`,`(Also: ln(${k}x) = ln ${k} + ln x, and ln ${k} is a constant.)`]);
+ return Q(`If f(x) = ${a}e^(${k}x), what is f′(0)?`,a*k,[`f′(x) = ${a*k}e^(${k}x).`,`f′(0) = ${a*k}·e⁰ = ${a*k}·1 = ${a*k}`],[a,k,a+k]);});
+
+/* ---------------- SCIENCE ---------------- */
+const AMASS={H:1,C:12,N:14,O:16,Na:23,Mg:24,Al:27,Si:28,P:31,S:32,Cl:35.5,K:39,Ca:40,Fe:56,Cu:63.5,Zn:65};
+const CMPD=[['H₂O',{H:2,O:1}],['CO₂',{C:1,O:2}],['NaCl',{Na:1,Cl:1}],['O₂',{O:2}],['N₂',{N:2}],['CH₄',{C:1,H:4}],['NH₃',{N:1,H:3}],['HCl',{H:1,Cl:1}],['MgO',{Mg:1,O:1}],['CaCO₃',{Ca:1,C:1,O:3}],['NaOH',{Na:1,O:1,H:1}],['C₆H₁₂O₆',{C:6,H:12,O:6}],['H₂SO₄',{H:2,S:1,O:4}],['KCl',{K:1,Cl:1}],['CaCl₂',{Ca:1,Cl:2}],['MgCl₂',{Mg:1,Cl:2}],['Al₂O₃',{Al:2,O:3}],['Fe₂O₃',{Fe:2,O:3}],['C₂H₆',{C:2,H:6}],['C₃H₈',{C:3,H:8}],['C₂H₅OH (ethanol)',{C:2,H:6,O:1}],['HNO₃',{H:1,N:1,O:3}],['KOH',{K:1,O:1,H:1}],['Ca(OH)₂',{Ca:1,O:2,H:2}],['NaHCO₃',{Na:1,H:1,C:1,O:3}],['SiO₂',{Si:1,O:2}],['H₃PO₄',{H:3,P:1,O:4}],['CuSO₄',{Cu:1,S:1,O:4}],['ZnO',{Zn:1,O:1}],['MgSO₄',{Mg:1,S:1,O:4}],['Na₂CO₃',{Na:2,C:1,O:3}],['NO₂',{N:1,O:2}]];
+G.molar=sk('Molar mass',d=>{const [f,c]=rp(d<=1?CMPD.slice(0,12):CMPD),parts=Object.entries(c),m=parts.reduce((s,[e,n])=>s+AMASS[e]*n,0);
+ const given=parts.map(([e])=>`${e} = ${AMASS[e]}`).join(', ');const ex=[`Multiply each atomic mass by how many atoms there are, then add.`,...parts.map(([e,n])=>`${e}: ${n} × ${AMASS[e]} = ${fmtN(n*AMASS[e])}`),`Total: ${fmtN(m)} g/mol`];
+ const wrong=[parts.reduce((s,[e])=>s+AMASS[e],0),m+16,m-1,Math.round(m*1.5)];return Q(`What is the molar mass of ${f} in g/mol? (${given})`,m,ex,wrong);});
+G.ph=sk('Acids and bases',d=>{const r=Math.random();
+ if(r<.25){const p=d>=2?+(ri(0,140)/10).toFixed(1):ri(0,14),c=p<7?'Acidic':p>7?'Basic':'Neutral';return X(MC(`A solution has a pH of ${p}. It is…`,c,['Acidic','Basic','Neutral']),[`Below 7 is acidic, 7 is neutral, above 7 is basic.`,`${p} ${p<7?'<':p>7?'>':'='} 7, so it is ${c.toLowerCase()}.`]);}
+ if(r<.5){const a=ri(1,5),b=a+ri(1,4),f=Math.pow(10,b-a);return Q(`How many times more acidic is a solution with pH ${a} than one with pH ${b}?`,f,[`Each pH unit is a factor of 10 in [H⁺].`,`${b} − ${a} = ${b-a} units → 10${SUPN(b-a)} = ${f.toLocaleString()} times.`],[b-a,(b-a)*10,2*(b-a)],{mcOnly:true});}
+ if(r<.7){const p=ri(1,13);return Q(`At 25 °C, a solution has pH ${p}. What is its pOH?`,14-p,[`pH + pOH = 14 at 25 °C.`,`pOH = 14 − ${p} = ${14-p}`],[p,7,14+p]);}
+ if(r<.85){const p=ri(1,13);return Q(`A solution has [H⁺] = 1 × 10${SUPN(-p)} M. What is its pH?`,p,[`pH = −log[H⁺].`,`−log(10${SUPN(-p)}) = ${p}`],[-p,14-p,10*p]);}
+ const [s,c]=rp([['Lemon juice','Acidic'],['Stomach acid','Acidic'],['Black coffee','Acidic'],['Vinegar','Acidic'],['Baking soda solution','Basic'],['Bleach','Basic'],['Soapy water','Basic'],['Ammonia cleaner','Basic'],['Pure water at 25 °C','Neutral'],['Human blood (pH about 7.4)','Basic']]);return X(MC(`${s} is…`,c,['Acidic','Basic','Neutral']),[`${s}: ${c.toLowerCase()}.`]);});
+const PUN=[['AA','AA'],['AA','Aa'],['AA','aa'],['Aa','Aa'],['Aa','aa'],['aa','aa']];
+const cross=(p,q)=>{const o=[];for(const x of p)for(const y of q)o.push([x,y].sort().join(''));return o;};
+G.punnett=sk('Punnett squares',d=>{const r=Math.random();
+ if(r<.75||d<=1){const [p,q]=rp(PUN),kids=cross(p,q),t=rp(['AA','Aa','aa','dom','rec']);const isT=g=>t==='dom'?g!=='aa':t==='rec'?g==='aa':g===t;const k=kids.filter(isT).length;const ans=frac(k,4);
+  const what=t==='dom'?'shows the dominant trait':t==='rec'?'shows the recessive trait':`has genotype ${t}`;
+  return X(MC(`Cross ${p} × ${q}. What is the probability that an offspring ${what}?`,ans,['0','1/4','1/2','3/4','1'].filter(x=>x!==ans)),[`Alleles: ${p[0]}, ${p[1]} from one parent and ${q[0]}, ${q[1]} from the other.`,`The four boxes: ${kids.join(', ')}.`,`${k} of 4 ${what.replace('shows','show').replace('has','have')} → ${ans}.`]);}
+ const [t,ans,why]=rp([['both dominant traits','9/16','A_B_ appears in 9 of 16 boxes (the 9:3:3:1 ratio).'],['both recessive traits','1/16','Only aabb: 1 of 16 boxes.'],['the dominant A trait and the recessive b trait','3/16','A_bb: 3 of 16 boxes.']]);
+ return X(MC(`In a dihybrid cross AaBb × AaBb (genes assort independently), what fraction of offspring show ${t}?`,ans,['9/16','3/16','1/16','1/4','3/4'].filter(x=>x!==ans)),[`Each gene alone gives 3/4 dominant and 1/4 recessive.`,`Multiply: ${ans==='9/16'?'3/4 × 3/4':ans==='1/16'?'1/4 × 1/4':'3/4 × 1/4'} = ${ans}.`,why]);});
+const PL=['Mercury','Venus','Earth','Mars','Jupiter','Saturn','Uranus','Neptune'];
+const PFACT=[['the largest planet','Jupiter'],['the hottest planet','Venus'],['the closest planet to the Sun','Mercury'],['the smallest planet','Mercury'],['called the Red Planet','Mars'],['famous for its bright, wide rings','Saturn'],['tilted so far it rotates on its side','Uranus'],['the farthest planet from the Sun','Neptune'],['the only planet known to support life','Earth'],['home to the Great Red Spot','Jupiter'],['home to Olympus Mons, the tallest volcano in the solar system','Mars'],['spinning backward compared with most planets, with a day longer than its year','Venus']];
+G.planets=sk('The solar system',d=>{const r=Math.random();
+ if(r<.3){const i=ri(0,7);return X(MC(`Which planet is number ${i+1} from the Sun?`,PL[i],rs(PL.filter((_,j)=>j!==i)).slice(0,3)),[`Order: ${PL.join(', ')}.`,`Number ${i+1}: ${PL[i]}.`]);}
+ if(r<.65){const [f,p]=rp(PFACT);return X(MC(`Which planet is ${f}?`,p,rs(PL.filter(x=>x!==p)).slice(0,3)),[`${p} is ${f}.`]);}
+ if(r<.85){const i=ri(0,5);return X(MC(`Which planet orbits between ${PL[i]} and ${PL[i+2]}?`,PL[i+1],rs(PL.filter(x=>x!==PL[i+1])).slice(0,3)),[`Order: ${PL.join(', ')}.`]);}
+ const p=rp(PL),c=PL.indexOf(p)<4?'Terrestrial (rocky)':'Giant (gas or ice)';return X(MC(`${p} is which type of planet?`,c,['Terrestrial (rocky)','Giant (gas or ice)']),[`Mercury, Venus, Earth and Mars are rocky; Jupiter and Saturn are gas giants; Uranus and Neptune are ice giants.`]);});
+ANIMALS.push(['Eagle','Bird'],['Hummingbird','Bird'],['Kangaroo','Mammal'],['Platypus','Mammal'],['Lizard','Reptile'],['Snake','Reptile'],['Alligator','Reptile'],['Toad','Amphibian'],['Newt','Amphibian'],['Tuna','Fish'],['Eel','Fish'],['Ray','Fish'],['Ant','Insect'],['Grasshopper','Insect'],['Bee','Insect'],['Tick','Arachnid'],['Mite','Arachnid'],['Squid','Mollusk'],['Clam','Mollusk'],['Seal','Mammal'],['Manatee','Mammal'],['Bat','Mammal']);
+RENEW.push(['Tidal','Renewable'],['Wave','Renewable'],['Propane','Nonrenewable'],['Gasoline','Nonrenewable'],['Diesel','Nonrenewable']);
+
+/* ---------------- ENGINEERING ---------------- */
+G.gates=sk('Logic gates',d=>{const a=ri(0,1),b=ri(0,1),r=Math.random();
+ if(r<.65||d<=1){const g=rp(d<=1?['AND','OR','NOT']:['AND','OR','XOR','NAND','NOR','XNOR','NOT']);if(g==='NOT')return X(MC(`A NOT gate gets input A = ${a}. What is the output?`,String(1-a),[String(a)]),[`NOT flips its input.`,`NOT ${a} = ${1-a}`]);
+  const v={AND:a&b,OR:a|b,XOR:a^b,NAND:1-(a&b),NOR:1-(a|b),XNOR:1-(a^b)}[g];const rule={AND:'1 only if both inputs are 1',OR:'1 if at least one input is 1',XOR:'1 if the inputs are different',NAND:'AND, then inverted',NOR:'OR, then inverted',XNOR:'1 if the inputs are the same'}[g];
+  return X(MC(`A ${g} gate gets inputs A = ${a} and B = ${b}. What is the output?`,String(v),[String(1-v)]),[`${g}: ${rule}.`,`A = ${a}, B = ${b} → ${v}`]);}
+ const c=ri(0,1),form=rp(['(A AND B) OR C','(A OR B) AND C','NOT(A) AND B','A XOR (B AND C)']);const v=form==='(A AND B) OR C'?(a&b)|c:form==='(A OR B) AND C'?(a|b)&c:form==='NOT(A) AND B'?(1-a)&b:a^(b&c);
+ return X(MC(`If A = ${a}, B = ${b} and C = ${c}, what is ${form}?`,String(v),[String(1-v)]),[`Evaluate the parentheses first.`,form==='(A AND B) OR C'?`A AND B = ${a&b}; then OR C: ${a&b} OR ${c} = ${v}`:form==='(A OR B) AND C'?`A OR B = ${a|b}; then AND C: ${a|b} AND ${c} = ${v}`:form==='NOT(A) AND B'?`NOT A = ${1-a}; then AND B: ${1-a} AND ${b} = ${v}`:`B AND C = ${b&c}; then A XOR ${b&c} = ${v}`]);});
+const PFX=[['giga','1,000,000,000 (10⁹)','G'],['mega','1,000,000 (10⁶)','M'],['kilo','1,000 (10³)','k'],['centi','1/100 (10⁻²)','c'],['milli','1/1,000 (10⁻³)','m'],['micro','1/1,000,000 (10⁻⁶)','µ'],['nano','1/1,000,000,000 (10⁻⁹)','n']];
+const CONV=[['3.5 km','m',3500,'1 km = 1,000 m'],['250 mg','g',0.25,'1 g = 1,000 mg'],['5 cm','mm',50,'1 cm = 10 mm'],['2,400 m','km',2.4,'1 km = 1,000 m'],['0.75 L','mL',750,'1 L = 1,000 mL'],['1.2 GB','MB',1200,'1 GB = 1,000 MB (decimal)'],['4,500 µs','ms',4.5,'1 ms = 1,000 µs'],['3 m','cm',300,'1 m = 100 cm'],['6.2 kg','g',6200,'1 kg = 1,000 g'],['15 mm','cm',1.5,'1 cm = 10 mm'],['2 MW','kW',2000,'1 MW = 1,000 kW'],['850 nm','µm',0.85,'1 µm = 1,000 nm']];
+G.prefixes=sk('Metric prefixes',d=>{const r=Math.random();
+ if(r<.45||d<=1){const [p,v,s]=rp(PFX);return Math.random()<.6?X(MC(`The prefix “${p}” (${s}) means…`,v,rs(PFX.filter(x=>x[0]!==p).map(x=>x[1])).slice(0,3)),[`${p} = ${v}.`]):X(MC(`Which prefix means ${v}?`,p,rs(PFX.filter(x=>x[0]!==p).map(x=>x[0])).slice(0,3)),[`${p} (${s}) = ${v}.`]);}
+ const [q,u,a,rule]=rp(CONV);return Q(`Convert ${q} to ${u}.`,a,[rule+'.',`Moving to a ${a>parseFloat(q.replace(/,/g,''))?'smaller unit gives a bigger number':'bigger unit gives a smaller number'}.`,`${q} = ${a.toLocaleString('en-US')} ${u}`],[a*10,a/10,a*100]);});
+G.subnet=sk('IP subnets',d=>{const r=Math.random(),n=ri(d<=1?24:20,30),h=Math.pow(2,32-n);
+ if(r<.45)return Q(`How many usable host addresses are in a /${n} IPv4 subnet?`,h-2,[`Host bits = 32 − ${n} = ${32-n}.`,`Total addresses = 2${SUPN(32-n)} = ${h.toLocaleString()}.`,`Subtract 2 (network and broadcast): ${(h-2).toLocaleString()}.`],[h,h-1,32-n]);
+ if(r<.7&&n>=24){const last=256-Math.pow(2,32-n),ans=`255.255.255.${last}`;return X(MC(`What is the subnet mask for /${n}?`,ans,[`255.255.255.${Math.max(0,last-64)}`,`255.255.${last}.0`,`255.255.255.${Math.min(255,last+(last<252?Math.pow(2,32-n)/2:1))}`]),[`/${n} = ${n} network bits: 24 in the first three octets, ${n-24} in the last.`,`Last octet: 256 − 2${SUPN(32-n)} = ${last}.`,`Mask: ${ans}`]);}
+ const need=ri(5,500);let b=1;while(Math.pow(2,b)-2<need)b++;return Q(`A network needs ${need} usable hosts. What is the largest prefix (smallest subnet) that fits?`,32-b,[`Find the fewest host bits b with 2ᵇ − 2 ≥ ${need}.`,`2${SUPN(b)} − 2 = ${Math.pow(2,b)-2} ≥ ${need}${b>2?` (2${SUPN(b-1)} − 2 = ${Math.pow(2,b-1)-2} is too few)`:''}.`,`Prefix = 32 − ${b} = /${32-b}`],[32-b+1,32-b-1,b]);});
+G.twr=sk('Thrust and weight',d=>{const r=Math.random();
+ if(r<.5){const w=ri(1,10)*100,k=rp([0.5,0.8,1.5,2,2.5,3]);const it=Q(`A rocket weighs ${w} N and produces ${w*k} N of thrust. What is its thrust-to-weight ratio?`,k,[`TWR = thrust ÷ weight.`,`${w*k} ÷ ${w} = ${k}`,k>1?'Above 1, so it can lift off.':'Below 1, so it cannot lift off vertically.'],[w*k-w,1/k,k*2],{mcOnly:true});return it;}
+ const m=ri(5,40)*10,k=rp([0.8,1.2,1.5,2]),T=m*10*k;return X(MC(`A ${m} kg rocket (use g = 10 m/s²) produces ${T.toLocaleString()} N of thrust. Can it lift off vertically?`,k>1?`Yes, TWR = ${k}`:`No, TWR = ${k}`,[k>1?`No, TWR = ${k}`:`Yes, TWR = ${k}`,`Yes, TWR = ${T/m}`,`No, TWR = ${m/T*10}`]),[`Weight = mg = ${m} × 10 = ${(m*10).toLocaleString()} N.`,`TWR = ${T.toLocaleString()} ÷ ${(m*10).toLocaleString()} = ${k}.`,k>1?'TWR > 1: it can lift off.':'TWR < 1: it can’t lift off.']);});
+G.lever=sk('Simple machines',d=>{const r=Math.random();
+ if(r<.45){const ra=ri(1,5),e=ra*ri(2,6);return Q(`A lever has an effort arm of ${e} m and a resistance arm of ${ra} m. What is its mechanical advantage?`,e/ra,[`MA = effort arm ÷ resistance arm.`,`${e} ÷ ${ra} = ${e/ra}`],[ra/e,e*ra,e-ra]);}
+ if(r<.7){const ma=ri(2,6),F=ri(2,20)*10;return Q(`A lever with a mechanical advantage of ${ma} receives an effort of ${F} N. What output force does it produce (ideal)?`,F*ma,[`Output force = effort × MA.`,`${F} × ${ma} = ${F*ma} N`],[F/ma,F+ma,F]);}
+ const [ex,c]=rp([['A seesaw','First class'],['Scissors','First class'],['A crowbar prying a nail','First class'],['A wheelbarrow','Second class'],['A nutcracker','Second class'],['A bottle opener','Second class'],['Tweezers','Third class'],['A fishing rod','Third class'],['Your forearm lifting a weight','Third class'],['A broom','Third class']]);
+ return X(MC(`${ex} is which class of lever?`,c,['First class','Second class','Third class']),[`First class: fulcrum in the middle. Second: load in the middle. Third: effort in the middle.`,`${ex}: ${c.toLowerCase()}.`]);});
+
+/* ---------------- MEDICAL ---------------- */
+G.temp=sk('Temperature conversion',d=>{const r=Math.random();
+ if(r<.45){const c=rp([-40,-20,-10,0,5,10,15,20,25,30,35,36,37,38,39,40,45,50,60,75,100]),f=c*9/5+32;return Q(`Convert ${c} °C to °F. (F = C × 9/5 + 32)`,f,[`${c} × 9/5 = ${fmtN(c*9/5)}`,`${fmtN(c*9/5)} + 32 = ${fmtN(f)} °F`],[c+32,(c+32)*9/5,c*5/9+32]);}
+ if(r<.85){const c=rp([-40,-10,0,5,10,15,20,25,30,35,37,40,50,65,100]),f=c*9/5+32;return Q(`Convert ${fmtN(f)} °F to °C. (C = (F − 32) × 5/9)`,c,[`${fmtN(f)} − 32 = ${fmtN(f-32)}`,`${fmtN(f-32)} × 5/9 = ${c} °C`],[f-32,f*5/9-32,Math.round(f*5/9)]);}
+ const t=rp([97.5,98.6,99.1,100.4,101.2,102.5,96.8,103.1]),fev=t>=100.4;return X(MC(`A patient’s temperature is ${t} °F. Is this a fever (using 100.4 °F as the threshold)?`,fev?'Yes':'No',[fev?'No':'Yes']),[`Fever is generally 100.4 °F (38 °C) or higher.`,`${t} °F is ${fev?'at or above':'below'} that.`]);});
+const bpCat=(s,dd)=>s>180||dd>120?'Severe: needs immediate care':s>=140||dd>=90?'Stage 2 hypertension':s>=130||dd>=80?'Stage 1 hypertension':s>=120?'Elevated':'Normal';
+G.bp=sk('Blood pressure categories',d=>{const cat=rp(['Normal','Elevated','Stage 1 hypertension','Stage 2 hypertension','Severe: needs immediate care']);let s,dd;
+ for(let i=0;i<50;i++){s=cat==='Normal'?ri(100,119):cat==='Elevated'?ri(120,129):cat==='Stage 1 hypertension'?ri(118,139):cat==='Stage 2 hypertension'?ri(128,175):ri(178,200);dd=cat==='Normal'||cat==='Elevated'?ri(62,79):cat==='Stage 1 hypertension'?ri(70,89):cat==='Stage 2 hypertension'?ri(76,110):ri(95,128);if(bpCat(s,dd)===cat)break;}
+ const c=bpCat(s,dd),why=c==='Normal'?'Systolic under 120 and diastolic under 80.':c==='Elevated'?'Systolic 120–129 with diastolic under 80.':c==='Stage 1 hypertension'?`Systolic 130–139 or diastolic 80–89${s<130?`: the diastolic ${dd} puts it here`:''}.`:c==='Stage 2 hypertension'?`Systolic 140+ or diastolic 90+${s<140?`: the diastolic ${dd} puts it here`:''}.`:'Above 180 systolic and/or above 120 diastolic.';
+ return X(MC(`An adult’s reading is ${s}/${dd} mm Hg. Which category is it?`,c,['Normal','Elevated','Stage 1 hypertension','Stage 2 hypertension','Severe: needs immediate care'].filter(x=>x!==c).sort(()=>Math.random()-.5).slice(0,3)),[`Systolic ${s}, diastolic ${dd}.`,why,`If the two numbers fall in different categories, use the higher one.`]);});
+const CPRF=[['Adult compression rate','100 to 120 per minute'],['Adult compression depth','At least 2 inches (5 cm), but not more than 2.4 inches'],['Compressions to breaths for a trained rescuer (adult)','30 to 2'],['First thing to check at any emergency scene','That the scene is safe'],['What untrained bystanders should do for an adult who collapses','Call 911 and do Hands-Only CPR'],['When to use an AED','As soon as it arrives; follow its voice prompts'],['How long to check for breathing','No more than 10 seconds'],['Compression depth for a child','About 2 inches (5 cm)'],['Compression depth for an infant','About 1.5 inches (4 cm)'],['First aid for a minor burn','Cool running water for about 10–20 minutes'],['First aid for a nosebleed','Lean forward and pinch the soft part of the nose'],['Severe bleeding from a cut','Firm, direct pressure'],['A person having a seizure','Protect their head and don’t put anything in their mouth'],['A sprained ankle','Rest, ice, compression, elevation'],['A responsive adult who is choking and can’t speak','Abdominal thrusts'],['Suspected heat stroke','Call 911 and cool the person rapidly'],['Unresponsive but breathing normally, no injury suspected','Recovery position, and monitor breathing'],['Severe allergic reaction with an epinephrine auto-injector','Help them use it in the outer thigh and call 911']];
+const CPRB2=BANK(CPRF,'Situation');
+G.cpr=sk('CPR and first aid',()=>{const it=CPRB2();const p=CPRF.find(x=>(it.answer===x[1]&&it.prompt.includes(x[0]))||(it.answer===x[0]&&it.prompt.includes(x[1])));return X(it,[p?`${p[0]}: ${p[1]}.`:'Follow current American Heart Association and Red Cross guidance.','Practice knowledge only: hands-on certification is needed to perform CPR confidently.']);});
+PREF.push(['bi-','two'],['brady-','slow'],['macro-','large'],['micro-','small'],['epi-','upon, over'],['intra-','within, inside'],['neo-','new'],['pre-','before'],['post-','after'],['anti-','against'],['contra-','against, opposite'],['tri-','three'],['quadri-','four'],['oligo-','few, scanty'],['pan-','all']);
+for(let i=PREF.length-1;i>=0;i--)if(PREF.findIndex(x=>x[0]===PREF[i][0])!==i)PREF.splice(i,1);
+
+/* ---------------- ENGLISH BANKS ---------------- */
+DEV.push(['The leaves danced in the autumn wind.','Personification'],['He has a heart of stone.','Metaphor'],['She ran as fast as a cheetah.','Simile'],['This bag weighs a ton.','Hyperbole'],['Sally sells seashells by the seashore.','Alliteration'],['The clock went tick-tock.','Onomatopoeia'],['Jumbo shrimp','Oxymoron'],['Time is a thief.','Metaphor'],['The stars winked at us.','Personification'],['I’m so hungry I could eat a horse.','Hyperbole'],['Her voice was like velvet.','Simile'],['The car horn honked and beeped.','Onomatopoeia'],['bittersweet','Oxymoron'],['Big bad bears bring bad news.','Alliteration']);
+HOMO.push(['___ coming to the party tonight?','Who’s',['Whose','Whos']],['I don’t know ___ backpack this is.','whose',['who’s','whos']],['The movie had a big ___ on me.','effect',['affect','affect’s']],['Please ___ the gift from your aunt.','accept',['except','expect']],['Everyone came ___ Jordan.','except',['accept','expect']],['We walked ___ the park.','through',['threw','thorough']],['She ___ the ball to me.','threw',['through','thru']],['I had ___ much homework.','too',['to','two']],['It’s ___ late to call.','too',['to','two']],['They ___ the race yesterday.','lost',['loose','lose']],['My shoelace is ___.','loose',['lose','lost']],['Did you ___ your keys again?','lose',['loose','lost']]);
+Object.assign(USEX,{'Who’s':'who’s = who is','whose':'whose shows ownership','accept':'accept means to receive','except':'except means excluding','through':'through means in one side and out the other','threw':'threw is the past tense of throw','too':'too means also or excessively','lost':'lost is the past tense of lose','loose':'loose means not tight','lose':'lose means to misplace or fail to win'});
+SVA.splice(0,SVA.length,['The dog','barks','bark'],['The students','study','studies'],['Each of the players','has','have'],['Neither of the answers','is','are'],['The team','wins','win'],['My friends','laugh','laughs'],['Everyone in the room','agrees','agree'],['The books on the shelf','are','is'],['She and I','are','is'],['The list of chores','is','are'],['The box of crayons','is','are'],['Mathematics','is','are'],['Neither the coach nor the players','are','is'],['Either the players or the coach','is','are'],['One of my cousins','lives','live'],['Both of the windows','are','is'],['The scissors','are','is'],['Somebody in the stands','is','are'],['The news','is','are'],['The teachers and the principal','agree','agrees']);
+G.agreement=sk('Subject–verb agreement',()=>{const [s,a,w]=rp(SVA);const plural=/^(The students|My friends|The books|She and I|Both|The scissors|The teachers and|Neither the coach nor the players)/.test(s);
+ const core=s.replace(/ (of|on|in) .*/,'');const note=/ (of|on|in) /.test(s)?` Ignore the phrase “${s.slice(core.length+1)}.”`:'';
+ const special=/^Neither the coach nor|^Either the players or/.test(s)?'With “or/nor,” the verb agrees with the closer subject.':/^(Each|Everyone|Somebody|One of|Neither of)/.test(s)?`“${s.split(' ')[0]}” is singular.`:/^(Mathematics|The news)/.test(s)?'Some nouns ending in -s are singular.':/^The scissors/.test(s)?'“Scissors” is always plural.':/^(The team|The list|The box)/.test(s)?'The subject is singular.':plural?'The subject is plural.':'The subject is singular.';
+ return X(MC(`Choose the verb: ${s} ___ .`,a,[w]),[`Find the real subject: “${core}.”${note}`,special,`So use “${a}.”`]);});
+POS.push(['sing','Verb'],['ocean','Noun'],['freedom','Noun'],['quiet','Adjective'],['soon','Adverb'],['very','Adverb'],['during','Preposition'],['because','Conjunction'],['although','Conjunction'],['we','Pronoun'],['ouch','Interjection'],['explore','Verb'],['ancient','Adjective'],['through','Preposition'],['them','Pronoun'],['never','Adverb']);
+ROOTW.push(['bene','good'],['mal','bad'],['vis','see'],['aud','hear'],['ject','throw'],['scrib','write'],['geo','earth'],['therm','heat'],['photo','light'],['micro','small'],['auto','self'],['chron','time'],['phon','sound'],['struct','build'],['rupt','break'],['cred','believe'],['mort','death'],['ped','foot']);
+for(let i=ROOTW.length-1;i>=0;i--)if(ROOTW.findIndex(x=>x[0]===ROOTW[i][0])!==i)ROOTW.splice(i,1);
+Object.assign(ROOTEX,{struct:'construct',rupt:'interrupt',cred:'incredible',mort:'mortal',ped:'pedal'});
+AUTH.push(['The Great Gatsby','F. Scott Fitzgerald'],['Their Eyes Were Watching God','Zora Neale Hurston'],['To Kill a Mockingbird','Harper Lee'],['Of Mice and Men','John Steinbeck'],['The Grapes of Wrath','John Steinbeck'],['Macbeth','William Shakespeare'],['Jane Eyre','Charlotte Brontë'],['Wuthering Heights','Emily Brontë'],['Fahrenheit 451','Ray Bradbury'],['Nineteen Eighty-Four','George Orwell'],['Animal Farm','George Orwell'],['Brave New World','Aldous Huxley'],['Beloved','Toni Morrison'],['Invisible Man','Ralph Ellison'],['A Raisin in the Sun','Lorraine Hansberry'],['The Old Man and the Sea','Ernest Hemingway'],['The Woman Warrior','Maxine Hong Kingston'],['The Joy Luck Club','Amy Tan'],['Narrative of the Life of Frederick Douglass','Frederick Douglass'],['Dracula','Bram Stoker'],['The War of the Worlds','H. G. Wells'],['Kindred','Octavia E. Butler']);
+for(let i=AUTH.length-1;i>=0;i--)if(AUTH.findIndex(x=>x[0]===AUTH[i][0])!==i)AUTH.splice(i,1);
+APPEAL.push(['Over 80% of users saw results in two weeks.','Logos'],['As a firefighter for 15 years, I’ve seen what smoke alarms prevent.','Ethos'],['Think of the children who will go to bed hungry tonight.','Pathos'],['The study followed 10,000 patients for a decade.','Logos'],['Recommended by the American Dental Association.','Ethos'],['Don’t miss out while everyone else enjoys it.','Pathos'],['If each household saves 10 gallons a day, the town saves 50,000 gallons.','Logos'],['I’m a teacher, and I see this every day in my classroom.','Ethos'],['Picture your grandmother alone on the holidays.','Pathos']);
+STORYP.push(['Conflict','The central struggle in a story'],['Setting','Time and place of a story'],['Point of view','Perspective from which a story is told'],['Flashback','Scene that shows earlier events'],['Static character','Character who doesn’t change'],['Dynamic character','Character who changes during the story'],['Symbol','Object that stands for a bigger idea'],['Dialogue','Characters’ spoken words'],['Plot twist','Unexpected development in the plot']);
+FILM.push(['Low angle','Camera looks up at the subject, making it seem powerful'],['High angle','Camera looks down, making the subject seem small'],['Establishing shot','Wide opening shot that shows the setting'],['Diegetic sound','Sound that characters in the story can hear'],['Non-diegetic sound','Sound only the audience hears, like the score'],['Match cut','Cut linking two shots by a similar shape or action'],['Tracking shot','Camera moves alongside the action'],['Fade','Gradual transition to or from black']);
+POD.push(['Cold open','Starting with a dramatic moment before the intro'],['Host','Person who guides the episode'],['Segment','Distinct section of an episode'],['Sound bite','Short memorable clip from an interview'],['Call to action','Asking listeners to do something'],['Closed question','Question answered with yes, no or a short fact'],['RSS feed','Web feed that distributes podcast episodes']);
+
+/* ---------------- SPANISH BANKS ---------------- */
+SERESTAR.push(['El libro ___ en la mesa.','está'],['Mis padres ___ profesores.','son'],['Nosotros ___ de Colombia.','somos'],['La clase ___ a las nueve.','es'],['Ustedes ___ muy contentos hoy.','están'],['Tú ___ muy inteligente.','eres'],['El café ___ frío.','está'],['Hoy ___ lunes.','es'],['Yo ___ leyendo una novela.','estoy'],['Ellos ___ en el parque.','están'],['La casa ___ grande.','es'],['¿Dónde ___ el baño?','está'],['Mi madre ___ enferma hoy.','está'],['El reloj ___ de oro.','es'],['Nosotros ___ cansados después del partido.','estamos'],['Tú ___ en casa ahora.','estás']);
+ESACC.push(['ratón','raton'],['jamás','jamas'],['fácil','facil'],['último','ultimo'],['película','pelicula'],['número','numero'],['café','cafe'],['información','informacion'],['país','pais'],['día','dia'],['hablar','hablár'],['ciudad','ciudád'],['joven','jóven'],['lunes','lúnes'],['reloj','relój']);
+for(let i=ESACC.length-1;i>=0;i--)if(ESACC.findIndex(x=>x[0]===ESACC[i][0])!==i)ESACC.splice(i,1);
+
+/* More SAT Reading & Writing items (original passages; facts checked against standard references). */
+const SCQ='Which choice completes the text so that it conforms to the conventions of Standard English?';
+const LOGQ='Which choice most logically completes the text?';
+SAT_CTC.push(
+ ['Text 1\nMany city planners argue that adding lanes to highways reduces traffic congestion, because more lanes allow more cars to travel at once.\nText 2\nTransportation researchers have documented “induced demand”: when new lanes make driving faster, more people choose to drive, and within a few years congestion often returns to its earlier level.','Based on the texts, how would the transportation researchers in Text 2 most likely respond to the planners’ argument in Text 1?','They would argue that any reduction in congestion from new lanes is likely to be temporary.',['They would agree that adding lanes permanently solves congestion.','They would claim that highways should have fewer lanes than they do now.','They would say that drivers never change their behavior.'],['Text 1: more lanes → less congestion.','Text 2: more lanes → more drivers → congestion returns.','So Text 2’s researchers would see the benefit as short-lived.']],
+ ['Text 1\nSome historians credit the printing press mainly with spreading scientific ideas in early modern Europe, since printed books let researchers share findings quickly and accurately.\nText 2\nOther historians point out that printing also spread errors and pamphlets full of rumor just as quickly. In their view, the press increased the speed of communication, but scientific progress depended on new institutions, such as scientific societies, that checked claims.','Based on the texts, how would the historians in Text 2 most likely respond to the view in Text 1?','They would say the press sped up communication but was not by itself responsible for reliable scientific progress.',['They would argue that the printing press slowed communication.','They would agree that printing alone explains scientific progress.','They would claim that scientific societies existed before writing.'],['Text 1 gives the press the main credit.','Text 2 agrees it sped things up but credits institutions that checked claims.','That is a qualification, not a total rejection.']],
+ ['Text 1\nA marine biologist argues that octopuses solve puzzles through trial and error, gradually repeating whatever movements happen to work.\nText 2\nIn a recent experiment, octopuses that watched another octopus open a jar later opened a similar jar faster than octopuses that had not watched, suggesting they can learn by observation.','Based on the texts, how would the author of Text 2 most likely respond to the claim in Text 1?','By suggesting that octopuses may also learn by watching, not only by trial and error',['By agreeing that trial and error is the only way octopuses learn','By arguing that octopuses cannot solve puzzles','By claiming that jars are too difficult for octopuses'],['Text 1 names one learning method.','Text 2 presents evidence of a second method (observation).','So Text 2 adds to, or complicates, Text 1’s account.']],
+ ['Text 1\nSome nutrition writers claim that eating late at night causes weight gain, because the body supposedly burns fewer calories while sleeping.\nText 2\nControlled studies that keep total daily calories the same have found little or no difference in weight change based on meal timing alone. Researchers suggest that late-night eating is linked to weight gain mostly because people who snack late often eat more calories overall.','Based on the texts, how would the researchers in Text 2 most likely respond to the claim in Text 1?','They would argue that total calories, rather than meal timing itself, better explain the link to weight gain.',['They would agree that the body stops burning calories during sleep.','They would recommend eating only at night.','They would claim that calories have no effect on weight.'],['Text 1: timing causes weight gain.','Text 2: when calories are held equal, timing matters little; total intake explains the link.']]);
+SAT_CID.push(
+ ['Honeybees communicate the location of food through the “waggle dance.” A forager returning to the hive moves in a figure-eight pattern; the angle of the straight “waggle” run relative to vertical shows the direction of the food relative to the sun, and the length of the run indicates distance. Karl von Frisch, who decoded the dance, shared the 1973 Nobel Prize in Physiology or Medicine for his work on bee behavior.','Which choice best states the main idea of the text?','Honeybees use a structured dance to communicate both the direction and distance of food.',['Karl von Frisch was the first scientist to study insects.','Honeybees can see the sun only while dancing.','The waggle dance is used to attract mates.'],['Most of the text explains what the dance communicates and how.','The Nobel detail supports, rather than states, the main idea.']],
+ ['Tardigrades, tiny animals often called water bears, can survive conditions that would kill most life. When their environment dries out, many species curl into a dehydrated state called a tun, slowing their metabolism to a tiny fraction of normal. In this state, some have survived extreme cold, high radiation and even exposure to the vacuum of space during experiments in orbit.','Which choice best states the main idea of the text?','Tardigrades can survive extreme conditions, largely by entering a dehydrated, low-metabolism state.',['Tardigrades live only in outer space.','Tardigrades are the largest animals in their habitat.','Radiation is harmless to all animals.'],['The text introduces tardigrades’ toughness, explains the tun state, then gives examples.']],
+ ['Mary Anning, who lived in Lyme Regis, England, in the early 1800s, found some of the most important fossils of her time, including the first correctly identified ichthyosaur skeleton and one of the first plesiosaur skeletons. Because women were not admitted to the Geological Society of London, she rarely received formal credit, though leading scientists regularly bought her fossils and consulted her expertise.','Based on the text, what is true about Mary Anning?','Her discoveries were important to scientists even though she received little formal recognition.',['She was a founding member of the Geological Society of London.','She discovered fossils only after scientists trained her.','Her fossils were ignored by scientists of her time.'],['She made major finds and scientists relied on her expertise.','But she was excluded from the Society and rarely credited.']],
+ ['Lake Baikal in Siberia holds about a fifth of the world’s unfrozen fresh surface water. At more than 1,600 meters deep, it is the deepest lake on Earth, and at an estimated 25 million years old, it is also among the oldest. Its long isolation has allowed many unique species to evolve there, such as the Baikal seal, one of the few freshwater seal species.','Which choice best describes the overall structure of the text?','It presents several remarkable features of a lake, then explains one consequence of its age.',['It describes a problem, then proposes a solution.','It compares two lakes and argues one is better.','It tells the story of the lake’s discovery.'],['Volume, depth and age are listed first.','Then isolation over time is linked to unique species.']]);
+SAT_COE.push(
+ ['A researcher claims that people remember information better when they explain it aloud to someone else than when they simply reread it.','Which finding, if true, would most directly support the researcher’s claim?','Students who explained a lesson to a partner scored higher on a test a week later than students who reread the lesson for the same amount of time.',['Students who reread a lesson reported enjoying it more.','Some students prefer studying alone.','Students who explained a lesson spoke for an average of ten minutes.'],['The claim compares explaining aloud with rereading.','The best support compares those two groups on later memory, with time held equal.']],
+ ['An ecologist hypothesizes that wolves reintroduced to a park reduced elk browsing along rivers, allowing willow trees there to recover.','Which finding, if true, would most directly weaken the ecologist’s hypothesis?','Willow trees recovered just as much along rivers where wolves were never present.',['Elk populations decreased after wolves returned.','Wolves were seen near rivers in the park.','Willows grow faster in wet soil.'],['The hypothesis links willow recovery to wolves.','If willows recovered equally without wolves, something else likely explains it.']],
+ ['A city official argues that installing protected bike lanes increases the number of people who commute by bicycle.','Which finding, if true, would most directly support the official’s argument?','After protected lanes were added on several streets, bicycle counts on those streets rose, while counts on similar streets without new lanes stayed the same.',['Most residents own at least one bicycle.','Bicycle sales rose nationwide during the same year.','Protected lanes cost less than new roads.'],['The claim is causal: lanes → more cycling.','A comparison with similar streets without lanes isolates the lanes’ effect.']]);
+SAT_INF.push(
+ ['Many desert plants open their stomata, the pores used for gas exchange, only at night, when cooler temperatures mean less water evaporates. These plants store carbon dioxide overnight and use it for photosynthesis during the day. This adaptation suggests that, for desert plants, ______','Which choice most logically completes the text?','conserving water is so important that it shapes when they take in carbon dioxide.',['photosynthesis happens only at night.','carbon dioxide is more plentiful in deserts than elsewhere.','stomata are not needed for gas exchange.'],['Opening stomata at night reduces water loss.','They shift CO₂ intake to the night to save water.','So water conservation drives the timing.']],
+ ['Researchers studying a lake found that its population of a small fish declined sharply after a larger predatory fish was introduced. At the same time, the population of zooplankton, which the small fish eat, increased. If the predatory fish were removed, the researchers would most likely expect ______','Which choice most logically completes the text?','the small fish population to recover and the zooplankton population to decrease.',['both the small fish and zooplankton to decline.','the zooplankton population to keep increasing.','no change in either population.'],['Predator up → small fish down → zooplankton up.','Removing the predator should reverse that chain.']],
+ ['Ancient Roman concrete in seawater structures has lasted for about 2,000 years, while much modern concrete in similar settings shows damage within decades. Analyses show that Roman builders mixed volcanic ash with lime, and that seawater reacting with this mixture over time formed new minerals that strengthened it. These findings suggest that ______','Which choice most logically completes the text?','reactions between seawater and the Roman mixture contributed to the concrete’s durability.',['Roman concrete did not contain any volcanic ash.','modern concrete lasts longer than Roman concrete in seawater.','seawater always weakens concrete.'],['The text links new minerals formed with seawater to added strength.','So the reactions helped the concrete last.']]);
+SAT_BND.push(
+ ['Katherine Johnson’s calculations helped send astronauts into orbit ______ in 1962, John Glenn reportedly asked that she personally check the computer’s numbers before his flight.',SCQ,'orbit;',['orbit,','orbit','orbit, and,'],['Both sides are independent clauses.','A semicolon can join them; a comma alone would be a comma splice.']],
+ ['The museum’s new exhibit features three kinds of meteorites ______ stony, iron and stony-iron.',SCQ,'meteorites:',['meteorites;','meteorites, such as:','meteorites and'],['An independent clause introduces a list.','Use a colon.']],
+ ['Hedy Lamarr, a film star of the 1940s ______ co-patented a frequency-hopping system intended to guide torpedoes, an idea related to technologies later used in wireless communication.',SCQ,'1940s,',['1940s;','1940s:','1940s'],['“A film star of the 1940s” is extra information about Lamarr.','It needs a matching comma to close it before the verb.']],
+ ['The architect wanted the memorial to feel personal ______ she designed a wall where visitors could see their own reflections beside the engraved names.',SCQ,'personal, so',['personal so,','personal; so,','personal, and so,'],['Two independent clauses joined by a coordinating conjunction need a comma before it.']]);
+SAT_FSS.push(
+ ['Neither the lead researcher nor her assistants ______ able to explain the unexpected results at first.',SCQ,'were',['was','is','has been'],['With “neither…nor,” the verb agrees with the closer subject.','“Assistants” is plural, so use “were.”']],
+ ['The orchestra, along with two guest soloists, ______ performing at the outdoor festival this weekend.',SCQ,'is',['are','were','have been'],['The subject is “the orchestra” (singular).','“Along with two guest soloists” is an interrupting phrase.']],
+ ['After the storm passed, the volunteers checked every trail and cleared fallen branches before they ______ the park to visitors.',SCQ,'reopened',['reopen','will reopen','are reopening'],['The sentence is in the past tense (“passed,” “checked,” “cleared”).','Keep the tense consistent: “reopened.”']]);
+SAT_RS.push(
+ ['While researching a topic, a student has taken the following notes:\n• Maya Lin designed the Vietnam Veterans Memorial in Washington, D.C.\n• She submitted her design in 1981 as a 21-year-old architecture student.\n• Her design was chosen from more than 1,400 entries.\n• The memorial is a black granite wall engraved with the names of more than 58,000 Americans.','The student wants to emphasize how unlikely Lin’s selection was. Which choice most effectively uses relevant information from the notes to accomplish this goal?','As a 21-year-old student, Maya Lin won a competition of more than 1,400 entries to design the Vietnam Veterans Memorial.',['The Vietnam Veterans Memorial is a black granite wall in Washington, D.C.','The memorial is engraved with more than 58,000 names.','Maya Lin designed a memorial in Washington, D.C.'],['“Unlikely” → combine her youth and student status with the size of the competition.']],
+ ['While researching a topic, a student has taken the following notes:\n• Chien-Shiung Wu was a physicist.\n• In 1956–57 she led an experiment testing the conservation of parity.\n• Her results showed parity is not conserved in certain weak interactions.\n• Two colleagues who proposed the idea, Tsung-Dao Lee and Chen-Ning Yang, received the 1957 Nobel Prize in Physics.','The student wants to explain the significance of Wu’s experiment. Which choice most effectively uses relevant information from the notes to accomplish this goal?','Wu’s experiment showed that parity is not conserved in certain weak interactions, confirming a theory that earned a Nobel Prize.',['Chien-Shiung Wu was a physicist who worked in the 1950s.','Tsung-Dao Lee and Chen-Ning Yang were physicists.','Wu led an experiment in 1956–57.'],['Significance = what the experiment showed and why it mattered.']],
+ ['While researching a topic, a student has taken the following notes:\n• Saturn and Jupiter are both gas giants.\n• Jupiter’s diameter is about 140,000 km.\n• Saturn’s diameter is about 116,000 km.\n• Saturn is less dense than water; Jupiter is not.','The student wants to emphasize a difference between the two planets. Which choice most effectively uses relevant information from the notes to accomplish this goal?','Although both are gas giants, Saturn is less dense than water, while Jupiter is not.',['Saturn and Jupiter are both gas giants.','Jupiter and Saturn are both very large planets.','Jupiter is a gas giant with a large diameter.'],['The goal is a difference; the density contrast is the clearest one.']]);
+SAT_TSP.push(
+ ['Many people picture deserts as lifeless. __In fact, the Sonoran Desert is home to more than 2,000 species of plants.__ Its two rainy seasons, in winter and late summer, support an unusual variety of life for a desert.','Which choice best describes the function of the underlined sentence in the text as a whole?','It challenges a common belief with a specific fact.',['It summarizes a research method.','It defines a technical term.','It presents a hypothesis that the text later rejects.'],['The first sentence states a common picture of deserts.','“In fact” introduces a counterexample with a number.']],
+ ['Researchers placed identical seedlings under red, blue and white light. __Plants under blue light grew shorter but sturdier stems.__ The researchers concluded that light color affects not just how much plants grow, but how they grow.','Which choice best describes the function of the underlined sentence in the text as a whole?','It provides a specific result that supports the researchers’ conclusion.',['It describes the researchers’ hypothesis before the study.','It explains why white light was used.','It challenges the conclusion that follows.'],['The conclusion is about how plants grow.','“Shorter but sturdier stems” is a result showing a change in form, not just amount.']]);
+SAT_WIC.push(
+ ['The engineer’s explanation was admirably ______: in two short sentences, she described a problem that had confused the team for weeks.',SATQ,'concise',['verbose','ambiguous','tentative'],['The colon explains the blank.','“Two short sentences” → brief and clear: concise.']],
+ ['Though critics initially dismissed the novel as ______, later readers recognized that its seemingly simple plot concealed sophisticated ideas.',SATQ,'superficial',['profound','intricate','controversial'],['“Though” sets up a contrast with “sophisticated ideas.”','Critics thought it was shallow: superficial.']],
+ ['The new vaccine’s effects proved ______: protection remained strong in volunteers tested ten years after vaccination.',SATQ,'durable',['fleeting','negligible','erratic'],['Protection lasting ten years means long-lasting: durable.']]);
+SAT_CID.push(
+ ['The Great Barrier Reef, off the coast of Queensland, Australia, is the largest coral reef system in the world, stretching more than 2,300 kilometers. It is made of thousands of individual reefs and hundreds of islands. Since the late 1990s, it has experienced several mass bleaching events linked to unusually warm ocean temperatures.','Which choice best states the main idea of the text?','The Great Barrier Reef is a vast reef system that has been stressed by warm-water bleaching events.',['The Great Barrier Reef is located off the coast of New Zealand.','Coral reefs are found only in Australia.','Bleaching events made the reef larger.'],['The text describes the reef’s size, then a major threat.','The main idea combines both.']],
+ ['Octavia E. Butler was one of the first Black women to gain wide recognition as a science fiction writer. Her novels, such as Kindred and Parable of the Sower, use speculative premises to examine slavery, power and survival. In 1995 she became the first science fiction writer to receive a MacArthur Fellowship.','According to the text, what did Butler’s novels do?','They used speculative premises to explore themes such as slavery, power and survival.',['They avoided historical topics entirely.','They were written mainly for scientists.','They described only life in outer space.'],['The second sentence states what her novels examine.']],
+ ['Bats use echolocation to navigate and hunt in darkness. They emit high-pitched calls, often above the range of human hearing, and listen for the echoes that bounce back from objects. By comparing the timing and qualities of the echoes, a bat can judge an insect’s distance, size and movement.','Which choice best describes the function of the third sentence in the text?','It explains what information bats gain from the echoes described earlier.',['It introduces a counterargument to the first sentence.','It describes how humans hear bat calls.','It gives the history of echolocation research.'],['Sentence 2 describes the calls and echoes.','Sentence 3 explains what bats learn from them.']]);
+SAT_COE.push(
+ ['A psychologist claims that taking short breaks during long study sessions improves students’ focus.','Which finding, if true, would most directly support the psychologist’s claim?','Students who took a five-minute break every 25 minutes made fewer errors on attention tasks late in a session than students who studied without breaks.',['Most students study in the evening.','Students who took breaks reported liking their subject more.','Some students prefer studying with music.'],['The claim links breaks to focus.','The best support compares focus measures between break and no-break groups.']],
+ ['A historian argues that the spread of railroads in the 1800s made it easier for farmers far from cities to sell crops in urban markets.','Which finding, if true, would most directly support the historian’s argument?','After rail lines reached rural counties, the share of those counties’ crops sold in distant city markets rose sharply.',['Railroads employed many workers.','Some farmers continued to use wagons.','City populations grew in the 1800s.'],['The argument connects railroads to rural farmers reaching city markets.','The finding shows that exact change after railroads arrived.']],
+ ['A team of biologists hypothesizes that a species of frog changes color mainly to regulate its body temperature, not to hide from predators.','Which finding, if true, would most directly support the biologists’ hypothesis?','The frogs turn darker on cool mornings and lighter in hot afternoons, even when no predators are present.',['The frogs are eaten by several bird species.','The frogs are bright green most of the year.','Many animals use camouflage to hide.'],['Color tracking temperature, independent of predators, supports the temperature explanation.']]);
+SAT_INF.push(
+ ['Glass frogs have translucent skin on their bellies. Researchers found that when the frogs sleep, they store most of their red blood cells in the liver, making their bodies even more transparent. Because many predators hunt by sight, this behavior likely ______','Which choice most logically completes the text?','makes the frogs harder for predators to spot while they rest.',['makes the frogs easier to see at night.','helps the frogs digest food faster.','causes the frogs to lose their red blood cells permanently.'],['Hiding red blood cells increases transparency.','Visual predators would have a harder time seeing them.']],
+ ['A city replaced dark asphalt rooftops with light-colored, reflective roofing on several neighborhoods. Light surfaces reflect more sunlight than dark ones, so they absorb less heat. Therefore, the city most likely expects these neighborhoods to ______','Which choice most logically completes the text?','stay somewhat cooler on hot days than they otherwise would.',['receive more rainfall.','become warmer in summer.','use more air conditioning than before.'],['Reflective roofs absorb less heat.','Less absorbed heat → cooler buildings and streets.']],
+ ['In a study of reading habits, students who read for pleasure at least 20 minutes a day had larger vocabularies than those who did not. However, the researchers did not assign reading; students chose whether to read. Thus, the study alone cannot show that ______','Which choice most logically completes the text?','reading for pleasure causes larger vocabularies.',['students read for pleasure.','some students have large vocabularies.','vocabulary can be measured.'],['The study is observational: students chose to read.','Observational data show an association, not causation.']]);
+SAT_CTC.push(
+ ['Text 1\nSome economists argue that raising the minimum wage reduces employment, because employers hire fewer workers when labor becomes more expensive.\nText 2\nOther economists have compared neighboring areas with different minimum wages and found little or no difference in employment in many cases. They suggest that higher pay can reduce turnover and training costs, offsetting part of the increase.','Based on the texts, how would the economists in Text 2 most likely respond to the argument in Text 1?','They would say that employment effects may be smaller than Text 1 predicts because of offsetting benefits to employers.',['They would agree that higher wages always eliminate jobs.','They would argue that wages have no effect on businesses at all.','They would claim that minimum wages should be abolished.'],['Text 1 predicts job losses.','Text 2 cites evidence of small effects and gives a mechanism (lower turnover).']],
+ ['Text 1\nA literary critic argues that a novel’s meaning is determined by its author’s intentions, so readers should study the author’s letters and life.\nText 2\nAnother critic contends that once a work is published, readers create meaning through their own interpretations, and an author’s private intentions are only one possible guide.','Based on the texts, how would the critic in Text 2 most likely respond to the critic in Text 1?','By arguing that the author’s intentions are not the only source of a work’s meaning',['By agreeing that only the author’s letters reveal meaning','By claiming that authors should not write letters','By saying that novels have no meaning'],['Text 2 treats intention as one guide among several, which disputes Text 1’s single standard.']]);
+SAT_RS.push(
+ ['While researching a topic, a student has taken the following notes:\n• The Svalbard Global Seed Vault is in Norway, on an island in the Arctic.\n• It opened in 2008.\n• It stores backup copies of seeds from gene banks around the world.\n• Its location in permafrost helps keep the seeds cold even if power fails.','The student wants to explain the purpose of the seed vault to an audience unfamiliar with it. Which choice most effectively uses relevant information from the notes to accomplish this goal?','The Svalbard Global Seed Vault, located in Norway’s Arctic, stores backup copies of seeds from gene banks worldwide to protect crop diversity.',['The Svalbard Global Seed Vault opened in 2008.','Permafrost keeps seeds cold even if power fails.','Norway has an island in the Arctic.'],['The goal is the purpose, for unfamiliar readers.','Name the vault, where it is, and what it does.']],
+ ['While researching a topic, a student has taken the following notes:\n• The axolotl and the tiger salamander are closely related.\n• Tiger salamanders usually transform into land-dwelling adults.\n• Axolotls typically stay aquatic and keep their gills throughout life.\n• Both are native to North America.','The student wants to emphasize a difference between the two species. Which choice most effectively uses relevant information from the notes to accomplish this goal?','While tiger salamanders usually become land-dwelling adults, axolotls typically stay aquatic and keep their gills.',['The axolotl and the tiger salamander are closely related.','Both species are native to North America.','Axolotls and tiger salamanders are both salamanders.'],['The goal is a difference: land-dwelling vs. aquatic adults.']]);
+SAT_BND.push(
+ ['Coral polyps are tiny animals ______ many species depend on algae living inside their tissues for food.',SCQ,'animals;',['animals,','animals','animals, which'],['Both sides are independent clauses.','A semicolon joins them correctly.']],
+ ['The novel’s final chapter ______ which takes place twenty years after the main events, reveals what became of each character.',SCQ,'chapter,',['chapter;','chapter','chapter:'],['“Which takes place … events” is nonessential.','It needs commas on both sides.']],
+ ['After months of testing ______ the engineers finally approved the bridge design.',SCQ,'testing,',['testing;','testing:','testing, and'],['An introductory phrase is followed by a comma.','A semicolon would need an independent clause before it.']]);
+
+/* =====================================================================
+   COURSE CONTENT ENGINE
+   - TEACH[skillId]: the optional teaching lesson for each skill (unit).
+   - U(...): registers a new unit of a course from compact, reviewed content
+     (terms, processes, groups, facts with feedback for each wrong answer,
+     written-response prompts and passages) and builds a question generator for it.
+   - COURSE(...): sets each course's unit order (its outline) and overview.
+   ===================================================================== */
+const TEACH={},COURSE_INFO={},UNITS={};
+/* T(id,{w,l,k,m,ex,tip}) w: why it matters · l: lesson blocks · k: key points · m: common mistakes · ex: worked example */
+function T(id,o){TEACH[id]=Object.assign(TEACH[id]||{},o);}
+const uniq=a=>[...new Set(a)];
+function wrongList(ws){return ws.map(w=>Array.isArray(w)?w[0]:w);}
+function misMap(ws){const m={};ws.forEach(w=>{if(Array.isArray(w)&&w[1])m[w[0]]=w[1];});return Object.keys(m).length?m:null;}
+/* Build a multiple-choice item, keeping only distinct wrong answers */
+function MCm(prompt,answer,wrong,extra={}){answer=String(answer);const w=uniq(wrong.map(String).filter(x=>x&&x!==answer));return{type:'mc',prompt,answer,options:rs([answer,...rs(w).slice(0,3)]),...extra};}
+
+/* U(id, title, data). data:
+   t: [[term, definition], ...]
+   s: [[process title, step1, step2, ...], ...]        → "put in order"
+   g: [[group label, item, item, ...], ...]             → "select all that apply" / "which one is"
+   f: [[question, answer, [wrong | [wrong, why that's wrong]], explanation, {p:passage, src:source}], ...]
+   x: [[written question, model answer, [key points]], ...]   → short written answer (self-checked)
+   teach: {w, l, k, m, ex}                              → the teaching lesson                        */
+function U(id,title,data){data.title=title;UNITS[id]=data;
+ const terms=data.t||[],seqs=data.s||[],groups=data.g||[],facts=data.f||[],writes=data.x||[];
+ const termQ=(d)=>{const p=rp(terms),others=terms.filter(x=>x!==p);if(others.length<2)return null;
+   const ex=[`${p[0]}: ${p[1]}.`];
+   if(d>=3&&p[0].length<=22&&!/[(),]/.test(p[0])&&Math.random()<.3)return X({type:'type',prompt:`Type the term: ${p[1]}`,answer:p[0],hard:true},ex);
+   return Math.random()<.5?X(MCm(`What does “${p[0]}” mean?`,p[1],rs(others).map(o=>o[1])),ex):X(MCm(`Which term means: ${p[1]}?`,p[0],rs(others).map(o=>o[0])),ex);};
+ const matchQ=()=>terms.length>=4?{type:'match',pairs:rs(terms).slice(0,Math.min(5,terms.length)).map(p=>[p[0],p[1].length>60?p[1].slice(0,57).replace(/\s\S*$/,'')+'…':p[1]])}:null;
+ const factQ=()=>{if(!facts.length)return null;const f=rp(facts),[q,a,ws,why,o]=f;const it=X(MCm(q,a,wrongList(ws)),[why]);const m=misMap(ws);if(m)it.mis=m;
+   if(o&&o.p){it.passage=o.p+(o.src?`\n— ${o.src}`:'');}return it;};
+ const orderQ=()=>{if(!seqs.length)return null;const [t,...st]=rp(seqs);let steps=st;if(st.length>6){const i=ri(0,st.length-5);steps=st.slice(i,i+5);}
+   let sh;do sh=rs(steps);while(sh.join()===steps.join());
+   return X({type:'order',prompt:`Put these in order: ${t}`,answer:steps,tiles:sh},steps.map((s,i)=>`${i+1}. ${s}`));};
+ const groupQ=(d)=>{if(groups.length<2)return null;const gi=ri(0,groups.length-1),[lab,...ins]=groups[gi],outs=groups.filter((_,j)=>j!==gi).flatMap(g=>g.slice(1));
+   if(d>=2&&ins.length>=2&&outs.length>=2&&Math.random()<.6){const k=ri(2,Math.min(3,ins.length)),yes=rs(ins).slice(0,k),no=rs(outs.filter(x=>!ins.includes(x))).slice(0,5-k);
+     return X({type:'multi',prompt:`Select all that are: ${lab}`,answer:yes,options:rs([...yes,...no])},[`${lab}: ${yes.join(', ')}.`,`Not ${lab.toLowerCase()}: ${no.join(', ')}.`]);}
+   const yes=rp(ins);return X(MCm(`Which one belongs in the group “${lab}”?`,yes,rs(outs.filter(x=>!ins.includes(x))).slice(0,3)),[`${yes} belongs in “${lab}.”`]);};
+ const writeQ=()=>{if(!writes.length)return null;const [q,mod,pts]=rp(writes);return{type:'write',prompt:q,answer:mod,points:pts,ex:[mod]};};
+ G[id]=sk(title,(d=2)=>{const pool=[];
+   const add=(fn,w)=>{for(let i=0;i<w;i++)pool.push(fn);};
+   if(terms.length>=3)add(termQ,d<=1?5:3);if(terms.length>=4)add(matchQ,1);if(facts.length)add(factQ,d<=1?2:d>=3?5:4);
+   if(seqs.length)add(orderQ,d>=2?2:1);if(groups.length>=2)add(groupQ,2);if(writes.length&&d>=3)add(writeQ,1);
+   for(let tries=0;tries<12;tries++){const it=rp(pool)(d);if(it)return it;}
+   return factQ()||termQ(d);});
+ if(data.teach)T(id,data.teach);
+ return id;}
+
+/* COURSE(sectionTitle, {intro, units:[skill ids in teaching order]}) */
+function COURSE(title,o){COURSE_INFO[title]=o;}
+function applyOutlines(){for(const list of Object.values(SECTION_DEFS))for(const s of list){const o=COURSE_INFO[s.t];if(!o||!o.units)continue;
+  const order=o.units.filter(k=>G[k]);s.k=uniq([...order,...s.k.filter(k=>G[k])]);}}
+
+/* Teaching lessons: MATH. Markup: **bold**, lines starting "= " are formulas, "• " are bullets. */
+T('int_ops',{w:'Positive and negative numbers describe temperature, money, elevation and charge. Every later topic in algebra depends on handling their signs correctly.',
+ l:['A number line runs left (negative) to right (positive). **Adding** a positive number moves right; adding a negative number moves left.',
+ '**Subtracting** means adding the opposite:\n= a − b = a + (−b)\nSo 3 − (−5) = 3 + 5 = 8.',
+ '**Multiplying or dividing**: multiply the sizes, then decide the sign.\n• Same signs → positive: (−4)(−3) = 12\n• Different signs → negative: (−4)(3) = −12'],
+ k:['Subtracting a negative is the same as adding a positive.','Same signs multiply to a positive; different signs to a negative.','Adding numbers with different signs: subtract their sizes and keep the sign of the larger one.'],
+ m:['Thinking (−3)(−4) is negative. Two negatives multiply to a positive.','Writing 2 − (−6) = −4. Subtracting −6 means adding 6, so the answer is 8.']});
+T('fractions',{w:'Fractions appear in recipes, probability, measurements and almost every formula you will use.',
+ l:['A fraction a/b means a parts out of b equal parts. You can only add or subtract fractions when the parts are the **same size**, so they need a **common denominator**.',
+ '= a/b + c/d = (ad + cb)/bd\nExample: 1/2 + 1/3 = 3/6 + 2/6 = 5/6.',
+ 'To **multiply**, multiply straight across: (a/b)(c/d) = ac/bd. To **divide**, multiply by the reciprocal: (a/b) ÷ (c/d) = (a/b)(d/c).',
+ 'Always **simplify** by dividing the top and bottom by their greatest common factor: 6/8 = 3/4.'],
+ k:['Add and subtract only with a common denominator.','Never add denominators.','Simplify your final answer.'],
+ m:['1/2 + 1/3 = 2/5 is wrong. The pieces are different sizes; convert to sixths first.','Forgetting to multiply the numerator when you change the denominator.']});
+T('percent',{w:'Discounts, tax, test scores, interest and statistics are all percents.',
+ l:['“Percent” means “out of 100.” 35% = 35/100 = 0.35.',
+ 'To find a percent **of** a number, convert to a decimal and multiply:\n= p% of N = (p ÷ 100) × N\n40% of 580 = 0.40 × 580 = 232.',
+ 'Shortcuts: 10% means move the decimal one place left (10% of 680 = 68). 5% is half of 10%. 1% moves it two places.',
+ '**Percent change** = (new − old) ÷ old × 100%.'],
+ k:['Percent means per hundred.','“Of” means multiply.','Percent change always divides by the original amount.'],
+ m:['Using 40 instead of 0.40 when multiplying.','Dividing by the new value instead of the original in percent change.']});
+T('lin_solve',{w:'Solving an equation means finding the value that makes both sides equal. It is the core skill of algebra.',
+ l:['An equation is a balance. Whatever you do to one side, you must do to the other.',
+ 'Undo operations in **reverse order**: first undo adding or subtracting, then undo multiplying or dividing.\n= 3x + 1 = −11\n= 3x = −12   (subtract 1 from both sides)\n= x = −4     (divide both sides by 3)',
+ '**Check** by substituting: 3(−4) + 1 = −11, so it checks out.'],
+ k:['Keep the equation balanced.','Undo addition/subtraction before multiplication/division.','Check your answer by substituting it back in.'],
+ m:['Dividing only one term by the coefficient: (3x + 1) ÷ 3 is x + 1/3, not x + 1.','Changing a sign incorrectly when moving a term across the equals sign.']});
+T('slope',{w:'Slope measures a rate of change: speed, cost per item, growth per year.',
+ l:['Slope is “rise over run”: how much y changes for each 1-unit change in x.\n= m = (y₂ − y₁) ÷ (x₂ − x₁)',
+ 'Example: through (2, 5) and (5, −7):\n= m = (−7 − 5) ÷ (5 − 2) = −12 ÷ 3 = −4',
+ '• Positive slope: the line rises left to right.\n• Negative slope: it falls.\n• Zero slope: horizontal.\n• Undefined slope: vertical (division by zero).'],
+ k:['Slope = change in y ÷ change in x.','Subtract in the same order on top and bottom.','Horizontal lines have slope 0; vertical lines have undefined slope.'],
+ m:['Putting x on top: slope is rise (y) over run (x).','Subtracting in different orders on top and bottom, which flips the sign.']});
+T('eval_f',{w:'Function notation is how mathematicians and programmers describe rules that turn inputs into outputs.',
+ l:['f(x) is read “f of x.” It is the output of rule f when the input is x. To find f(2), **replace every x with 2**.',
+ 'Use parentheses when you substitute, especially for negatives:\n= f(x) = −x² − 5x − 7\n= f(2) = −(2)² − 5(2) − 7 = −4 − 10 − 7 = −21',
+ 'Follow the order of operations: exponents first, then multiplication, then addition and subtraction.'],
+ k:['Substitute the input everywhere x appears.','Wrap substituted values in parentheses.','−x² means −(x²): square first, then apply the negative.'],
+ m:['Computing −(−2)² as +4. Square first: (−2)² = 4, then the negative gives −4.','Treating f(2) as f × 2.']});
+T('exponents',{w:'Exponents describe repeated multiplication: compound interest, population growth, computer memory and scientific notation.',
+ l:['xⁿ means x multiplied by itself n times.',
+ '• Product rule: xᵃ · xᵇ = xᵃ⁺ᵇ\n• Quotient rule: xᵃ ÷ xᵇ = xᵃ⁻ᵇ\n• Power rule: (xᵃ)ᵇ = xᵃᵇ\n• Zero exponent: x⁰ = 1 (x ≠ 0)\n• Negative exponent: x⁻ⁿ = 1/xⁿ',
+ 'Example: x³ · x² = (x·x·x)(x·x) = x⁵. You add exponents because you are counting factors.'],
+ k:['Multiply same bases → add exponents.','Power of a power → multiply exponents.','A negative exponent means a reciprocal, not a negative number.'],
+ m:['x³ · x² = x⁶ is wrong: add exponents when multiplying (x⁵).','Thinking 2⁻³ is negative. It is 1/8.']});
+T('factor',{w:'Factoring reverses multiplication. It is how you solve quadratics and simplify expressions.',
+ l:['To factor x² + bx + c, find two numbers that **multiply to c** and **add to b**.',
+ '= x² − 4x + 3\nNumbers that multiply to 3 and add to −4: −1 and −3.\n= x² − 4x + 3 = (x − 1)(x − 3)',
+ 'Check by expanding (FOIL): (x − 1)(x − 3) = x² − 3x − x + 3 = x² − 4x + 3, which matches.',
+ 'Special patterns:\n• Perfect square: x² − 12x + 36 = (x − 6)²\n• Difference of squares: x² − 9 = (x − 3)(x + 3)'],
+ k:['Look for two numbers that multiply to c and add to b.','Always check by multiplying back out.','Factor out a greatest common factor first, if there is one.'],
+ m:['Choosing numbers that add to c and multiply to b (reversed).','Sign errors: if c is positive and b is negative, both numbers are negative.']});
+T('quad_roots',{w:'Quadratics model projectiles, areas and profits. Their solutions (roots) show where the graph crosses the x-axis.',
+ l:['Put the equation in standard form ax² + bx + c = 0. Then factor if you can.',
+ '**Zero product property**: if A · B = 0, then A = 0 or B = 0.\n= x² + 9x + 14 = 0\n= (x + 7)(x + 2) = 0\n= x = −7 or x = −2',
+ 'If it doesn’t factor nicely, use the **quadratic formula**:\n= x = (−b ± √(b² − 4ac)) ÷ 2a\nThe discriminant b² − 4ac tells you how many real roots: positive → 2, zero → 1, negative → none.'],
+ k:['Set the equation equal to zero first.','Each factor gives one root, with the opposite sign of the number inside.','The quadratic formula always works.'],
+ m:['From (x + 7) = 0 writing x = 7. The root is x = −7.','Trying to factor before moving everything to one side.']});
+T('systems',{w:'A system describes two conditions at once, like two phone plans or two mixtures, and asks where they agree.',
+ l:['The solution to a system is the point (x, y) that makes **both** equations true. Graphically, it is where the lines cross.',
+ '**Elimination**: add or subtract the equations to cancel a variable.\n= x + y = −7\n= x − y = 1\nAdd them: 2x = −6, so x = −3. Then y = −7 − (−3) = −4.',
+ '**Substitution**: solve one equation for a variable, then substitute into the other.',
+ 'Parallel lines (same slope, different intercept) → no solution. Same line → infinitely many solutions.'],
+ k:['A solution must satisfy both equations.','Elimination works well when a variable has opposite coefficients.','Check your answer in both original equations.'],
+ m:['Finding x and forgetting to find y (or vice versa) when both are asked.','Only checking the answer in one of the equations.']});
+T('tri_angle',{w:'Triangle angle facts are the foundation of geometry, navigation and engineering design.',
+ l:['The three interior angles of any triangle add up to **180°**.\n= third angle = 180° − (angle₁ + angle₂)',
+ 'Example: angles of 61° and 78°: 180 − (61 + 78) = 180 − 139 = 41°.',
+ '• Equilateral: three 60° angles.\n• Isosceles: the two base angles are equal.\n• Right: one 90° angle, so the other two add to 90°.'],
+ k:['Interior angles of a triangle sum to 180°.','In a right triangle, the two acute angles are complementary.'],
+ m:['Subtracting only one angle from 180°.','Using 360° (that is for quadrilaterals).']});
+T('pythag',{w:'The Pythagorean theorem finds distances: ladder lengths, screen sizes, and the distance between two points on a map.',
+ l:['In a **right triangle**, the legs a and b meet at the right angle and the hypotenuse c is the longest side, opposite it.\n= a² + b² = c²',
+ 'Finding the hypotenuse: legs 7 and 24:\n= c² = 49 + 576 = 625, so c = 25',
+ 'Finding a leg: c² − a² = b². Hypotenuse 13, leg 5: b² = 169 − 25 = 144, so b = 12.',
+ 'Common Pythagorean triples: 3-4-5, 5-12-13, 8-15-17, 7-24-25, and their multiples (6-8-10, 9-12-15…).'],
+ k:['Only for right triangles.','The hypotenuse is always the longest side.','Subtract to find a leg; add to find the hypotenuse.'],
+ m:['Adding the legs (7 + 24 = 31) instead of their squares.','Forgetting to take the square root at the end.']});
+T('area',{w:'Area and perimeter answer real questions: how much paint, carpet or fencing you need.',
+ l:['**Perimeter** is the distance around a shape (a length, in units). **Area** is the space inside (square units).',
+ '• Rectangle: A = l × w, P = 2l + 2w\n• Triangle: A = ½ × b × h (h is perpendicular to b)\n• Parallelogram: A = b × h\n• Trapezoid: A = ½ (b₁ + b₂) h',
+ 'Example: a 6 by 14 rectangle has area 84 square units and perimeter 2(6) + 2(14) = 40 units.'],
+ k:['Area uses square units; perimeter uses plain units.','A triangle’s height must be perpendicular to its base.'],
+ m:['Mixing up area and perimeter.','Using a slanted side as the height of a triangle.']});
+T('circle',{w:'Circles are everywhere in engineering: wheels, pipes, gears and orbits.',
+ l:['The **radius** r runs from the center to the edge. The **diameter** d = 2r goes all the way across.',
+ '= Circumference C = 2πr = πd\n= Area A = πr²',
+ 'Example: r = 10 → A = π(10)² = 100π ≈ 314.16. Circumference = 2π(10) = 20π ≈ 62.83.',
+ 'Answers are often left “in terms of π” (like 100π) because that is exact.'],
+ k:['Area uses r²; circumference uses r (not squared).','If you are given the diameter, halve it before using area.'],
+ m:['Using the diameter in A = πr².','Squaring π or doubling instead of squaring r.']});
+T('angles',{w:'Angle relationships let you find unknown angles in designs, maps and proofs.',
+ l:['• **Complementary** angles add to 90°.\n• **Supplementary** angles add to 180°.\n• **Vertical** angles (opposite each other where two lines cross) are equal.',
+ 'Complement of 66°: 90 − 66 = 24°. Supplement of 115°: 180 − 115 = 65°.',
+ 'When parallel lines are cut by a transversal: corresponding angles are equal, alternate interior angles are equal, and same-side interior angles are supplementary.'],
+ k:['Complement → 90°, supplement → 180°.','Vertical angles are always equal.'],
+ m:['Mixing up complementary (90) and supplementary (180). Memory trick: “C” comes before “S,” and 90 comes before 180.']});
+T('polygon',{w:'Polygon angle rules are used in tiling, architecture and computer graphics.',
+ l:['A polygon with n sides can be split into (n − 2) triangles from one vertex, so:\n= Sum of interior angles = (n − 2) × 180°',
+ 'Each interior angle of a **regular** polygon (all sides and angles equal):\n= (n − 2) × 180° ÷ n',
+ 'The **exterior** angles of any convex polygon always add to 360°, so each exterior angle of a regular polygon is 360° ÷ n.',
+ 'Example: a hexagon (n = 6): sum = 4 × 180 = 720°, each angle = 120°, each exterior angle = 60°.'],
+ k:['Interior sum = (n − 2) × 180°.','Exterior angles always sum to 360°.','Interior + exterior angle at one vertex = 180°.'],
+ m:['Using n × 180 instead of (n − 2) × 180.','Applying “each angle” formulas to polygons that are not regular.']});
+T('logs',{w:'Logarithms undo exponents. They measure earthquakes (Richter), sound (decibels), acidity (pH) and the time to double an investment.',
+ l:['A logarithm asks: **what exponent** do I need?\n= log_b(x) = y means bʸ = x',
+ 'log₃(27) = 3 because 3³ = 27. log₅(5) = 1 because 5¹ = 5. log_b(1) = 0 for every base, because b⁰ = 1.',
+ 'Rules:\n• log(xy) = log x + log y\n• log(x/y) = log x − log y\n• log(xⁿ) = n log x',
+ 'log with no base means base 10; ln means base e ≈ 2.718.'],
+ k:['A log is an exponent.','log_b(b) = 1 and log_b(1) = 0.','You can only take logs of positive numbers.'],
+ m:['Dividing: log₃(27) is not 27 ÷ 3 = 9. It is the exponent, 3.','Thinking log(x + y) = log x + log y. That rule is for products.']});
+T('sequences',{w:'Sequences model savings plans, population growth, and patterns in data and nature.',
+ l:['**Arithmetic** sequences add the same number (common difference d) each time: 3, 7, 11, 15… (d = 4).\n= aₙ = a₁ + (n − 1)d',
+ '**Geometric** sequences multiply by the same number (common ratio r): 3, 6, 12, 24… (r = 2).\n= aₙ = a₁ · rⁿ⁻¹',
+ 'To identify the type: check the differences first; if they are not constant, check the ratios.'],
+ k:['Constant difference → arithmetic.','Constant ratio → geometric.','The nth-term formulas use n − 1 because the first term has had no steps yet.'],
+ m:['Assuming every sequence is arithmetic. 4, 8, 16 has differences 4, 8 but a constant ratio of 2.','Using n instead of n − 1 in the formula.']});
+T('complex',{w:'Complex numbers let us solve every polynomial equation, and engineers use them to analyze alternating current and signals.',
+ l:['The imaginary unit is defined by **i² = −1**, so i = √−1. A complex number looks like a + bi.',
+ 'Powers of i repeat every 4:\n= i¹ = i, i² = −1, i³ = −i, i⁴ = 1\nTo simplify iⁿ, divide n by 4 and use the remainder. i¹⁴: 14 ÷ 4 leaves 2, so i¹⁴ = i² = −1.',
+ 'Add by combining like parts: (3 + 2i) + (1 − 5i) = 4 − 3i. Multiply like binomials and replace i² with −1: (1 + i)(1 − i) = 1 − i² = 2.'],
+ k:['i² = −1.','Powers of i cycle every 4: i, −1, −i, 1.','Remainder 0 means iⁿ = 1.'],
+ m:['Writing i² = 1. It is −1 by definition.','Using the quotient instead of the remainder when simplifying iⁿ.']});
+T('inverse',{w:'An inverse function runs a rule backward, like converting Celsius back to Fahrenheit or decoding a message.',
+ l:['If f turns x into y, then f⁻¹ turns y back into x. Their graphs are reflections over the line y = x.',
+ 'To find an inverse: write y = f(x), **swap x and y**, then solve for y.\n= y = 5x + 9\n= x = 5y + 9\n= y = (x − 9)/5',
+ 'Check: f(f⁻¹(x)) should equal x.'],
+ k:['Swap x and y, then solve for y.','The inverse undoes the steps in reverse order.','f⁻¹(x) does not mean 1/f(x).'],
+ m:['Writing f⁻¹(x) = 1/(5x + 9). The −1 is notation for “inverse,” not an exponent.','Undoing steps in the wrong order: subtract 9 first, then divide by 5.']});
+T('trig',{w:'The unit circle connects angles to coordinates. It is the basis of waves, rotations, and all of trigonometry.',
+ l:['On the unit circle (radius 1, centered at the origin), the point at angle θ is **(cos θ, sin θ)**.',
+ 'Key points:\n• 0°: (1, 0)\n• 90°: (0, 1)\n• 180°: (−1, 0)\n• 270°: (0, −1)\nSo sin 90° = 1, cos 180° = −1, cos 270° = 0.',
+ 'Special angles: sin 30° = 1/2, sin 45° = √2/2, sin 60° = √3/2 (cos is the reverse: cos 30° = √3/2, cos 60° = 1/2).',
+ 'Signs by quadrant: all positive in I, sin positive in II, tan positive in III, cos positive in IV. tan θ = sin θ ÷ cos θ.'],
+ k:['cos is the x-coordinate; sin is the y-coordinate.','360° brings you back to the start.','Use the quadrant to decide the sign.'],
+ m:['Swapping sin and cos (x is cos, y is sin).','Forgetting negative signs in quadrants II, III and IV.']});
+T('radians',{w:'Radians are the natural unit for angles in calculus, physics and programming (most code uses radians).',
+ l:['A full circle is 360° = **2π radians**, so 180° = π radians.\n= radians = degrees × π/180\n= degrees = radians × 180/π',
+ 'Examples: 60° = 60π/180 = π/3. 270° = 3π/2. π/4 = 45°.',
+ 'One radian is the angle where the arc length equals the radius (about 57.3°).'],
+ k:['180° = π radians.','Multiply by π/180 to get radians; by 180/π to get degrees.','Simplify the fraction in front of π.'],
+ m:['Multiplying by 180/π when converting degrees to radians (that goes the other way).','Not simplifying: 60π/180 should be written π/3.']});
+T('trig_graph',{w:'Sine waves describe sound, light, tides, alternating current and seasons.',
+ l:['For y = A sin(Bx − C) + D:\n• **Amplitude** = |A| (height from the midline)\n• **Period** = 2π ÷ |B| (length of one full cycle)\n• **Midline** y = D (vertical shift)\n• **Phase shift** = C ÷ B (horizontal shift)',
+ 'Example: y = 3 sin(2x) has amplitude 3 and period 2π ÷ 2 = π.',
+ 'A larger B squeezes the wave (shorter period); a larger A stretches it vertically.'],
+ k:['Amplitude is |A|, never negative.','Period = 2π ÷ |B| (360° ÷ |B| in degrees).','D moves the midline up or down.'],
+ m:['Thinking B is the period. B changes the period: period = 2π ÷ B.','Giving a negative amplitude. A negative A flips the wave, but amplitude is |A|.']});
+T('limits',{w:'Limits describe what a function approaches. They are the foundation of derivatives and integrals.',
+ l:['lim (x→a) f(x) is the value f(x) gets close to as x gets close to a.',
+ 'For polynomials and other continuous functions, you can **substitute directly**:\n= lim (x→−3) (3x − 4) = 3(−3) − 4 = −13',
+ 'If substitution gives 0/0, simplify first (factor and cancel), then substitute:\n= lim (x→2) (x² − 4)/(x − 2) = lim (x→2) (x + 2) = 4'],
+ k:['Try direct substitution first.','0/0 means “simplify first,” not “the limit is 0.”','A limit can exist even where the function is undefined.'],
+ m:['Concluding a limit doesn’t exist just because substitution gives 0/0.','Sign errors when substituting negative values (use parentheses).']});
+T('deriv',{w:'A derivative is an instantaneous rate of change: velocity from position, marginal cost from total cost.',
+ l:['The **power rule**:\n= d/dx (xⁿ) = n·xⁿ⁻¹\nBring the exponent down in front, then subtract 1 from it.',
+ 'Constants multiply through: d/dx (9x²) = 9 · 2x = 18x.',
+ '• Derivative of a constant: 0\n• Derivative of x: 1\n• Derivatives of sums: take each term separately.',
+ 'Example: d/dx (4x³ − 5x + 7) = 12x² − 5.'],
+ k:['Multiply by the exponent, then lower the exponent by 1.','Constants have derivative 0.','Differentiate term by term.'],
+ m:['Lowering the exponent but forgetting to multiply by it.','Giving 7 instead of 0 as the derivative of the constant 7.']});
+T('deriv_at',{w:'The derivative at a point is the slope of the tangent line there: the exact speed at one instant.',
+ l:['Two steps: **find f′(x)**, then **substitute** the x-value.',
+ '= f(x) = −x² − 2x\n= f′(x) = −2x − 2\n= f′(2) = −2(2) − 2 = −6',
+ 'Interpretation: at x = 2 the graph is falling 6 units for every 1 unit to the right.'],
+ k:['Differentiate first, substitute second.','f′(a) is the slope of the tangent line at x = a.'],
+ m:['Substituting into f(x) instead of f′(x).','Substituting before differentiating (the derivative of a number is 0).']});
+T('deriv_fn',{w:'Exponential and trig functions model growth, decay and oscillation, so their derivatives appear in physics, biology and finance.',
+ l:['Key derivatives:\n• d/dx (eˣ) = eˣ\n• d/dx (sin x) = cos x\n• d/dx (cos x) = −sin x\n• d/dx (ln x) = 1/x',
+ '**Chain rule** for an inside function: multiply by the derivative of the inside.\n= d/dx e^(kx) = k·e^(kx)\n= d/dx sin(kx) = k·cos(kx)',
+ 'Example: d/dx e^(5x) = 5e^(5x).'],
+ k:['eˣ is its own derivative.','sin → cos, cos → −sin.','Chain rule: multiply by the inside’s derivative.'],
+ m:['Forgetting the negative sign in the derivative of cos x.','Writing d/dx e^(5x) = e^(5x) without the factor 5.']});
+T('integral',{w:'A definite integral adds up tiny pieces to find a total: area under a curve, distance from velocity, total from a rate.',
+ l:['The **Fundamental Theorem of Calculus**: if F′(x) = f(x), then\n= ∫ₐᵇ f(x) dx = F(b) − F(a)',
+ 'Antiderivative power rule (reverse of differentiation):\n= ∫ xⁿ dx = xⁿ⁺¹ ÷ (n + 1)   (n ≠ −1)',
+ 'Example: ∫₀⁵ 6x dx. Antiderivative 3x². Then 3(5)² − 3(0)² = 75.',
+ 'Geometric check: the region under y = 6x from 0 to 5 is a triangle with base 5 and height 30: ½ · 5 · 30 = 75, which matches.'],
+ k:['Raise the exponent by 1, then divide by the new exponent.','Evaluate top limit minus bottom limit.','Area below the x-axis counts as negative.'],
+ m:['Differentiating instead of integrating.','Computing F(a) − F(b) (bottom minus top), which flips the sign.']});
+T('center',{w:'Measures of center summarize data with one typical value: average test score, median income, most common shoe size.',
+ l:['• **Mean**: add all values, divide by how many there are.\n• **Median**: the middle value after sorting (average the two middle values if there is an even count).\n• **Mode**: the most frequent value.',
+ 'Data 16, 8, 2, 10, 19 → sorted 2, 8, 10, 16, 19 → median 10. Mean = 55 ÷ 5 = 11.',
+ 'The median **resists outliers**; the mean is pulled toward them. That’s why median home price is reported instead of mean.'],
+ k:['Sort before finding the median.','The mean is sensitive to extreme values.','Data can have no mode, one mode, or several.'],
+ m:['Taking the middle of the unsorted list as the median.','Dividing by the wrong count when finding the mean.']});
+T('prob',{w:'Probability measures how likely something is. It is the basis of risk, games, genetics, medicine and data science.',
+ l:['For equally likely outcomes:\n= P(event) = favorable outcomes ÷ total outcomes',
+ 'A bag with 6 red and 1 blue: P(red) = 6/7.',
+ 'Probabilities range from 0 (impossible) to 1 (certain). P(not A) = 1 − P(A).',
+ 'For **independent** events, multiply: P(A and B) = P(A) × P(B). For mutually exclusive events, add: P(A or B) = P(A) + P(B).'],
+ k:['Favorable ÷ total.','P(not A) = 1 − P(A).','Multiply for “and” (independent); add for “or” (mutually exclusive).'],
+ m:['Using favorable ÷ unfavorable (6/1) instead of favorable ÷ total (6/7).','Adding probabilities of events that can happen together.']});
+T('zscore',{w:'A z-score tells you how unusual a value is by comparing it to the mean in standard-deviation units.',
+ l:['= z = (x − μ) ÷ σ\nμ is the mean and σ is the standard deviation.',
+ 'Mean 50, SD 5, value 65: z = (65 − 50) ÷ 5 = 3. The value is 3 standard deviations above the mean.',
+ 'Negative z → below the mean. In a normal distribution, about 68% of data is within 1 SD, 95% within 2, and 99.7% within 3 (the empirical rule).'],
+ k:['Subtract the mean, then divide by the SD.','Sign shows above (+) or below (−) the mean.','|z| above 2 is unusual; above 3 is very rare.'],
+ m:['Dividing before subtracting (order of operations).','Dividing by the variance instead of the standard deviation.']});
+
+/* Teaching lessons: SCIENCE */
+T('elements',{w:'Chemical symbols are the shared alphabet of chemistry, used on every label, equation and periodic table in the world.',
+ l:['Each element has a one- or two-letter symbol. The **first letter is always capital**, the second is lowercase: Co is cobalt, but CO is carbon monoxide (carbon + oxygen).',
+ 'Many symbols come from English names (H hydrogen, C carbon, O oxygen, Ca calcium). Some come from **Latin**:\n• Na sodium (natrium)\n• K potassium (kalium)\n• Fe iron (ferrum)\n• Cu copper (cuprum)\n• Ag silver (argentum)\n• Au gold (aurum)\n• Pb lead (plumbum)\n• Sn tin (stannum)\n• Hg mercury (hydrargyrum)',
+ 'The periodic table arranges elements by **atomic number** (number of protons). Columns (groups) share similar chemical behavior; rows are periods.'],
+ k:['Capital first letter, lowercase second letter.','Several symbols come from Latin names.','Elements are ordered by atomic number.'],
+ m:['Mixing up S (sulfur), Si (silicon) and Sn (tin).','Guessing K for calcium. K is potassium; calcium is Ca.']});
+T('particles',{w:'Protons, neutrons and electrons explain an element’s identity, its mass, and how it bonds.',
+ l:['• **Protons** (+1 charge) are in the nucleus. Their number is the **atomic number** and defines the element.\n• **Neutrons** (no charge) are also in the nucleus.\n• **Electrons** (−1 charge) surround the nucleus.',
+ '= mass number = protons + neutrons\n= neutrons = mass number − atomic number',
+ 'In a **neutral** atom, electrons = protons. Tin (atomic number 50, mass number 119): 50 protons, 50 electrons, 119 − 50 = 69 neutrons.',
+ 'Ions have gained or lost electrons: Na⁺ has one fewer electron than protons; Cl⁻ has one more. **Isotopes** of an element have different numbers of neutrons.'],
+ k:['Atomic number = protons = electrons (if neutral).','Neutrons = mass number − atomic number.','Changing protons changes the element.'],
+ m:['Using the mass number as the number of electrons.','Thinking a positive ion gained protons. It lost electrons.']});
+T('molar',{w:'Molar mass lets chemists count atoms by weighing them, which is how every lab recipe and medicine dose is measured.',
+ l:['The **molar mass** of a substance is the mass of one mole of it, in grams per mole (g/mol). Add up the atomic masses of every atom in the formula.',
+ 'Useful atomic masses (rounded): H 1, C 12, N 14, O 16, Na 23, Mg 24, Al 27, S 32, Cl 35.5, K 39, Ca 40.',
+ 'Example: H₂O = 2(1) + 16 = 18 g/mol. CO₂ = 12 + 2(16) = 44 g/mol. CaCO₃ = 40 + 12 + 3(16) = 100 g/mol.',
+ 'Subscripts multiply the atom they follow. Parentheses multiply everything inside: Ca(OH)₂ = 40 + 2(16 + 1) = 74 g/mol.'],
+ k:['Add atomic masses for every atom.','A subscript applies only to the atom right before it.','Units are g/mol.'],
+ m:['Ignoring subscripts (counting H₂O as 1 + 16 = 17).','Multiplying the subscript into the next atom instead of the previous one.']});
+T('moles',{w:'The mole is chemistry’s counting unit, like a “dozen” but for atoms: 6.022 × 10²³ particles.',
+ l:['One mole contains **6.022 × 10²³** particles (Avogadro’s number).',
+ 'Converting mass to moles:\n= moles = mass (g) ÷ molar mass (g/mol)\n64 g of O₂ ÷ 32 g/mol = 2 mol.',
+ 'Converting moles to mass: mass = moles × molar mass. Moles to particles: multiply by 6.022 × 10²³.',
+ 'Let units guide you: g ÷ (g/mol) = mol.'],
+ k:['n = m ÷ M.','Avogadro’s number = 6.022 × 10²³ per mole.','Check that units cancel.'],
+ m:['Multiplying mass by molar mass instead of dividing.','Using the molar mass of O (16) instead of O₂ (32).']});
+T('ph',{w:'pH tells you how acidic or basic a solution is: stomach acid, blood, pools, soil and the ocean all depend on it.',
+ l:['The pH scale usually runs from 0 to 14:\n• pH < 7: **acidic**\n• pH = 7: **neutral** (pure water at 25 °C)\n• pH > 7: **basic** (alkaline)',
+ 'pH is logarithmic:\n= pH = −log[H⁺]\nEach step of 1 pH is a **10×** change in hydrogen-ion concentration. pH 3 is 10 times more acidic than pH 4, and 100 times more than pH 5.',
+ 'At 25 °C, pH + pOH = 14. Examples: stomach acid ≈ 1–2, black coffee ≈ 5, blood ≈ 7.4, baking soda ≈ 8–9, bleach ≈ 12–13.',
+ 'Acids donate H⁺ ions; bases accept them (or release OH⁻). An acid plus a base reacts to form water and a salt (neutralization).'],
+ k:['Below 7 acidic, 7 neutral, above 7 basic.','Each pH unit is a factor of 10.','pH + pOH = 14 at 25 °C.'],
+ m:['Thinking a pH of 2 is “twice as acidic” as 4. It is 100 times more acidic.','Thinking higher pH means more acidic. Lower pH is more acidic.']});
+T('gaslaw',{w:'Gas laws explain tire pressure, scuba diving, weather balloons and why aerosol cans warn against heat.',
+ l:['**Boyle’s law** (constant temperature): pressure and volume are inversely related.\n= P₁V₁ = P₂V₂\n1 atm × 4 L = 4 atm × V₂ → V₂ = 1 L.',
+ '**Charles’s law** (constant pressure): V₁/T₁ = V₂/T₂. **Gay-Lussac’s law** (constant volume): P₁/T₁ = P₂/T₂.',
+ 'Temperatures in gas laws must be in **kelvin**: K = °C + 273.',
+ 'The **ideal gas law** combines them: PV = nRT.'],
+ k:['Boyle: P up, V down (at constant T).','Charles: T up, V up (at constant P).','Always use kelvin.'],
+ m:['Using Celsius in Charles’s law (0 °C would mean zero volume).','Setting up Boyle’s law as a direct proportion.']});
+T('density',{w:'Density explains why ice floats, how ships stay up, and how geologists and forensic scientists identify materials.',
+ l:['= density = mass ÷ volume  (ρ = m/V)\nUnits are often g/cm³ (or g/mL for liquids, kg/m³ in physics).',
+ 'Example: 14 g in 2 cm³ → 7 g/cm³.',
+ 'Water’s density is about **1.0 g/cm³**. Objects less dense than a fluid float in it; denser objects sink.',
+ 'Density is a property of the material, not the amount: a small piece of iron and a large piece have the same density. Rearrange as needed: m = ρV, V = m/ρ.'],
+ k:['Density = mass ÷ volume.','Less dense than water → floats.','Density does not depend on sample size.'],
+ m:['Dividing volume by mass.','Thinking heavy objects always sink. A huge log floats because its density is less than water’s.']});
+T('newton',{w:'Newton’s laws explain every push and pull, from car crashes to rocket launches.',
+ l:['**First law (inertia)**: an object stays at rest or moves at constant velocity unless a net force acts on it.',
+ '**Second law**:\n= F = m × a\nForce in newtons (N), mass in kg, acceleration in m/s². 13 kg × 8 m/s² = 104 N.',
+ '**Third law**: for every action force there is an equal and opposite reaction force, acting on the other object.',
+ 'Use the **net** force: if 30 N pushes right and 10 N friction pushes left, the net force is 20 N right.'],
+ k:['F = ma uses the net force.','1 N = 1 kg·m/s².','Action–reaction forces act on different objects, so they don’t cancel.'],
+ m:['Using weight in kg as a force. Weight is a force: W = mg (in newtons).','Thinking a moving object needs a force to keep moving at constant speed.']});
+T('speed',{w:'Speed and velocity describe motion for cars, athletes, planets and data packets.',
+ l:['= speed = distance ÷ time\nso distance = speed × time and time = distance ÷ speed.',
+ 'Example: 5 m/s for 11 s → 55 m.',
+ '**Velocity** is speed with a direction (it is a vector): 20 m/s north. Average velocity = displacement ÷ time.',
+ 'Keep units consistent: convert minutes to seconds or km to m before combining.'],
+ k:['d = v × t.','Velocity includes direction.','Match your units.'],
+ m:['Dividing when you should multiply (distance = speed × time).','Mixing hours and seconds in one calculation.']});
+T('accel',{w:'Acceleration is how quickly velocity changes. It is what you feel when a car speeds up, brakes or turns.',
+ l:['= a = (v_final − v_initial) ÷ time\nUnits: m/s² (meters per second, per second).',
+ 'Example: 10 m/s to 14 m/s in 4 s → (14 − 10) ÷ 4 = 1 m/s².',
+ 'Slowing down gives a **negative** acceleration (if the motion is in the positive direction). Turning at constant speed is also acceleration, because the direction changes.',
+ 'Near Earth’s surface, falling objects accelerate at g ≈ 9.8 m/s² (often rounded to 10).'],
+ k:['Acceleration = change in velocity ÷ time.','Subtract final minus initial.','Changing direction is accelerating too.'],
+ m:['Dividing the final speed by time instead of the change in speed.','Thinking acceleration means “going fast.” A fast car at constant velocity has zero acceleration.']});
+T('energy',{w:'Energy is conserved. Tracking it explains roller coasters, power plants and food calories.',
+ l:['**Kinetic energy** (motion):\n= KE = ½mv²',
+ '**Gravitational potential energy** (height):\n= PE = mgh\nwith g ≈ 9.8 m/s² (or 10 for estimates). 8 kg raised 3 m: 8 × 10 × 3 = 240 J.',
+ 'Energy is measured in **joules (J)**. In a closed system with no friction, KE + PE stays constant: as a ball falls, PE turns into KE.',
+ 'Because v is squared, doubling speed **quadruples** kinetic energy.'],
+ k:['KE = ½mv²; PE = mgh.','Energy is conserved; it changes form.','Doubling speed multiplies KE by 4.'],
+ m:['Forgetting the ½ or forgetting to square v in KE.','Using mass in grams instead of kilograms.']});
+T('momentum',{w:'Momentum explains collisions, from billiard balls to car safety design.',
+ l:['= p = m × v\nUnits: kg·m/s. Momentum has a direction (it is a vector).',
+ 'Example: 5 kg at 10 m/s → 50 kg·m/s.',
+ '**Conservation of momentum**: in a collision with no outside forces, total momentum before = total momentum after.',
+ '**Impulse** = force × time = change in momentum. Airbags and crumple zones increase the stopping time, which lowers the force.'],
+ k:['p = mv.','Total momentum is conserved in collisions.','Longer stopping time → smaller force.'],
+ m:['Adding momentums of objects moving in opposite directions without using negative signs.']});
+T('workpower',{w:'Work and power measure how much energy machines, muscles and motors transfer, and how fast.',
+ l:['**Work** is done when a force moves something in the direction of the force:\n= W = F × d\nunits: joules (J). 23 N over 7 m = 161 J.',
+ 'If the object doesn’t move, no work is done on it (pushing a wall does no work on the wall).',
+ '**Power** is the rate of doing work:\n= P = W ÷ t\nunits: watts (W) = joules per second. 3740 J in 10 s = 374 W.',
+ '1 horsepower ≈ 746 W.'],
+ k:['W = Fd (force along the motion).','P = W/t.','No movement → no work.'],
+ m:['Confusing work (J) with power (W).','Multiplying work by time instead of dividing.']});
+T('waves',{w:'Waves carry energy: sound, light, Wi-Fi, earthquakes and ocean swells all follow the same rules.',
+ l:['= wave speed = frequency × wavelength  (v = fλ)\nFrequency in hertz (Hz, waves per second), wavelength in meters.',
+ 'Example: 50 Hz × 6 m = 300 m/s.',
+ '**Period** T = 1/f (time for one wave). **Amplitude** is the height from rest position; for sound it relates to loudness, frequency to pitch.',
+ '**Transverse** waves vibrate perpendicular to their motion (light, waves on a string). **Longitudinal** waves vibrate parallel (sound). Light travels at about 3 × 10⁸ m/s in a vacuum; sound only about 343 m/s in air.'],
+ k:['v = fλ.','T = 1/f.','Sound needs a medium; light does not.'],
+ m:['Thinking higher frequency means faster waves. In one medium, speed is fixed; higher frequency means shorter wavelength.']});
+T('ohm',{w:'Ohm’s law is the first tool of every electrician and electronics engineer.',
+ l:['= V = I × R\nVoltage (volts, V) = current (amps, A) × resistance (ohms, Ω).',
+ 'Rearranged: I = V ÷ R and R = V ÷ I. 60 V across 10 Ω → 6 A. 52 V driving 2 A → 26 Ω.',
+ 'Think of voltage as the push, current as the flow, and resistance as how much the path restricts the flow.',
+ 'Electrical **power**: P = V × I (watts).'],
+ k:['V = IR.','Cover the one you want: V on top, I and R below.','P = VI.'],
+ m:['Multiplying V × R to get current. Current is V ÷ R.']});
+T('resistors',{w:'Series and parallel rules let you design circuits, from holiday lights to circuit boards.',
+ l:['**Series** (one path): resistances add.\n= R_total = R₁ + R₂ + …\nThe same current flows through every part.',
+ '**Parallel** (several paths):\n= 1/R_total = 1/R₁ + 1/R₂ + …\nFor two resistors: R_total = (R₁ × R₂) ÷ (R₁ + R₂). Two equal resistors in parallel → half of one: two 12 Ω → 6 Ω.',
+ 'Each parallel branch gets the full voltage. Adding branches **lowers** total resistance, which is why home outlets are wired in parallel.'],
+ k:['Series adds; parallel total is smaller than the smallest resistor.','Equal resistors in parallel: R ÷ number of resistors.'],
+ m:['Adding resistances that are in parallel.','Forgetting to flip the fraction at the end of 1/R_total.']});
+T('dna',{w:'DNA base pairing is how cells copy genetic information, and how DNA tests and PCR work.',
+ l:['DNA is a double helix made of nucleotides with four bases: **A**denine, **T**hymine, **G**uanine, **C**ytosine.',
+ 'Base-pairing rules:\n• A pairs with T (two hydrogen bonds)\n• G pairs with C (three hydrogen bonds)',
+ 'To write the complementary strand, swap each base for its partner: CAGCCA → GTCGGT.',
+ 'The two strands run in opposite directions (antiparallel: 5′→3′ and 3′→5′). During **replication**, each strand serves as a template for a new partner strand (semi-conservative replication).'],
+ k:['A–T and G–C.','Complementary strands are antiparallel.','Replication is semi-conservative.'],
+ m:['Pairing A with U in DNA. Uracil appears only in RNA.','Copying the same sequence instead of the complement.']});
+T('transcribe',{w:'Transcription is the first step from gene to protein: how DNA instructions get out of the nucleus.',
+ l:['During **transcription**, RNA polymerase reads a DNA **template strand** and builds a matching **mRNA** strand.',
+ 'Pairing for transcription:\n• DNA A → mRNA **U** (uracil replaces thymine)\n• DNA T → mRNA A\n• DNA G → mRNA C\n• DNA C → mRNA G',
+ 'Example: template TATCGA → mRNA AUAGCU.',
+ 'Then **translation** happens at ribosomes: each three-base mRNA codon codes for one amino acid. AUG is the start codon.'],
+ k:['RNA uses U instead of T.','Transcription: DNA → mRNA (nucleus). Translation: mRNA → protein (ribosome).','Codons are three bases long.'],
+ m:['Writing T in an mRNA sequence.','Copying the template instead of complementing it.']});
+T('punnett',{w:'Punnett squares predict inheritance: genetic counseling, plant and animal breeding, and family traits.',
+ l:['Each parent has two alleles for a gene and passes **one** to each offspring. Capital = dominant (A), lowercase = recessive (a).',
+ '• Homozygous dominant: AA\n• Heterozygous: Aa\n• Homozygous recessive: aa\nA recessive trait shows only in aa.',
+ 'Draw a 2 × 2 grid: one parent’s alleles across the top, the other’s down the side, and fill each box. Aa × Aa gives AA, Aa, Aa, aa:\n= genotype ratio 1 AA : 2 Aa : 1 aa\n= phenotype ratio 3 dominant : 1 recessive',
+ 'Each box is a 1/4 chance for every offspring, independent of siblings.'],
+ k:['Each parent gives one allele.','Each box = 1/4 probability.','Recessive traits appear only in homozygous recessive offspring.'],
+ m:['Thinking a 1/4 chance means exactly 1 of every 4 children will have it.','Confusing genotype (letters) with phenotype (the trait you see).']});
+T('classify',{w:'Classification organizes the millions of species on Earth by shared traits and ancestry.',
+ l:['Linnaean levels, broadest to most specific: **Domain, Kingdom, Phylum, Class, Order, Family, Genus, Species** (“Dear King Philip Came Over For Good Soup”).',
+ 'Vertebrate classes and key traits:\n• **Fish**: gills, fins, most have scales\n• **Amphibians**: moist skin, most start life in water (frogs, salamanders)\n• **Reptiles**: dry scales, amniotic eggs (snakes, lizards, crocodiles, turtles)\n• **Birds**: feathers, beaks, lay hard-shelled eggs\n• **Mammals**: hair or fur, produce milk',
+ 'Invertebrate examples: **insects** have 6 legs and 3 body parts; **arachnids** (spiders, scorpions) have 8 legs.',
+ 'Scientific names use genus + species, italicized: *Homo sapiens*.'],
+ k:['Domain → Kingdom → Phylum → Class → Order → Family → Genus → Species.','Classify by traits, not habitat.','Insects: 6 legs; arachnids: 8.'],
+ m:['Calling a whale a fish. Whales breathe air and produce milk: they are mammals.','Calling a spider an insect.']});
+T('energy_src',{w:'Our energy choices shape climate, air quality and costs for generations.',
+ l:['**Renewable** sources are replenished naturally on human timescales: solar, wind, hydroelectric, geothermal, tidal, and biomass (if regrown).',
+ '**Nonrenewable** sources take millions of years to form or are limited: coal, oil (petroleum), natural gas, and nuclear fuel (uranium).',
+ 'Fossil fuels release carbon dioxide when burned, the main driver of current climate change. Nuclear power emits little CO₂ during operation but produces radioactive waste.',
+ 'Trade-offs matter: solar and wind are intermittent (they need storage or backup), and hydroelectric dams change river ecosystems.'],
+ k:['Renewable: solar, wind, hydro, geothermal, tidal, biomass.','Nonrenewable: coal, oil, natural gas, uranium.','Every source has trade-offs.'],
+ m:['Calling nuclear energy renewable. Uranium is a limited resource.','Thinking “renewable” means “no environmental impact.”']});
+T('planets',{w:'Knowing our solar system is the first step in understanding gravity, orbits and the search for life.',
+ l:['The eight planets in order from the Sun:\n**Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune** (“My Very Educated Mother Just Served Us Nachos”).',
+ '• **Terrestrial** (rocky, inner): Mercury, Venus, Earth, Mars\n• **Gas giants**: Jupiter, Saturn\n• **Ice giants**: Uranus, Neptune',
+ 'Jupiter is the largest planet. Venus is the hottest (its thick CO₂ atmosphere traps heat), even though Mercury is closest to the Sun. Pluto was reclassified as a **dwarf planet** in 2006.',
+ 'Planets orbit because the Sun’s gravity constantly bends their path; farther planets take longer to orbit.'],
+ k:['Order: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune.','Inner planets are rocky; outer planets are giants.','Venus is the hottest planet.'],
+ m:['Thinking Mercury is the hottest because it is closest.','Listing Pluto as the ninth planet.']});
+
+/* Teaching lessons: ENGINEERING and MEDICAL */
+T('binary',{w:'Every photo, song and message on a computer is stored as binary: patterns of 0s and 1s.',
+ l:['Binary is **base 2**. Each place value is a power of 2, from right to left: 1, 2, 4, 8, 16, 32, 64, 128.',
+ 'Binary → decimal: add the place values that have a 1.\n= 1001110₂ = 64 + 8 + 4 + 2 = 78',
+ 'Decimal → binary: subtract the largest power of 2 that fits, write a 1 in that place, and repeat. 245 = 128 + 64 + 32 + 16 + 4 + 1 = 11110101₂.',
+ 'One binary digit is a **bit**; 8 bits make a **byte**, which can store 2⁸ = 256 values (0–255).'],
+ k:['Place values double: 1, 2, 4, 8, 16…','Add the places with a 1.','8 bits = 1 byte = 256 possible values.'],
+ m:['Reading place values left to right (the rightmost place is 1).','Forgetting zeros as placeholders when converting to binary.']});
+T('hex',{w:'Hexadecimal is a compact way to write binary: color codes (#FF8800), memory addresses and MAC addresses use it.',
+ l:['Hex is **base 16**. Digits 0–9 then A = 10, B = 11, C = 12, D = 13, E = 14, F = 15.',
+ 'Place values: 1, 16, 256…\n= A1₁₆ = 10 × 16 + 1 = 161\n= 7F₁₆ = 7 × 16 + 15 = 127',
+ 'Decimal → hex: divide by 16; the quotient is the first digit and the remainder is the second (for numbers under 256). 127 ÷ 16 = 7 remainder 15 → 7F.',
+ 'Each hex digit equals exactly **4 bits**, so F = 1111 and 7F = 0111 1111.'],
+ k:['A–F stand for 10–15.','Second place is worth 16.','One hex digit = 4 bits.'],
+ m:['Treating “10” in hex as ten. 10₁₆ = 16.']});
+T('gates',{w:'Logic gates are the tiny decision-makers inside every processor.',
+ l:['Inputs and outputs are 1 (true/on) or 0 (false/off).\n• **AND**: 1 only if both inputs are 1\n• **OR**: 1 if at least one input is 1\n• **NOT**: flips the input\n• **XOR**: 1 if the inputs are different',
+ '**NAND** and **NOR** are AND and OR followed by NOT. **XNOR** is 1 when the inputs are the same.',
+ 'A **truth table** lists every input combination. With 2 inputs there are 4 rows (00, 01, 10, 11).',
+ 'NAND gates are “universal”: any circuit can be built from NAND gates alone.'],
+ k:['AND: both. OR: either. XOR: exactly one.','N in front means “then invert.”','n inputs → 2ⁿ truth-table rows.'],
+ m:['Treating XOR like OR when both inputs are 1. XOR gives 0 then.']});
+T('lever',{w:'Simple machines trade force for distance. That is how a small push can lift a car or pry open a lid.',
+ l:['A lever pivots on a **fulcrum**. Mechanical advantage:\n= MA = effort arm ÷ resistance arm',
+ 'Effort arm 12 m, resistance arm 3 m → MA = 4. The output force is 4 times your input, but you move 4 times the distance.',
+ 'Classes of levers:\n• **First class**: fulcrum in the middle (seesaw, crowbar)\n• **Second class**: load in the middle (wheelbarrow, nutcracker)\n• **Third class**: effort in the middle (tweezers, your forearm)',
+ 'The six simple machines: lever, wheel and axle, pulley, inclined plane, wedge, screw.'],
+ k:['MA = effort arm ÷ resistance arm.','More force means more distance. Work isn’t free.','Identify the class by what sits in the middle.'],
+ m:['Dividing resistance arm by effort arm (that gives 1/MA).']});
+T('gears',{w:'Gear ratios set the speed and strength of bikes, cars, clocks and robot arms.',
+ l:['= gear ratio = driven teeth ÷ driver teeth',
+ 'A 19-tooth driver turning a 76-tooth driven gear: 76 ÷ 19 = 4 (written 4:1). The output turns **4 times slower** with **4 times more torque** (ignoring friction).',
+ 'A small gear driving a large one → slower, stronger. A large gear driving a small one → faster, weaker.',
+ 'Meshed gears turn in **opposite directions**. An idler gear between them restores the original direction without changing the ratio.'],
+ k:['Ratio = driven ÷ driver.','Speed and torque trade off.','Meshed gears reverse direction.'],
+ m:['Dividing driver by driven.','Thinking a bigger output gear spins faster.']});
+T('stress',{w:'Stress analysis keeps bridges, buildings and aircraft from failing.',
+ l:['**Stress** is force spread over an area:\n= σ = F ÷ A\nunits: pascals (Pa) = N/m². 104 N on 13 m² → 8 Pa.',
+ '**Strain** is the fractional change in length: ε = ΔL ÷ L (no units).',
+ 'Loads can be **tension** (pulling), **compression** (pushing), **shear** (sliding) or **torsion** (twisting).',
+ 'Engineers apply a **factor of safety**: design for loads several times larger than expected.'],
+ k:['Stress = force ÷ area.','Larger area → lower stress for the same force.','Know tension, compression, shear and torsion.'],
+ m:['Multiplying force by area.']});
+T('prefixes',{w:'Metric prefixes let scientists and engineers write huge and tiny measurements clearly.',
+ l:['• giga (G) = 10⁹ = 1,000,000,000\n• mega (M) = 10⁶ = 1,000,000\n• kilo (k) = 10³ = 1,000\n• centi (c) = 10⁻² = 1/100\n• milli (m) = 10⁻³ = 1/1,000\n• micro (µ) = 10⁻⁶\n• nano (n) = 10⁻⁹',
+ 'Converting: 3.5 km = 3,500 m. 250 mg = 0.25 g. 5 cm = 50 mm.',
+ 'Moving to a **smaller** unit gives a **bigger** number (and vice versa).'],
+ k:['kilo = 1,000; centi = 1/100; milli = 1/1,000.','Smaller unit → bigger number.'],
+ m:['Mixing up milli (1/1,000) and micro (1/1,000,000).','Capitalization matters: M is mega, m is milli.']});
+T('code_trace',{w:'Tracing code by hand is how programmers find bugs and predict what a program will do.',
+ l:['Read code **one line at a time** and keep a table of every variable’s current value.',
+ 'Lists are **zero-indexed**: in nums = [24, 21, 2], nums[0] is 24 and nums[2] is 2. nums[-1] is the last item (in Python).',
+ 'An if/else runs only one branch. A loop repeats its body: for i in range(3) runs with i = 0, 1, 2 (stops before 3).',
+ 'Watch for reassignment (x = x + 1 changes x) and for integer division and remainders (7 // 2 = 3, 7 % 2 = 1).'],
+ k:['Track variables in a table.','Indexes start at 0.','range(n) stops before n.'],
+ m:['Treating nums[1] as the first element.','Assuming range(3) includes 3.']});
+T('caesar',{w:'The Caesar cipher is one of the oldest encryption methods, and a good first look at why modern encryption needs secret keys.',
+ l:['Each letter is shifted a fixed number of places along the alphabet. With a shift of 3: A → D, B → E, … X → A, Y → B, Z → C (it wraps around).',
+ '“HASH” with shift 3 → KDVK.',
+ 'To **decrypt**, shift backward by the same amount.',
+ 'It is weak because there are only 25 possible shifts: an attacker can try them all (a brute-force attack) or use letter frequency (E is the most common letter in English). Modern encryption uses keys with an enormous number of possibilities.'],
+ k:['Shift every letter by the key; wrap from Z to A.','Decrypt by shifting back.','Only 25 keys: easy to break.'],
+ m:['Forgetting to wrap past Z.','Shifting forward when decrypting.']});
+T('subnet',{w:'Subnetting divides networks so schools, companies and homes can route traffic efficiently and securely.',
+ l:['An IPv4 address has **32 bits**. In CIDR notation, /n means the first n bits identify the network; the remaining 32 − n bits identify hosts.',
+ '= usable hosts = 2^(32 − n) − 2\nTwo addresses are reserved: the network address and the broadcast address.',
+ 'Examples: /24 → 2⁸ − 2 = 254 hosts. /26 → 2⁶ − 2 = 62. /29 → 2³ − 2 = 6.',
+ 'Subnet mask for /24 is 255.255.255.0; for /26 it is 255.255.255.192.'],
+ k:['Host bits = 32 − prefix.','Subtract 2 for network and broadcast.','A bigger prefix means a smaller network.'],
+ m:['Forgetting to subtract 2.','Using the prefix number itself as the host bits.']});
+T('twr',{w:'A rocket only leaves the pad if its engines push harder than gravity pulls.',
+ l:['= thrust-to-weight ratio (TWR) = thrust ÷ weight\nBoth in newtons.',
+ 'TWR > 1: the rocket can accelerate upward. TWR = 1: it hovers. TWR < 1: it cannot lift off vertically.',
+ 'Weight = mass × g (9.8 m/s² on Earth). A rocket with mass 100 kg weighs about 980 N.',
+ 'TWR rises during flight because burning fuel makes the rocket lighter.'],
+ k:['TWR = thrust ÷ weight.','Must be above 1 to lift off.','Weight is a force: W = mg.'],
+ m:['Comparing thrust in newtons to mass in kilograms.']});
+T('scale',{w:'Scale drawings let engineers and architects plan full-size buildings and parts on paper or a screen.',
+ l:['A scale of **1:20** means 1 unit on the drawing equals 20 of the same units in real life.',
+ '= real length = drawing length × scale factor\n9 cm on a 1:20 drawing → 9 × 20 = 180 cm.',
+ 'To go from real to drawing, divide: a 6 m wall at 1:50 → 600 cm ÷ 50 = 12 cm.',
+ 'Architectural scales may mix units, like ¼ inch = 1 foot (a 1:48 scale).'],
+ k:['Real = drawing × factor.','Drawing = real ÷ factor.','Keep units the same before scaling.'],
+ m:['Dividing when going from drawing to real size.']});
+T('med_terms',{w:'Medical terms are built from parts. Learn the parts and you can decode thousands of words.',
+ l:['Most medical terms = **prefix** + **root** + **suffix**. The root names the body part; the suffix often names a condition or procedure.',
+ 'Common roots: cardi/o (heart), arthr/o (joint), nephr/o and ren/o (kidney), hepat/o (liver), gastr/o (stomach), oste/o (bone), derm/o (skin), neur/o (nerve), pulmon/o (lung).',
+ 'Common suffixes:\n• -itis: inflammation\n• -ectomy: surgical removal\n• -otomy: incision (cutting into)\n• -ostomy: creating an opening\n• -ology: study of\n• -algia: pain\n• -megaly: enlargement',
+ 'Decode from the **end**: “nephrotomy” = incision (-otomy) into the kidney (nephr/o). “Arthritis” = inflammation of a joint.'],
+ k:['Root = body part; suffix = what is happening.','Read the suffix first.','-ectomy removes, -otomy cuts into, -ostomy creates an opening.'],
+ m:['Confusing -ectomy and -otomy.']});
+T('med_prefix',{w:'Prefixes add position, number, size and speed to medical terms.',
+ l:['Position: **peri-** around, **endo-** within, **epi-** upon, **sub-** below, **inter-** between, **intra-** inside.',
+ 'Number and size: **hemi-** half, **bi-** two, **poly-** many, **micro-** small, **macro-** large.',
+ 'Quantity and speed: **hyper-** above normal, **hypo-** below normal, **tachy-** fast, **brady-** slow, **a-/an-** without, **dys-** difficult or abnormal.',
+ 'Examples: pericardium (around the heart), hypoglycemia (low blood sugar), tachycardia (fast heart rate), dyspnea (difficult breathing).'],
+ k:['hyper = high, hypo = low.','tachy = fast, brady = slow.','peri = around, endo = within.'],
+ m:['Mixing up hyper- and hypo-.','Mixing up inter- (between) and intra- (inside).']});
+T('pulse',{w:'Heart rate is one of the vital signs that every healthcare worker checks.',
+ l:['Normal resting heart rate for adults: **60–100 beats per minute** (bpm).\n• Below 60: **bradycardia** (slow). Common and healthy in trained athletes.\n• Above 100: **tachycardia** (fast).',
+ 'Take a pulse at the **radial** artery (thumb side of the wrist) or **carotid** artery (side of the neck). Count beats for 30 seconds and multiply by 2, or count for a full minute if it is irregular.',
+ 'Children have faster normal heart rates than adults; newborns can be 100–160 bpm.',
+ 'Exercise, fever, dehydration, caffeine and anxiety raise heart rate.'],
+ k:['Adult resting: 60–100 bpm.','Brady < 60, tachy > 100.','Use two fingers, not your thumb (your thumb has its own pulse).'],
+ m:['Using the thumb to feel a pulse.','Assuming every slow heart rate is a problem.']});
+T('temp',{w:'Body temperature is a vital sign, and converting units is everyday work in healthcare and science.',
+ l:['= °F = °C × 9/5 + 32\n= °C = (°F − 32) × 5/9',
+ '37 °C × 9/5 + 32 = 98.6 °F. 100 °C = 212 °F (water boils). 0 °C = 32 °F (water freezes).',
+ 'Typical normal body temperature is about 97 °F to 99 °F (36.1 °C to 37.2 °C) and varies by person, time of day and how it is measured. A **fever** is generally 100.4 °F (38 °C) or higher.',
+ 'Order of operations matters: when converting to Celsius, subtract 32 **before** multiplying by 5/9.'],
+ k:['°F = °C × 9/5 + 32.','°C = (°F − 32) × 5/9.','Fever: 100.4 °F / 38 °C or higher.'],
+ m:['Adding 32 before multiplying when converting to Fahrenheit.','Multiplying before subtracting 32 when converting to Celsius.']});
+T('bp',{w:'Blood pressure readings help find heart disease and stroke risk early, often before any symptoms.',
+ l:['A reading like 118/76 mm Hg has two numbers:\n• **Systolic** (top): pressure when the heart beats\n• **Diastolic** (bottom): pressure when the heart rests between beats',
+ 'Adult categories (American Heart Association):\n• **Normal**: under 120 and under 80\n• **Elevated**: 120–129 and under 80\n• **Stage 1 hypertension**: 130–139 or 80–89\n• **Stage 2 hypertension**: 140 or higher, or 90 or higher\n• Above 180 and/or above 120: **severe**. Needs immediate medical attention.',
+ 'If the two numbers fall in different categories, use the **higher** category. 128/84 is Stage 1, because 84 is in the Stage 1 range.',
+ 'One reading isn’t a diagnosis: clinicians confirm with repeated measurements.'],
+ k:['Systolic over diastolic.','Use the higher category when the numbers disagree.','Normal is under 120/80.'],
+ m:['Classifying only by the top number.','Treating a single high reading as a diagnosis.']});
+T('bmi',{w:'BMI is a quick screening number used in public health. Knowing what it does and doesn’t tell you matters.',
+ l:['= BMI = weight (kg) ÷ height (m)²\n65 kg and 1.5 m: 65 ÷ 2.25 ≈ 28.9.',
+ 'Adult categories: under 18.5 underweight, 18.5–24.9 healthy weight, 25–29.9 overweight, 30 and above obesity.',
+ 'For children and teens, BMI is compared to **percentiles for age and sex**, not the adult cut-offs.',
+ 'BMI is a **screening tool, not a diagnosis**: it doesn’t measure body fat directly and can misclassify muscular athletes. Health depends on many factors, so decisions belong with a healthcare provider.'],
+ k:['Square the height in meters first.','Teens use age-and-sex percentiles.','BMI screens; it doesn’t diagnose.'],
+ m:['Dividing by height without squaring it.','Using centimeters instead of meters.']});
+T('cpr',{w:'Bystander CPR can double or triple a person’s chance of surviving cardiac arrest.',
+ l:['Adult CPR steps (American Heart Association):\n• Make sure the **scene is safe**.\n• Check responsiveness and breathing (no more than 10 seconds).\n• **Call 911** and get an **AED** (or send someone).\n• Start chest compressions.',
+ 'High-quality compressions: hands on the center of the chest (lower half of the breastbone), push **hard and fast**:\n• Rate: **100–120 per minute**\n• Depth: **at least 2 inches (5 cm)** for adults, but not more than 2.4 inches (6 cm)\n• Let the chest fully recoil; minimize pauses.',
+ 'Trained rescuers give **30 compressions to 2 breaths**. Untrained bystanders should do **Hands-Only CPR** (compressions only). Use the AED as soon as it arrives and follow its voice prompts.',
+ 'First aid for sprains: **RICE**: rest, ice, compression, elevation. For severe bleeding: firm, direct pressure.',
+ 'This is learning material, not a certification. Take a hands-on CPR class to be trained.'],
+ k:['Safe scene → call 911 → compressions → AED.','100–120 compressions per minute, at least 2 inches deep (adults).','30:2 if trained; Hands-Only if not.'],
+ m:['Waiting to check for a pulse for a long time before starting compressions.','Compressing too slowly or too shallowly.']});
+
+/* Teaching lessons: SPANISH and ENGLISH */
+T('es_present',{w:'The present tense is the most used tense in Spanish: for now, for habits, and even for the near future.',
+ l:['Remove the infinitive ending (-ar, -er, -ir) and add the ending for the subject.',
+ '**-ar** (hablar): hablo, hablas, habla, hablamos, habláis, hablan\n**-er** (comer): como, comes, come, comemos, coméis, comen\n**-ir** (vivir): vivo, vives, vive, vivimos, vivís, viven',
+ '-er and -ir share endings except for **nosotros** (-emos / -imos) and **vosotros** (-éis / -ís).',
+ 'Subject pronouns are often dropped because the ending shows who: “Bailamos” = “We dance.”'],
+ k:['Drop -ar/-er/-ir, add the ending.','yo always ends in -o (regular verbs).','Nosotros: -amos, -emos, -imos.'],
+ m:['Using -amos for -er verbs (comamos is subjunctive, not present).','Forgetting the accent in vosotros forms (habláis).']});
+T('es_preterite',{w:'The preterite tells completed actions in the past: what happened.',
+ l:['**-ar** (cantar): canté, cantaste, cantó, cantamos, cantasteis, cantaron\n**-er/-ir** (vender, vivir): vendí, vendiste, vendió, vendimos, vendisteis, vendieron',
+ 'Accents on **yo** (-é, -í) and **él/ella/usted** (-ó, -ió) change meaning: canto = I sing; cantó = he sang.',
+ 'Spelling changes in the yo form keep the sound: buscar → busqué, llegar → llegué, empezar → empecé.',
+ 'Common irregulars: ser/ir → fui, fuiste, fue, fuimos, fuisteis, fueron. hacer → hice, hizo. tener → tuve. estar → estuve.'],
+ k:['Completed actions with a clear end.','Accents on yo and él forms.','-car → -qué, -gar → -gué, -zar → -cé in yo.'],
+ m:['Dropping the accent: cantó vs. canto.','Confusing nosotros preterite and present for -ar verbs (both cantamos; context tells).']});
+T('es_imperfect',{w:'The imperfect describes the past as background: what used to happen, what was going on, how things were.',
+ l:['**-ar** (hablar): hablaba, hablabas, hablaba, hablábamos, hablabais, hablaban\n**-er/-ir** (comer): comía, comías, comía, comíamos, comíais, comían',
+ 'Only three irregular verbs: **ser** (era), **ir** (iba), **ver** (veía).',
+ 'Use the imperfect for habits (“Siempre jugábamos”), descriptions, time and age in the past (“Eran las tres,” “Tenía diez años”), and actions in progress.',
+ 'Preterite vs. imperfect: “Leía (background, ongoing) cuando sonó (sudden, completed) el teléfono.”'],
+ k:['-aba for -ar; -ía for -er/-ir.','Only ser, ir and ver are irregular.','Imperfect = background; preterite = event.'],
+ m:['Forgetting the accent in nosotros -ar forms (hablábamos).','Using the preterite for repeated habits (“used to”).']});
+T('es_future',{w:'The simple future talks about what will happen, and can also express a guess about the present.',
+ l:['Add the endings to the **whole infinitive**: -é, -ás, -á, -emos, -éis, -án. The same endings work for -ar, -er and -ir.\n= llegar → llegaré, llegarás, llegará, llegaremos, llegaréis, llegarán',
+ 'Irregular **stems** (endings stay the same): tener → tendr-, salir → saldr-, poner → pondr-, venir → vendr-, poder → podr-, saber → sabr-, querer → querr-, haber → habr-, hacer → har-, decir → dir-.',
+ 'Conversation often uses ir a + infinitive: “Voy a estudiar” (I’m going to study).'],
+ k:['Infinitive + é, ás, á, emos, éis, án.','All forms except nosotros carry an accent.','Learn the irregular stems.'],
+ m:['Dropping the infinitive ending before adding future endings.','Using tenerá instead of tendrá.']});
+T('es_conditional',{w:'The conditional says what would happen. It is also the polite way to ask for things.',
+ l:['Add **-ía, -ías, -ía, -íamos, -íais, -ían** to the whole infinitive.\n= trabajar → trabajaría, trabajarías, trabajaría…',
+ 'It uses the **same irregular stems** as the future: tendría, saldría, podría, haría, diría, querría, sabría.',
+ 'Polite requests: “Me gustaría un café,” “¿Podría ayudarme?”',
+ 'With “si” clauses: “Si tuviera tiempo, **viajaría**” (If I had time, I would travel).'],
+ k:['Infinitive + ía endings.','Same irregular stems as the future.','Used for politeness and hypotheticals.'],
+ m:['Mixing up conditional (-ría) with imperfect (-ía) on -er/-ir verbs: comería vs. comía.']});
+T('es_subj',{w:'The subjunctive expresses wishes, doubts, emotions and recommendations. It is essential for advanced Spanish.',
+ l:['Form: take the **yo** present, drop -o, and add the “opposite” endings.\n• -ar verbs take e: hablar → hable, hables, hable, hablemos, habléis, hablen\n• -er/-ir verbs take a: comer → coma; vivir → viva',
+ 'Irregular yo forms carry over: tener → tengo → **tenga**; hacer → **haga**; decir → **diga**.',
+ 'Fully irregular: ser → sea, estar → esté, ir → vaya, saber → sepa, haber → haya, dar → dé.',
+ 'Triggers (WEIRDO): **W**ishes, **E**motions, **I**mpersonal expressions, **R**ecommendations, **D**oubt/denial, **O**jalá. Usually after “que” with a change of subject: “Quiero que **estudies**.”'],
+ k:['yo form − o + opposite vowel.','WEIRDO triggers.','Needs a change of subject after “que.”'],
+ m:['Using the subjunctive when the subject doesn’t change: “Quiero estudiar,” not “Quiero que yo estudie.”','Using -a endings on -ar verbs.']});
+T('es_irregular',{w:'The most common Spanish verbs are irregular, so these forms show up in almost every sentence.',
+ l:['**Yo-go verbs** are irregular only in yo: tener → tengo, hacer → hago, poner → pongo, salir → salgo, decir → digo, venir → vengo, traer → traigo.',
+ '**Stem-changers** change in all forms except nosotros and vosotros (the “boot”):\n• e → ie: querer → quiero, queremos\n• o → ue: poder → puedo, podemos\n• e → i: pedir → pido, pedimos',
+ 'Fully irregular: ser (soy, eres, es, somos, sois, son), ir (voy, vas, va, vamos, vais, van), estar (estoy, estás, está…).'],
+ k:['Yo-go verbs: only yo is irregular.','Stem changes skip nosotros and vosotros.','Memorize ser, ir and estar.'],
+ m:['Stem-changing nosotros: “puedemos” should be “podemos.”']});
+T('es_vocab',{w:'Vocabulary is the fastest route to understanding and being understood.',
+ l:['Learn nouns **with their article** (el or la) so you remember the gender: la luna, el pan.',
+ 'Use **cognates**, words that look and mean the same: hospital, animal, información. Watch for false friends: embarazada means pregnant (not embarrassed), and éxito means success (not exit).',
+ 'Group words by theme (food, family, school) and use each new word in a sentence out loud.'],
+ k:['Learn the article with every noun.','Cognates help; false friends trick.','Spaced review makes words stick.'],
+ m:['Assuming every look-alike word is a true cognate.']});
+T('es_vocab_match',{w:'Matching builds fast recognition, the first stage of really knowing a word.',
+ l:['Start with the pairs you’re sure of; the last pairs get easier by elimination.','Say each Spanish word out loud as you match it.','Notice word families: comer (to eat), la comida (food), el comedor (dining room).'],
+ k:['Match sure pairs first.','Look for word families.']});
+T('es_numbers',{w:'Numbers are needed for prices, times, dates, ages and phone numbers.',
+ l:['0–15 are unique: cero, uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once, doce, trece, catorce, quince.',
+ '16–29 are **one word**: dieciséis, diecisiete, veinte, veintiuno, veintidós…',
+ 'From 31, use **y**: treinta y uno, cuarenta y siete. Tens: treinta, cuarenta, cincuenta, sesenta, setenta, ochenta, noventa.',
+ '100 is **cien** on its own, but **ciento** before another number (ciento uno). Irregular hundreds: quinientos (500), setecientos (700), novecientos (900).'],
+ k:['16–29: one word.','31+: tens + y + ones.','cien alone; ciento + more.'],
+ m:['Writing “treintiuno.” From 31 it is three words: treinta y uno.','Writing “cincocientos.” 500 is quinientos.']});
+T('es_gender',{w:'Every Spanish noun has a gender, and articles and adjectives must agree with it.',
+ l:['Most nouns ending in **-o** are masculine (el libro); most ending in **-a** are feminine (la mesa).',
+ 'Usually feminine: -ción, -sión, -dad, -tad, -tud (la canción, la ciudad). Usually masculine: -aje, -or (el viaje, el amor).',
+ 'Exceptions to memorize: **el** día, **el** mapa, **el** problema, **el** idioma, **el** planeta; **la** mano, **la** foto, **la** moto, **la** radio.',
+ 'Feminine nouns starting with a stressed “a” take **el** in the singular for sound: el agua fría (still feminine: “fría”).'],
+ k:['-o masculine, -a feminine, with exceptions.','-ción and -dad are feminine.','el día, la mano.'],
+ m:['La problema → el problema.','Assuming “el agua” makes agua masculine.']});
+T('es_serestar',{w:'Ser and estar both mean “to be.” Choosing correctly changes meaning: “es aburrido” (he’s boring) vs. “está aburrido” (he’s bored).',
+ l:['**Ser** for lasting identity and characteristics (DOCTOR): **D**escription, **O**ccupation, **C**haracteristics, **T**ime and dates, **O**rigin, **R**elationships. “Ella es doctora.” “Son las tres.”',
+ '**Estar** for states and location (PLACE): **P**osition, **L**ocation, **A**ction (progressive: estoy leyendo), **C**ondition, **E**motion. “Madrid está en España.” “Estoy cansado.”',
+ 'Events use ser for where they take place: “La fiesta es en mi casa.”'],
+ k:['Ser: what something is. Estar: how or where it is.','Location of people and things: estar. Location of events: ser.','Time is always ser.'],
+ m:['“Estoy doctor.” Occupation uses ser: “Soy doctor.”','“Madrid es en España.” Location uses estar.']});
+T('es_accents',{w:'Accent marks show stress and can change meaning entirely: papa (potato) vs. papá (dad).',
+ l:['Natural stress rules:\n• Words ending in a **vowel, n or s** stress the **second-to-last** syllable: casa, joven, lunes.\n• Words ending in **other consonants** stress the **last** syllable: hablar, ciudad.',
+ 'Write an accent when a word **breaks** these rules: rápido, miércoles, canción, árbol.',
+ 'Question and exclamation words carry accents: qué, cómo, dónde, cuándo, quién, cuál, cuánto.',
+ 'Accents distinguish pairs: tú (you) / tu (your), él (he) / el (the), sí (yes) / si (if), más (more) / mas (but).'],
+ k:['Vowel/n/s → stress second-to-last.','Accent = exception to the rule.','Question words have accents.'],
+ m:['Dropping the accent on question words.','Adding accents to words that follow the rules (like “examen”).']});
+T('es_build',{w:'Building sentences turns vocabulary into real communication.',
+ l:['Basic order is like English: subject + verb + object. “Ana come una manzana.”',
+ 'Adjectives usually go **after** the noun and agree in gender and number: “las casas blancas.”',
+ 'Negatives: put **no** before the verb: “No tengo tiempo.”',
+ 'With **gustar**, the thing liked is the subject: “Me gusta el libro,” “Me gustan los libros.” “Me gustaría” = I would like.'],
+ k:['Adjectives follow nouns and agree.','No goes before the verb.','Gustar agrees with the thing liked.'],
+ m:['“Yo gusto el libro.” Use: “Me gusta el libro.”']});
+T('vocab',{w:'A strong vocabulary helps you read faster, write precisely and score higher on tests.',
+ l:['Use **context clues**: definitions, examples, contrasts (“but,” “unlike”) and synonyms near the unknown word.',
+ 'Break words into **parts**: prefix + root + suffix (in-+cred+-ible = not believable).',
+ 'Notice **connotation**, the feeling a word carries: “thrifty” is positive, “stingy” negative, though both mean careful with money.'],
+ k:['Context clues first.','Word parts unlock meaning.','Connotation matters.'],
+ m:['Choosing a word with the right definition but the wrong connotation.']});
+T('vocab_match',{w:'Matching words to meanings builds the quick recognition you need while reading.',
+ l:['Match the pairs you know first, then use elimination.','Say a sentence using each word to lock it in.'],
+ k:['Sure pairs first, then eliminate.']});
+T('devices',{w:'Literary devices are the tools writers use to create images, emotion and meaning. Naming them helps you analyze any text.',
+ l:['• **Simile**: comparison using like or as (“bright as the sun”)\n• **Metaphor**: direct comparison (“time is a thief”)\n• **Personification**: human traits for non-human things (“the wind whispered”)\n• **Hyperbole**: deliberate exaggeration\n• **Alliteration**: repeated beginning consonant sounds\n• **Onomatopoeia**: words that imitate sounds (buzz, crash)',
+ '• **Imagery**: language appealing to the senses\n• **Foreshadowing**: hints about later events\n• **Irony**: a gap between expectation and reality (verbal, situational, dramatic)\n• **Symbolism**: an object standing for a bigger idea',
+ 'In analysis, naming the device is step one. Step two is explaining its **effect**: what it makes the reader feel or understand.'],
+ k:['Simile uses like or as; metaphor doesn’t.','Always explain the effect.'],
+ m:['Calling any comparison a simile. Without like or as, it is a metaphor.']});
+T('usage',{w:'Commonly confused words are the errors readers notice first, in essays, emails and applications.',
+ l:['• **your** (belongs to you) / **you’re** (you are)\n• **their** (belongs to them) / **there** (place) / **they’re** (they are)\n• **its** (belongs to it) / **it’s** (it is)\n• **then** (time) / **than** (comparison)\n• **affect** (usually a verb) / **effect** (usually a noun)\n• **to** / **too** (also, excessive) / **two** (2)',
+ 'Test contractions by expanding them: if “it is” fits, write “it’s.”'],
+ k:['Expand the contraction to test it.','Possessive pronouns (its, your, their) never use apostrophes.'],
+ m:['“Its raining.” It should be “It’s raining” (it is).']});
+T('agreement',{w:'Subject–verb agreement makes writing sound correct and clear, and it is tested constantly on the SAT and ACT.',
+ l:['A singular subject takes a singular verb; a plural subject takes a plural verb.',
+ '**Ignore prepositional phrases** between subject and verb: “The books on the shelf **are** old.” The subject is books.',
+ 'Singular indefinite pronouns: each, every, everyone, anybody, neither, either. “Each of the players **has** a number.”',
+ 'Subjects joined by “and” are plural. With “or/nor,” the verb agrees with the **closer** subject: “Neither the coach nor the players **are** ready.”'],
+ k:['Find the true subject.','Skip phrases in between.','Each and every are singular.'],
+ m:['Agreeing with the nearest noun instead of the subject.']});
+T('pos',{w:'Parts of speech show how each word works in a sentence, which is the basis of grammar and punctuation.',
+ l:['• **Noun**: person, place, thing, idea (courage)\n• **Pronoun**: replaces a noun (she, it)\n• **Verb**: action or state (run, is)\n• **Adjective**: describes a noun (brave)\n• **Adverb**: describes a verb, adjective or adverb (quickly, very)\n• **Preposition**: shows relationship (on, under, during)\n• **Conjunction**: joins (and, but, because)\n• **Interjection**: emotion (wow)',
+ 'A word’s part of speech depends on **how it is used**: “run” is a verb in “I run” and a noun in “a long run.”'],
+ k:['Check the word’s job in the sentence.','Many adverbs end in -ly, but not all.'],
+ m:['Labeling “very” as an adjective. It modifies adjectives, so it is an adverb.']});
+T('roots',{w:'Greek and Latin roots unlock thousands of English words, especially in science and medicine.',
+ l:['Common roots: **auto** (self), **bio** (life), **chron** (time), **graph** (write), **port** (carry), **spect** (look), **therm** (heat), **tele** (far), **dict** (say), **scrib/script** (write), **phon** (sound), **geo** (earth).',
+ 'Combine them: tele + phone = “far sound”; bio + graphy = “life writing”; chrono + logy = “study of time.”'],
+ k:['Learn a root once, recognize it everywhere.'],
+ m:['Confusing similar roots: “aud” (hear) vs. “auto” (self).']});
+T('authors',{w:'Knowing major authors and works helps you place a text in its time and movement, and understand allusions.',
+ l:['Connect each author to a **period** and **movement**: Shakespeare (English Renaissance), Austen (Regency era), Poe and Hawthorne (American Romanticism and Gothic), Douglass (slave narrative, abolitionism), Twain (Realism), Fitzgerald and Hemingway (Modernism), Hughes and Hurston (Harlem Renaissance).',
+ 'When you read, ask how the author’s time and place shaped the work’s questions and style.'],
+ k:['Link author → era → themes.'],
+ m:['Mixing up authors from the same era, such as the Brontës and Austen.']});
+T('appeals',{w:'Rhetorical appeals explain how speakers persuade: in ads, speeches, essays and debates.',
+ l:['• **Ethos**: credibility and character (“As a doctor for 20 years…”)\n• **Pathos**: emotion (“Imagine a child without clean water…”)\n• **Logos**: logic, facts and statistics (“Nine out of ten dentists…”)',
+ 'Strong arguments usually combine all three. In analysis, explain **how** an appeal works on the audience and whether it is effective.',
+ 'Watch for **fallacies** that misuse appeals: ad hominem (attacking the person), bandwagon (“everyone does it”), false dilemma (only two options).'],
+ k:['Ethos = trust, pathos = feeling, logos = reason.','Analyze the effect on the audience.'],
+ m:['Calling any number “logos” even when it is used mainly to scare (that leans on pathos).']});
+T('story_parts',{w:'Story elements give you a shared vocabulary for discussing any narrative: novels, films, podcasts or games.',
+ l:['Plot structure: **exposition** (setup) → **rising action** (complications build tension) → **climax** (turning point) → **falling action** → **resolution**.',
+ '• **Conflict**: the central struggle (character vs. character, self, society, nature, technology)\n• **Theme**: the central message about life, usually a full sentence, not one word\n• **Point of view**: who tells the story (first person, third-person limited, omniscient)\n• **Setting**: time and place',
+ 'A theme is not a topic. “Love” is a topic; “Love can make people both brave and foolish” is a theme.'],
+ k:['Climax = turning point.','Theme = message, stated as a sentence.'],
+ m:['Stating a one-word topic as the theme.']});
+T('film',{w:'Films have a language of shots, angles and editing. Learning it lets you analyze movies like literature.',
+ l:['Shots: **extreme long / establishing** (setting), **medium** (waist up), **close-up** (face or detail, emotion).',
+ 'Angles: **low angle** makes a subject look powerful; **high angle** makes it look small or vulnerable.',
+ 'Editing: **cross-cutting** alternates between scenes happening at the same time; a **montage** compresses time; a **match cut** links two shots by a shared shape or action.',
+ 'Sound: **diegetic** sound exists in the story world (dialogue, a radio); **non-diegetic** sound doesn’t (the score, narration).'],
+ k:['Shot size controls intimacy.','Angle controls power.','Diegetic = characters can hear it.'],
+ m:['Calling the background score diegetic.']});
+T('podcast',{w:'Podcasting combines interviewing, writing and audio editing to tell true and fictional stories.',
+ l:['Interviews: **open-ended questions** (“How did that feel?”) invite stories; closed questions get yes or no.',
+ 'Structure: hook → context → story with a **narrative arc** → reflection → call to action.',
+ 'Production: record in a quiet, soft-surfaced room; keep levels consistent; cut filler; and get **permission** to record and publish someone’s voice.'],
+ k:['Open-ended questions produce stories.','Hook early.','Always get consent to record.'],
+ m:['Asking yes-or-no questions in an interview.']});
+
+/* Teaching lessons: SAT PREP (Digital SAT) */
+const satStrat=(id,o)=>T(id,o);
+satStrat('sat_wic',{w:'Words in Context questions test whether you can pick the most precise word for a blank, using clues in the text.',
+ l:['**Cover the choices** and predict your own word for the blank, using clues: colons and dashes (explanation), “although”/“however” (contrast), “and”/“also” (continuation).',
+ 'Then pick the choice closest to your prediction. Eliminate words with the wrong **direction** (positive vs. negative) first.',
+ 'The correct word must fit **logically and precisely**, not just “sound right.”'],
+ k:['Predict before you look.','Use punctuation and transition clues.','Eliminate wrong-direction words.'],
+ m:['Choosing a word because it is sophisticated rather than because it matches the clues.']});
+satStrat('sat_tsp',{w:'Text Structure and Purpose questions ask what a text or sentence is doing, not just what it says.',
+ l:['Summarize the passage in a few words, then ask: **what is the role** of the sentence in question? Common roles: introduces a claim, provides an example, presents a contrast, offers evidence, states a conclusion.',
+ 'Use **verbs** to match answers: “challenges,” “illustrates,” “qualifies,” “explains.” The verb must match exactly what the text does.',
+ 'Wrong answers often describe something true about the topic but not the **function**.'],
+ k:['Ask “why is this here?”','Match the verb precisely.'],
+ m:['Picking an answer that summarizes content instead of describing function.']});
+satStrat('sat_ctc',{w:'Cross-Text Connections pair two short texts and ask how one author would respond to the other.',
+ l:['Identify each text’s **main claim** in one line before reading the question.',
+ 'Find the point of **disagreement or refinement**: does Text 2 reject, qualify, extend or provide an exception to Text 1?',
+ 'The right answer stays within what each author actually says. Extreme words (“always,” “proves,” “never”) are usually wrong.'],
+ k:['Summarize each text first.','Find exactly where they differ.','Avoid extreme answers.'],
+ m:['Choosing an answer that one author would agree with, but that doesn’t respond to the other text.']});
+satStrat('sat_cid',{w:'Central Ideas and Details questions test whether you can identify the main point and the specific facts that support it.',
+ l:['The main idea is often stated near the beginning or end, but it must cover the **whole** text.',
+ 'Wrong answers are commonly **too narrow** (one detail), **too broad** (beyond the text), or **distorted** (contradicting the text).',
+ 'For detail questions, find the line that supports your answer before choosing.'],
+ k:['Main idea covers the whole text.','Prove detail answers with a line.'],
+ m:['Choosing a true detail as the main idea.']});
+satStrat('sat_coe',{w:'Command of Evidence (textual) questions ask which finding would support, weaken or illustrate a claim.',
+ l:['Restate the **claim** precisely, including any comparison or cause.',
+ 'The best support directly matches the claim’s key relationship (e.g., “higher pitch where traffic noise is greater”).',
+ 'To **weaken**, look for a finding that breaks the relationship or offers another explanation.'],
+ k:['Pin down the exact claim.','Support must match the relationship, not just the topic.'],
+ m:['Choosing a finding that is about the same topic but doesn’t test the claim.']});
+satStrat('sat_qev',{w:'Quantitative evidence questions combine a short text with a table or graph.',
+ l:['Read the **claim** in the text first, then find the exact rows, columns or bars it needs.',
+ 'Check units, labels and the **time period**. Many wrong answers cite accurate data that doesn’t address the claim.',
+ 'The right answer is both **true according to the data** and **relevant to the claim**.'],
+ k:['Claim first, then data.','True and relevant.'],
+ m:['Picking a correct data statement that doesn’t support the specific claim.']});
+satStrat('sat_inf',{w:'Inference questions ask for the most logical conclusion to a text.',
+ l:['Follow the **chain of reasoning**: the text gives premises; the blank needs their logical consequence.',
+ 'Don’t add outside knowledge or go further than the text supports. The best answer is the one that **must** follow, not one that might.',
+ 'Look for qualifiers in the text (“some,” “may,” “in certain regions”) and match them.'],
+ k:['Must follow from the text.','Match the text’s qualifiers.'],
+ m:['Choosing an answer that is plausible in real life but not supported by the text.']});
+satStrat('sat_bnd',{w:'Boundaries questions test punctuation between and within sentences.',
+ l:['First decide whether each side is an **independent clause** (a complete sentence).',
+ 'Joining two independent clauses:\n• period or **semicolon**\n• comma + **FANBOYS** (for, and, nor, but, or, yet, so)\n• colon if the second explains the first',
+ 'Never join two independent clauses with only a comma (**comma splice**) or with nothing (**run-on**). A **colon** must follow an independent clause.',
+ 'Don’t separate a subject from its verb, or a verb from its object, with a single comma.'],
+ k:['Identify independent clauses first.','Semicolon = period.','Comma alone can’t join sentences.'],
+ m:['Using a semicolon before a list or a dependent clause.']});
+satStrat('sat_bnd2',{w:'More boundaries practice: nonessential elements, lists and introductory phrases.',
+ l:['Nonessential (extra) information is set off with a **matching pair**: two commas, two dashes, or two parentheses. Don’t mix them.',
+ 'Essential information (needed to identify who/what) gets **no commas**: “The scientist **who discovered penicillin** was Alexander Fleming.”',
+ 'Introductory phrases usually take a comma: “After the storm, …”'],
+ k:['Matching pairs for extra info.','No commas around essential information.'],
+ m:['Opening with a dash and closing with a comma.']});
+satStrat('sat_fss',{w:'Form, Structure and Sense questions test agreement, verb tense and possessives.',
+ l:['**Subject–verb agreement**: find the real subject, skipping interrupting phrases: “The collection of manuscripts **is**…”',
+ '**Pronoun agreement**: “it/its” for singular things, including companies and teams; “they/their” for plural.',
+ '**Tense**: match the timeline of the surrounding sentences.',
+ '**Possessives**: singular ’s (the scientist’s notes), plural s’ (the scientists’ notes); its (possessive) vs. it’s (it is).'],
+ k:['Skip the interrupting phrase.','Each, every and a collection are singular.','its = possessive.'],
+ m:['Agreeing with the nearest noun instead of the subject.']});
+satStrat('sat_trans',{w:'Transitions questions ask which word or phrase best connects two ideas.',
+ l:['Decide the **relationship** between the sentences before you look:\n• Contrast: however, nevertheless, by contrast\n• Continuation: moreover, additionally, similarly\n• Cause → effect: therefore, consequently, as a result\n• Example: for example, for instance\n• Sequence: subsequently, finally',
+ 'Read the sentence before and after the blank. The transition must fit the **logic**, not just the tone.'],
+ k:['Name the relationship first.','Cause/effect vs. contrast is the most common trap.'],
+ m:['Choosing “however” when the second sentence actually supports the first.']});
+satStrat('sat_rs',{w:'Rhetorical Synthesis questions give you notes and a goal, and ask which sentence achieves the goal.',
+ l:['Read the **goal** in the question first. It tells you exactly what the sentence must do (emphasize a similarity, introduce to an unfamiliar audience, explain a cause, and so on).',
+ 'Check each choice against the goal, not against the notes. A choice can be accurate and still fail the goal.',
+ 'If the goal mentions an audience unfamiliar with a topic, the answer usually includes a brief explanation.'],
+ k:['Goal first.','Accurate isn’t enough; it must meet the goal.'],
+ m:['Choosing the sentence with the most details from the notes.']});
+satStrat('sat_lin',{w:'Linear equations are the most common topic on SAT Math.',
+ l:['Solve by undoing operations on both sides. Distribute and combine like terms first.',
+ 'An equation has **no solution** if variables cancel and a false statement remains (3 = 5). It has **infinitely many** if a true statement remains (5 = 5).',
+ 'For ax + b = cx + d: no solution when a = c and b ≠ d.'],
+ k:['Simplify both sides first.','Watch for no-solution and infinite-solution setups.'],
+ m:['Distributing a negative to only the first term in parentheses.']});
+satStrat('sat_model',{w:'Linear models describe real situations: y = mx + b, where m is a rate and b is a starting value.',
+ l:['In context: **slope** = rate of change per unit (cost per item, change per year). **y-intercept** = value when x = 0 (initial fee, starting amount).',
+ 'Write the model from words: “a $25 fee plus $12 per hour” → C = 12h + 25.',
+ 'Questions often ask what a number in the equation **means**. Name its units.'],
+ k:['Slope = rate; intercept = start.','Use units to interpret.'],
+ m:['Swapping the meanings of slope and intercept.']});
+satStrat('sat_sys',{w:'Systems of linear equations appear as word problems and as “how many solutions” questions.',
+ l:['Use **elimination** or **substitution**. Desmos (the built-in calculator) can graph both lines and show the intersection.',
+ 'Number of solutions: different slopes → one; same slope, different intercepts → none (parallel); same line → infinitely many.',
+ 'Word problems: define variables, write one equation per condition (often a count and a total value).'],
+ k:['One equation per condition.','Compare slopes for number of solutions.'],
+ m:['Answering with x when the question asks for y or x + y.']});
+satStrat('sat_ineq',{w:'Inequalities model limits: budgets, capacities and minimum requirements.',
+ l:['Solve like equations, but **flip the inequality sign** when multiplying or dividing by a negative.',
+ 'Words: “at least” → ≥, “at most / no more than” → ≤, “more than” → >, “fewer than” → <.',
+ 'For systems of inequalities, the solution region satisfies all inequalities at once. Test a point to check.'],
+ k:['Flip the sign when multiplying or dividing by a negative.','Translate the wording carefully.'],
+ m:['Forgetting to flip the sign.']});
+satStrat('sat_lines',{w:'Lines in the coordinate plane: slope, intercepts, parallel and perpendicular lines.',
+ l:['Slope from two points: (y₂ − y₁) ÷ (x₂ − x₁). Slope-intercept form: y = mx + b.',
+ '**Parallel** lines have equal slopes. **Perpendicular** lines have slopes that are negative reciprocals (2 and −1/2).',
+ 'From standard form Ax + By = C, the slope is −A/B.'],
+ k:['Parallel: same slope.','Perpendicular: negative reciprocal.'],
+ m:['Using the reciprocal without changing the sign for perpendicular lines.']});
+satStrat('sat_quad',{w:'Quadratics: solving, graphing and interpreting parabolas.',
+ l:['Solve by factoring, the quadratic formula, or graphing. The discriminant b² − 4ac gives the number of real solutions.',
+ 'Vertex form y = a(x − h)² + k has vertex (h, k). The axis of symmetry is x = −b/(2a).',
+ 'a > 0 opens up (minimum); a < 0 opens down (maximum).'],
+ k:['Discriminant → number of solutions.','Vertex is (h, k) in vertex form.','x = −b/2a.'],
+ m:['Reading the vertex of y = (x − 3)² + 2 as (−3, 2). It is (3, 2).']});
+satStrat('sat_exp',{w:'Exponential models describe growth and decay by a constant percent.',
+ l:['= y = a(1 + r)ᵗ for growth, y = a(1 − r)ᵗ for decay\na is the initial amount, r the rate as a decimal.',
+ 'A factor of 1.05 means 5% growth; 0.80 means 20% decay.',
+ 'Linear changes by a constant **amount**; exponential changes by a constant **percent**.'],
+ k:['Growth factor = 1 + r.','Constant percent → exponential.'],
+ m:['Reading 0.80 as 80% decay. It is 20% decay.']});
+satStrat('sat_func',{w:'Function notation and transformations are central to Advanced Math.',
+ l:['f(3) means substitute 3. f(x) = 3 means find the x that gives 3.',
+ 'Transformations: f(x) + k shifts up k; f(x − h) shifts **right** h; −f(x) reflects over the x-axis; f(−x) reflects over the y-axis.',
+ 'For composite functions f(g(x)), evaluate the inside first.'],
+ k:['f(x − h) moves right.','Inside function first.'],
+ m:['Shifting left for f(x − 2).']});
+satStrat('sat_poly',{w:'Equivalent expressions: factoring, expanding and simplifying polynomials and rational expressions.',
+ l:['Expand with distribution: (x + 3)(x − 5) = x² − 2x − 15.',
+ 'Special products: (a + b)² = a² + 2ab + b²; (a − b)(a + b) = a² − b².',
+ 'To check equivalence quickly, plug in a simple number for x in both expressions.'],
+ k:['Distribute carefully.','Test with a number.'],
+ m:['(a + b)² = a² + b². The middle term 2ab is missing.']});
+satStrat('sat_pct',{w:'Percent problems: increases, decreases, and percent of a percent.',
+ l:['Increase by p%: multiply by (1 + p/100). Decrease: multiply by (1 − p/100).',
+ 'Successive changes **multiply**: +20% then −20% gives 1.2 × 0.8 = 0.96, a 4% decrease, not 0%.',
+ 'Percent change = (new − original) ÷ original.'],
+ k:['Use multipliers.','Successive changes multiply.'],
+ m:['Adding successive percents.']});
+satStrat('sat_rate',{w:'Rates, ratios, proportions and unit conversions.',
+ l:['Set up proportions with matching units: a/b = c/d.',
+ 'Convert units by multiplying by conversion factors that equal 1, and cancel units: 60 mi/h × (1 h ÷ 60 min) = 1 mi/min.',
+ 'Density-style rates: people per square mile, cost per item.'],
+ k:['Let units cancel.','Keep proportions consistent.'],
+ m:['Flipping a conversion factor so units don’t cancel.']});
+satStrat('sat_stats',{w:'Statistics: center, spread, sampling and margin of error.',
+ l:['Mean is affected by outliers; median is not. Standard deviation measures spread: more spread → larger SD.',
+ 'A **random sample** allows conclusions about the population it was drawn from, and only that population. A **randomized experiment** allows conclusions about cause and effect.',
+ 'Margin of error: the true value is plausibly within estimate ± margin. Larger samples → smaller margin of error.'],
+ k:['Random sampling → generalize.','Random assignment → causation.','Bigger sample → smaller margin.'],
+ m:['Claiming causation from an observational study.']});
+satStrat('sat_prob',{w:'Probability and conditional probability, often from two-way tables.',
+ l:['P(event) = favorable ÷ total.',
+ 'Conditional probability “given” restricts the total: P(A given B) = (number in A and B) ÷ (number in B). Read the table **row or column** for the given group.',
+ 'Independent events: P(A and B) = P(A) × P(B).'],
+ k:['“Given” changes the denominator.'],
+ m:['Using the grand total as the denominator in a conditional probability.']});
+satStrat('sat_vol',{w:'Area and volume use formulas from the SAT reference sheet.',
+ l:['Volumes: rectangular prism lwh; cylinder πr²h; sphere (4/3)πr³; cone (1/3)πr²h; pyramid (1/3)lwh.',
+ 'Scaling: if lengths are multiplied by k, area is multiplied by k² and volume by k³.',
+ 'Check whether you are given the radius or the diameter.'],
+ k:['Area scales by k², volume by k³.','Use the reference sheet.'],
+ m:['Doubling the volume when the radius doubles (it multiplies by 8 for a sphere).']});
+satStrat('sat_tri',{w:'Triangles: angle sums, similarity, special right triangles and the Pythagorean theorem.',
+ l:['Angles in a triangle sum to 180°. Similar triangles have equal angles and proportional sides.',
+ 'Special right triangles: 45-45-90 sides x, x, x√2; 30-60-90 sides x, x√3, 2x.',
+ 'The longest side is opposite the largest angle.'],
+ k:['Similar → proportional sides.','Know 45-45-90 and 30-60-90.'],
+ m:['Putting x√3 opposite the 30° angle. It is opposite 60°.']});
+satStrat('sat_trig',{w:'Right-triangle trigonometry: sine, cosine and tangent.',
+ l:['SOH-CAH-TOA: sin = opposite/hypotenuse, cos = adjacent/hypotenuse, tan = opposite/adjacent.',
+ 'Complementary angles: sin(x°) = cos(90° − x°).',
+ 'Radians: 180° = π radians.'],
+ k:['SOH-CAH-TOA.','sin x = cos(90 − x).'],
+ m:['Using the adjacent side for sine.']});
+satStrat('sat_circle',{w:'Circles: equations, arcs, sectors and angles.',
+ l:['Equation: (x − h)² + (y − k)² = r², center (h, k), radius r. Complete the square to put it in this form.',
+ 'Arc length = (central angle ÷ 360°) × 2πr. Sector area = (central angle ÷ 360°) × πr².',
+ 'An inscribed angle is half its intercepted arc.'],
+ k:['Center (h, k): signs flip.','Arcs and sectors are fractions of the whole.'],
+ m:['Using r instead of r² from the equation: (x − 1)² + y² = 9 has radius 3.']});
+
+/* New units: BIOLOGY, CHEMISTRY, PHYSICS, ANATOMY & PHYSIOLOGY */
+U('bio_cells','Cell structure',{teach:{w:'All living things are made of cells. Knowing the parts of a cell explains how bodies grow, heal and get sick.',
+ l:['**Cell theory**: all living things are made of one or more cells; the cell is the basic unit of life; all cells come from existing cells.',
+ '**Prokaryotic** cells (bacteria, archaea) have no nucleus and no membrane-bound organelles; their DNA floats in the cytoplasm. **Eukaryotic** cells (plants, animals, fungi, protists) have a nucleus and organelles.',
+ 'Key organelles:\n• Nucleus: holds DNA\n• Ribosomes: build proteins\n• Mitochondria: cellular respiration (make ATP)\n• Endoplasmic reticulum: makes proteins (rough ER) and lipids (smooth ER)\n• Golgi apparatus: packages and ships proteins\n• Lysosomes: break down waste (mostly in animal cells)\n• Cell membrane: controls what enters and leaves',
+ 'Plant cells also have a **cell wall** (cellulose), **chloroplasts** (photosynthesis) and a large **central vacuole**.'],
+ k:['Prokaryotes: no nucleus. Eukaryotes: nucleus and organelles.','Mitochondria make ATP; chloroplasts capture light energy.','Only plant cells (among these) have cell walls, chloroplasts and a central vacuole.'],
+ m:['Thinking plant cells lack mitochondria. Plants have both mitochondria and chloroplasts.','Thinking bacteria have no DNA. They have DNA, just no nucleus around it.']},
+ t:[['Nucleus','Organelle that stores the cell’s DNA'],['Ribosome','Builds proteins from amino acids'],['Mitochondrion','Releases energy from food as ATP'],['Chloroplast','Captures light energy for photosynthesis'],['Golgi apparatus','Modifies, packages and ships proteins'],['Cell membrane','Selectively permeable boundary of every cell'],['Cell wall','Rigid outer layer of plant cells, made of cellulose'],['Lysosome','Sac of enzymes that digests waste'],['Endoplasmic reticulum','Network of membranes that makes proteins and lipids']],
+ g:[['Found in plant cells but not animal cells','Cell wall','Chloroplast','Large central vacuole'],['Found in both plant and animal cells','Nucleus','Mitochondrion','Ribosome','Cell membrane','Golgi apparatus']],
+ f:[['Which cells lack a nucleus?','Prokaryotic cells such as bacteria',[['Plant cells','Plant cells are eukaryotic, so they have a nucleus.'],['Animal cells','Animal cells are eukaryotic.'],['Red blood cells in every animal','Mature mammalian red blood cells lose their nucleus, but that is not true of all animals, and they are not a cell type category.']],'Prokaryotes (bacteria and archaea) have DNA but no nucleus.'],
+  ['Which organelle would be most numerous in a muscle cell, which uses a lot of energy?','Mitochondria',[['Chloroplasts','Animal cells don’t have chloroplasts.'],['Cell walls','Animal cells don’t have cell walls.'],'Central vacuoles'],'Mitochondria produce ATP through cellular respiration, so energy-hungry cells have many.'],
+  ['Which statement is part of cell theory?','All cells come from pre-existing cells.',['Cells can arise from nonliving matter.','Only animals are made of cells.','Viruses are the smallest cells.'],'Cell theory: all living things are made of cells, cells are the basic unit of life, and all cells come from existing cells.'],
+  ['Which structure do all cells have?','A cell membrane',[['A nucleus','Prokaryotes have no nucleus.'],['A cell wall','Animal cells have no cell wall.'],['Chloroplasts','Only plants and some protists have chloroplasts.']],'Every cell, prokaryotic or eukaryotic, is surrounded by a cell membrane and contains ribosomes and DNA.']],
+ x:[['Explain one difference between plant and animal cells and why it matters to the plant.','Plant cells have chloroplasts, which let them make their own food by photosynthesis. (Also accepted: a cell wall gives the plant structure and support.)',['Names a structure only plant cells have','Explains its function','Connects the function to the plant’s survival']]]});
+U('bio_transport','Membranes and transport',{teach:{w:'The cell membrane decides what gets in and out. It explains how medicines enter cells, why salt water dehydrates you, and how nerves fire.',
+ l:['The membrane is a **phospholipid bilayer**: water-loving heads face out, water-fearing tails face in. Proteins embedded in it act as channels and pumps. This structure makes it **selectively permeable**.',
+ '**Passive transport** needs no energy. Substances move from high to low concentration (down the gradient):\n• Diffusion: small molecules like O₂ and CO₂\n• Osmosis: diffusion of water\n• Facilitated diffusion: through protein channels (glucose, ions)',
+ '**Active transport** uses energy (ATP) to move substances **against** their gradient, like the sodium–potassium pump. Large particles enter by **endocytosis** and leave by **exocytosis**.',
+ 'Osmosis in solutions:\n• Hypertonic outside → water leaves → cell shrinks\n• Hypotonic outside → water enters → cell swells (animal cells may burst)\n• Isotonic → no net change'],
+ k:['Passive = down the gradient, no ATP.','Active = against the gradient, uses ATP.','Water moves toward the higher solute concentration.'],
+ m:['Thinking water moves toward lower solute concentration. Water moves toward more dissolved solute.','Thinking diffusion stops at equilibrium. Molecules keep moving; there is just no net change.']},
+ t:[['Diffusion','Movement of particles from high to low concentration'],['Osmosis','Diffusion of water across a membrane'],['Active transport','Movement against a concentration gradient using energy'],['Hypertonic','A solution with more solute than the cell'],['Hypotonic','A solution with less solute than the cell'],['Isotonic','A solution with the same solute concentration as the cell'],['Endocytosis','Cell engulfs material by folding its membrane inward'],['Phospholipid bilayer','Double layer of lipids that forms the membrane']],
+ g:[['Passive transport (no energy needed)','Diffusion','Osmosis','Facilitated diffusion'],['Active transport (energy needed)','Sodium–potassium pump','Endocytosis','Exocytosis']],
+ f:[['A red blood cell is placed in very salty water. What happens?','Water leaves the cell and it shrinks.',[['Water enters and the cell bursts','That happens in a hypotonic solution (less salty), not a salty one.'],'Salt leaves the cell and it grows.','Nothing changes.'],'Salty water is hypertonic: water moves out of the cell toward the higher solute concentration.'],
+  ['Which process requires ATP?','Moving ions against their concentration gradient',[['Osmosis','Osmosis is passive.'],['Diffusion of oxygen into a cell','Oxygen diffuses down its gradient without energy.'],'Water moving into a cell in pure water'],'Moving against a gradient requires energy: active transport.'],
+  ['Why are grocery vegetables sprayed with fresh water?','Water enters the cells by osmosis, keeping them firm.',['Water dissolves the cell walls.','Fresh water carries extra nutrients by active transport.','It removes oxygen from the cells.'],'Fresh water is hypotonic to plant cells, so water moves in and the cells become turgid (firm).']]});
+U('bio_energy','Photosynthesis and respiration',{teach:{w:'These two processes power nearly all life on Earth, and they cycle carbon and oxygen between plants and animals.',
+ l:['**Photosynthesis** (in chloroplasts) stores light energy in glucose:\n= 6CO₂ + 6H₂O + light → C₆H₁₂O₆ + 6O₂',
+ 'It has two stages: **light-dependent reactions** (in the thylakoids) split water, release O₂ and make ATP and NADPH; the **Calvin cycle** (in the stroma) uses them to fix CO₂ into sugar.',
+ '**Cellular respiration** (mostly in mitochondria) releases energy from glucose:\n= C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + ATP\nStages: glycolysis (cytoplasm), Krebs cycle, electron transport chain. Aerobic respiration yields roughly 30–38 ATP per glucose.',
+ 'Without oxygen, cells use **fermentation**: lactic acid (muscles) or alcoholic (yeast). It makes only 2 ATP per glucose.',
+ 'Plants do **both** photosynthesis and respiration.'],
+ k:['Photosynthesis: CO₂ + water + light → glucose + O₂.','Respiration: glucose + O₂ → CO₂ + water + ATP.','Plants do both; animals only respire.'],
+ m:['Thinking plants don’t do cellular respiration.','Thinking the oxygen released in photosynthesis comes from CO₂. It comes from splitting water.']},
+ t:[['Chlorophyll','Green pigment that absorbs light energy'],['ATP','Molecule that carries usable energy in cells'],['Glycolysis','First stage of respiration; splits glucose in the cytoplasm'],['Calvin cycle','Light-independent reactions that build sugar from CO₂'],['Fermentation','Making ATP without oxygen'],['Stomata','Leaf pores that let CO₂ in and O₂ out'],['Aerobic','Requiring oxygen']],
+ s:[['Stages of aerobic cellular respiration','Glycolysis','Krebs (citric acid) cycle','Electron transport chain']],
+ f:[['Where does the oxygen released by photosynthesis come from?','Water molecules split during the light reactions',[['Carbon dioxide','A common misconception. Experiments with labeled oxygen show it comes from water.'],'Glucose','The soil'],'Light reactions split H₂O, releasing O₂.'],
+  ['Which process produces the most ATP per glucose?','Aerobic respiration',[['Lactic acid fermentation','Fermentation yields only 2 ATP per glucose.'],'Alcoholic fermentation','Glycolysis alone'],'With oxygen, the electron transport chain produces most of the ATP: roughly 30–38 per glucose.'],
+  ['A sprinter’s muscles burn after a fast race. Why?','Muscles used lactic acid fermentation when oxygen ran short.',['Muscles did photosynthesis.','Muscles stopped making ATP entirely.','Glucose turned directly into oxygen.'],'When oxygen can’t be supplied fast enough, muscle cells ferment glucose to lactate to keep making a little ATP.'],
+  ['What are the products of photosynthesis?','Glucose and oxygen',[['Carbon dioxide and water','Those are the reactants of photosynthesis (and products of respiration).'],'ATP and carbon dioxide','Oxygen and carbon dioxide'],'6CO₂ + 6H₂O + light → C₆H₁₂O₆ + 6O₂']]});
+U('bio_division','Mitosis and meiosis',{teach:{w:'Cell division explains growth, healing, reproduction, and what goes wrong in cancer.',
+ l:['The **cell cycle**: interphase (G1 growth, **S** DNA replication, G2 preparation), then mitosis and cytokinesis.',
+ '**Mitosis** makes two genetically identical **diploid** cells for growth and repair. Phases: **prophase** (chromosomes condense), **metaphase** (line up in the middle), **anaphase** (sister chromatids pulled apart), **telophase** (new nuclei form). Then **cytokinesis** splits the cytoplasm.',
+ '**Meiosis** makes four genetically different **haploid** gametes (sperm or eggs) through two divisions. **Crossing over** in prophase I and independent assortment create variation.',
+ 'Humans: body cells have 46 chromosomes (2n = 46); gametes have 23 (n = 23). Fertilization restores 46.',
+ 'Cancer is uncontrolled cell division caused by mutations in genes that regulate the cell cycle.'],
+ k:['Mitosis: 2 identical diploid cells.','Meiosis: 4 different haploid cells.','DNA replicates in S phase, before division.'],
+ m:['Thinking DNA copies during mitosis. It is copied earlier, in the S phase of interphase.','Confusing haploid (one set) with diploid (two sets).']},
+ t:[['Diploid','Having two sets of chromosomes (2n)'],['Haploid','Having one set of chromosomes (n)'],['Gamete','Sex cell: sperm or egg'],['Crossing over','Exchange of DNA between homologous chromosomes in meiosis'],['Cytokinesis','Division of the cytoplasm'],['Sister chromatids','Two identical copies of a replicated chromosome'],['Interphase','Phase where the cell grows and copies its DNA']],
+ s:[['Phases of mitosis','Prophase','Metaphase','Anaphase','Telophase']],
+ g:[['True of mitosis','Produces 2 cells','Daughter cells are identical','Used for growth and repair'],['True of meiosis','Produces 4 cells','Daughter cells are haploid','Includes crossing over']],
+ f:[['A human skin cell divides by mitosis. How many chromosomes does each new cell have?','46',[['23','23 is the number in gametes made by meiosis.'],'92','12'],'Mitosis keeps the chromosome number the same: 46 in, 46 in each new cell.'],
+  ['During which phase do chromosomes line up along the middle of the cell?','Metaphase',['Prophase','Anaphase','Telophase'],'Metaphase: “M” for middle.'],
+  ['Why do siblings (other than identical twins) look different?','Meiosis shuffles chromosomes through crossing over and independent assortment.',[['Mitosis creates variation','Mitosis produces identical cells.'],'Each child gets all of each parent’s DNA.','Mutations happen in every cell division.'],'Meiosis creates a unique combination of alleles in every gamete.']]});
+U('bio_evolution','Evolution and natural selection',{teach:{w:'Evolution is the unifying idea of biology. It explains antibiotic resistance, the diversity of life, and how species are related.',
+ l:['**Natural selection** (Darwin and Wallace): individuals vary; some variation is heritable; more offspring are born than can survive; individuals with traits better suited to the environment survive and reproduce more. Over generations, those traits become more common.',
+ 'Populations evolve, **not** individuals. Organisms don’t develop traits because they need them; variation comes from random **mutation** and sexual reproduction, and the environment selects among it.',
+ 'Evidence: the fossil record, **homologous structures** (similar bones in a human arm, bat wing and whale flipper), DNA similarities, embryology, and direct observation (antibiotic-resistant bacteria, Darwin’s finches’ beak changes).',
+ '**Fitness** means reproductive success, not strength. Other mechanisms: genetic drift, gene flow, sexual selection.'],
+ k:['Variation + inheritance + selection + time.','Populations evolve; individuals don’t.','Fitness = surviving and reproducing.'],
+ m:['Thinking giraffes stretched their necks and passed on longer necks (that is Lamarck’s disproven idea).','Thinking bacteria “decide” to become resistant.']},
+ t:[['Natural selection','Better-adapted individuals survive and reproduce more'],['Adaptation','Inherited trait that increases survival or reproduction'],['Fitness','An organism’s reproductive success'],['Homologous structures','Similar structures from a common ancestor'],['Analogous structures','Similar function, different ancestry (bird and insect wings)'],['Mutation','Random change in DNA that creates new variation'],['Genetic drift','Random change in allele frequency, strongest in small populations'],['Speciation','Formation of a new species']],
+ s:[['How antibiotic resistance spreads','Bacteria vary; a few carry a resistance mutation','The antibiotic kills most susceptible bacteria','Resistant bacteria survive and multiply','The population becomes mostly resistant']],
+ f:[['Why does finishing a full course of antibiotics matter?','Stopping early can leave the most resistant bacteria alive to multiply.',[['It helps the bacteria adapt on purpose','Bacteria don’t choose to adapt; selection acts on existing variation.'],'Antibiotics work better the longer you wait.','It makes viruses weaker.'],'Incomplete treatment selects for survivors with partial resistance.'],
+  ['A bat wing, a whale flipper and a human arm have the same bone pattern. This is evidence of…','A common ancestor',[['Analogous structures','Analogous structures share function but not ancestry; these share structure.'],'Lamarck’s inheritance of acquired traits','Identical environments'],'Homologous structures point to shared ancestry.'],
+  ['What does “fitness” mean in evolution?','How many surviving offspring an organism produces',['How strong or fast an organism is','How healthy an organism is','How large an organism grows'],'Fitness is reproductive success.']],
+ x:[['Explain how a population of insects could become resistant to a pesticide.','Some insects already carry random mutations that make them resistant. The pesticide kills most non-resistant insects, so resistant ones survive and reproduce, passing on the trait. Over generations, most of the population becomes resistant.',['Mentions existing variation (mutation)','Explains differential survival','Explains inheritance over generations']]]});
+U('bio_ecology','Ecology and energy flow',{teach:{w:'Ecology explains how living things depend on each other and on their environment, from food webs to climate.',
+ l:['Levels of organization: organism → population → community → ecosystem → biome → biosphere.',
+ '**Producers** (autotrophs, mostly plants and algae) make food from sunlight. **Consumers** (heterotrophs) eat other organisms: primary (herbivores), secondary, tertiary. **Decomposers** (bacteria, fungi) recycle nutrients.',
+ 'Energy flows one way, and only about **10%** passes from one trophic level to the next; the rest is mostly lost as heat. That is why food chains are short and why there are fewer top predators.',
+ 'Matter **cycles**: water, carbon and nitrogen cycles. Relationships include predation, competition and **symbiosis** (mutualism +/+, commensalism +/0, parasitism +/−).',
+ '**Carrying capacity** is the largest population an environment can support.'],
+ k:['Energy flows; matter cycles.','About 10% of energy moves up each level.','Know mutualism, commensalism and parasitism.'],
+ m:['Thinking energy is recycled. Matter cycles, but energy is lost as heat.','Arrows in a food web point from the eaten to the eater (the direction energy flows).']},
+ t:[['Producer','Organism that makes its own food'],['Decomposer','Breaks down dead matter and recycles nutrients'],['Trophic level','Feeding position in a food chain'],['Carrying capacity','Maximum population an environment can support'],['Mutualism','Both species benefit'],['Commensalism','One benefits; the other is unaffected'],['Parasitism','One benefits; the other is harmed'],['Biome','Large region defined by climate and life (desert, tundra)']],
+ g:[['Producers','Oak tree','Phytoplankton','Grass'],['Consumers','Hawk','Rabbit','Grasshopper'],['Decomposers','Mushroom','Soil bacteria']],
+ s:[['A food chain, starting with the producer','Grass','Grasshopper','Frog','Snake','Hawk']],
+ f:[['If producers store 10,000 J of energy, about how much reaches the secondary consumers?','100 J',[['1,000 J','That is the primary consumer level (one step of 10%).'],['5,000 J','Only about 10% transfers per level, not 50%.'],'10,000 J'],'10,000 → 1,000 (primary) → 100 (secondary).'],
+  ['Clownfish shelter in sea anemones and help keep them clean. This relationship is…','Mutualism',[['Parasitism','Neither partner is harmed here.'],['Commensalism','Both benefit, not just one.'],'Competition'],'Both species benefit: mutualism.'],
+  ['What happens to most of the energy at each trophic level?','It is lost as heat from life processes.',['It is stored permanently in the soil.','It is recycled back to producers.','It turns into matter.'],'Organisms use energy for life processes, and most is released as heat.']]});
+
+U('chem_periodic','The periodic table and trends',{teach:{w:'The periodic table predicts how elements behave, so chemists can design batteries, medicines and materials.',
+ l:['Elements are arranged by **atomic number**. **Groups** (columns) have the same number of valence electrons, so similar chemistry. **Periods** (rows) have the same number of electron shells.',
+ 'Families: Group 1 **alkali metals** (very reactive), Group 2 **alkaline earth metals**, Groups 3–12 **transition metals**, Group 17 **halogens** (reactive nonmetals), Group 18 **noble gases** (stable, full outer shell).',
+ 'Metals (left) are shiny, conductive and tend to lose electrons. Nonmetals (right) tend to gain electrons. **Metalloids** (B, Si, Ge, As…) lie on the staircase between them.',
+ 'Trends:\n• **Atomic radius** decreases across a period and increases down a group.\n• **Electronegativity** and **ionization energy** increase across a period and decrease down a group. Fluorine is the most electronegative element.'],
+ k:['Same group → similar properties.','Radius: smaller to the right, bigger going down.','Electronegativity: highest at the top right (F).'],
+ m:['Thinking atoms get bigger across a period. More protons pull electrons closer, so they shrink.']},
+ t:[['Group','Vertical column of elements with similar properties'],['Period','Horizontal row of the periodic table'],['Valence electrons','Electrons in the outermost shell'],['Alkali metals','Group 1: very reactive metals'],['Halogens','Group 17: reactive nonmetals'],['Noble gases','Group 18: unreactive, full outer shell'],['Electronegativity','How strongly an atom attracts shared electrons'],['Metalloid','Element with properties of metals and nonmetals']],
+ g:[['Noble gases','Helium','Neon','Argon'],['Alkali metals','Lithium','Sodium','Potassium'],['Halogens','Fluorine','Chlorine','Bromine']],
+ f:[['Which element has the largest atomic radius?','Cesium (Cs)',[['Fluorine (F)','F is at the top right, so it is among the smallest.'],'Neon (Ne)','Oxygen (O)'],'Radius grows down a group and toward the left; Cs is at the bottom left of these.'],
+  ['Why are noble gases so unreactive?','Their outer electron shells are full.',['They have no electrons.','They are all radioactive.','They are metals.'],'A full valence shell is very stable, so they rarely gain, lose or share electrons.'],
+  ['Sodium and potassium react similarly with water because they…','Have the same number of valence electrons',['Have the same atomic mass','Are in the same period','Are both gases'],'Both are in Group 1 with one valence electron.']]});
+U('chem_bonding','Chemical bonding',{teach:{w:'Bonds hold matter together. They explain why salt dissolves, why water is unusual, and why diamonds are hard.',
+ l:['Atoms bond to reach a stable electron arrangement (often 8 valence electrons, the **octet rule**).',
+ '**Ionic bonds**: a metal **transfers** electrons to a nonmetal, forming oppositely charged ions that attract (NaCl). Ionic compounds are hard, have high melting points, and conduct electricity when dissolved or melted.',
+ '**Covalent bonds**: nonmetals **share** electrons (H₂O, CO₂). Unequal sharing makes a **polar** bond; water is a polar molecule, which gives it hydrogen bonding, high surface tension and its ability to dissolve many substances.',
+ '**Metallic bonds**: metal atoms share a “sea” of mobile electrons, so metals conduct electricity and can be bent and drawn into wires.'],
+ k:['Ionic: transfer (metal + nonmetal).','Covalent: share (nonmetal + nonmetal).','Metallic: sea of electrons.'],
+ m:['Calling every compound with a metal covalent.','Thinking ionic solids conduct electricity. Only when melted or dissolved, because the ions must move.']},
+ t:[['Ionic bond','Attraction between ions after electron transfer'],['Covalent bond','Bond formed by sharing electrons'],['Polar molecule','Molecule with an uneven charge distribution'],['Octet rule','Atoms tend to gain, lose or share electrons to have 8 valence electrons'],['Ion','Atom with a positive or negative charge'],['Hydrogen bond','Attraction between a slightly positive H and an electronegative atom nearby'],['Metallic bond','Metal atoms sharing a sea of electrons']],
+ g:[['Ionic compounds','Sodium chloride (NaCl)','Magnesium oxide (MgO)','Calcium chloride (CaCl₂)'],['Covalent compounds','Water (H₂O)','Carbon dioxide (CO₂)','Methane (CH₄)']],
+ f:[['Which pair of elements most likely forms an ionic bond?','Sodium and chlorine',[['Carbon and oxygen','Two nonmetals share electrons covalently.'],'Hydrogen and hydrogen','Nitrogen and oxygen'],'A metal (Na) and a nonmetal (Cl) transfer electrons.'],
+  ['Why does solid salt not conduct electricity, while salt water does?','In water, the ions are free to move.',['Salt water contains more electrons.','Solid salt has no ions.','Water itself is a strong conductor.'],'Conduction needs moving charges; ions are locked in place in the solid.'],
+  ['Why is water a polar molecule?','Oxygen pulls shared electrons more strongly than hydrogen does, and the molecule is bent.',['It contains ions.','It has no electrons.','Hydrogen is a metal.'],'Unequal sharing plus a bent shape gives water a partial negative end (O) and partial positive ends (H).']]});
+U('chem_reactions','Chemical reactions and equations',{teach:{w:'Chemical equations describe every change in chemistry, from cooking to combustion engines to medicines.',
+ l:['Reactants → products. The **law of conservation of mass**: atoms are not created or destroyed, so a balanced equation has the same number of each atom on both sides.',
+ 'Balance by changing **coefficients** (big numbers in front), never subscripts:\n= 2H₂ + O₂ → 2H₂O\n4 H and 2 O on each side.',
+ 'Reaction types:\n• **Synthesis**: A + B → AB\n• **Decomposition**: AB → A + B\n• **Single replacement**: A + BC → AC + B\n• **Double replacement**: AB + CD → AD + CB\n• **Combustion**: fuel + O₂ → CO₂ + H₂O',
+ 'Signs of a chemical change: gas bubbles, color change, temperature change, light, or a precipitate (solid forming). **Exothermic** reactions release heat; **endothermic** reactions absorb it.'],
+ k:['Balance with coefficients only.','Same atoms on both sides.','Know the five reaction types.'],
+ m:['Changing a subscript to balance (H₂O → H₂O₂ makes a different substance).']},
+ t:[['Reactant','Starting substance in a reaction'],['Product','Substance formed by a reaction'],['Coefficient','Number in front of a formula that shows how many units'],['Precipitate','Solid that forms from solutions in a reaction'],['Exothermic','Releases heat to the surroundings'],['Endothermic','Absorbs heat from the surroundings'],['Catalyst','Speeds up a reaction without being used up']],
+ g:[['Synthesis','2H₂ + O₂ → 2H₂O','N₂ + 3H₂ → 2NH₃'],['Decomposition','2H₂O₂ → 2H₂O + O₂','CaCO₃ → CaO + CO₂'],['Combustion','CH₄ + 2O₂ → CO₂ + 2H₂O','C₃H₈ + 5O₂ → 3CO₂ + 4H₂O']],
+ f:[['What coefficient balances: N₂ + 3H₂ → __NH₃?','2',[['1','Then there would be 2 N on the left but only 1 N on the right.'],'3','6'],'2NH₃ gives 2 N and 6 H, matching N₂ + 3H₂.'],
+  ['What coefficient balances: __Na + Cl₂ → 2NaCl?','2',['1','3','4'],'2NaCl contains 2 Na, so you need 2Na on the left.'],
+  ['Why can’t you balance an equation by changing subscripts?','It would change the identity of the substances.',['Subscripts must always be 1.','It breaks the law of gravity.','Subscripts don’t count atoms.'],'H₂O is water, but H₂O₂ is hydrogen peroxide: a different substance.'],
+  ['An ice pack gets cold when activated. The reaction inside is…','Endothermic',[['Exothermic','Exothermic reactions release heat and feel warm.'],'A combustion reaction','A nuclear reaction'],'It absorbs heat from its surroundings, including your skin.']]});
+U('chem_states','States of matter and phase changes',{teach:{w:'Phase changes explain weather, cooking, refrigeration and why sweating cools you.',
+ l:['**Solids** have a fixed shape and volume (particles vibrate in place). **Liquids** have a fixed volume but take the shape of their container. **Gases** fill their container; particles move fast and far apart.',
+ 'Phase changes:\n• melting (solid → liquid), freezing (liquid → solid)\n• vaporization/evaporation (liquid → gas), condensation (gas → liquid)\n• sublimation (solid → gas, like dry ice), deposition (gas → solid, like frost)',
+ 'During a phase change, **temperature stays constant** while energy goes into breaking or forming attractions between particles. That is why ice water stays at 0 °C until all the ice melts.',
+ 'Evaporation **cools** the surface left behind, because the most energetic particles escape (that is how sweat works).'],
+ k:['Temperature is flat during a phase change.','Sublimation skips the liquid phase.','Evaporation is a cooling process.'],
+ m:['Thinking temperature rises while ice is melting.','Calling condensation “evaporation in reverse” and then mixing up which one releases heat. Condensation releases heat.']},
+ t:[['Melting','Solid to liquid'],['Freezing','Liquid to solid'],['Condensation','Gas to liquid'],['Evaporation','Liquid to gas at the surface'],['Sublimation','Solid directly to gas'],['Deposition','Gas directly to solid'],['Boiling point','Temperature at which a liquid’s vapor pressure equals the surrounding pressure']],
+ g:[['Absorb energy','Melting','Evaporation','Sublimation'],['Release energy','Freezing','Condensation','Deposition']],
+ f:[['Dry ice turns straight into gas. This is…','Sublimation',[['Evaporation','Evaporation starts with a liquid.'],'Deposition','Condensation'],'Solid → gas without becoming liquid is sublimation.'],
+  ['Water droplets form on a cold glass of lemonade. Where do they come from?','Water vapor in the air condenses on the cold glass.',['Lemonade leaks through the glass.','The glass melts slightly.','Oxygen turns into water.'],'Air cools at the glass surface and its water vapor condenses.'],
+  ['What happens to the temperature of boiling water as you keep heating it at sea level?','It stays at about 100 °C until the water has boiled away.',['It keeps rising steadily.','It drops.','It doubles every minute.'],'Added energy goes into the phase change, not into raising temperature.']]});
+
+U('phys_thermo','Heat and thermodynamics',{teach:{w:'Heat transfer explains insulation, cooking, weather, engines and why metal feels colder than wood.',
+ l:['**Temperature** measures the average kinetic energy of particles. **Heat** is energy transferred because of a temperature difference, always from **hot to cold**.',
+ 'Three ways heat moves:\n• **Conduction**: through direct contact (a hot pan handle)\n• **Convection**: by moving fluids (boiling water, sea breezes)\n• **Radiation**: by electromagnetic waves, even through space (sunlight)',
+ '= Q = mcΔT\nQ heat (J), m mass, c specific heat capacity, ΔT temperature change. Water’s c ≈ 4,184 J/(kg·°C), which is very high, so oceans moderate coastal climates.',
+ '**First law** of thermodynamics: energy is conserved. **Second law**: heat flows naturally from hot to cold, and disorder (entropy) tends to increase.'],
+ k:['Heat flows hot → cold.','Conduction, convection, radiation.','Q = mcΔT.'],
+ m:['Thinking cold flows into things. Heat flows out of the warmer object.','Thinking metal is colder than wood at the same temperature. It conducts heat away from your hand faster.']},
+ t:[['Conduction','Heat transfer through direct contact'],['Convection','Heat transfer by circulating fluid'],['Radiation','Heat transfer by electromagnetic waves'],['Specific heat','Energy to raise 1 kg of a substance by 1 °C'],['Insulator','Material that slows heat transfer'],['Thermal equilibrium','Same temperature, so no net heat flow'],['Entropy','Measure of disorder; tends to increase']],
+ g:[['Conduction','Touching a hot stove','A metal spoon heating in soup'],['Convection','Warm air rising from a heater','Ocean currents'],['Radiation','Feeling sunlight','Heat from a campfire across the room']],
+ f:[['How much heat raises 2 kg of water by 10 °C? (c = 4,184 J/kg·°C)','83,680 J',[['8,368 J','You may have used only 1 kg or 1 °C. Q = 2 × 4,184 × 10.'],'41,840 J','418,400 J'],'Q = mcΔT = 2 × 4,184 × 10 = 83,680 J.'],
+  ['Why does a thermos keep drinks hot?','A vacuum layer blocks conduction and convection, and a shiny lining reflects radiation.',['It produces heat.','It adds cold to the outside.','It has no walls.'],'It targets all three heat-transfer methods.'],
+  ['On a summer day, a sea breeze blows from the ocean toward land. Why?','Land heats faster, so warm air rises over land and cooler ocean air moves in.',['The ocean heats faster than land.','Waves push the air.','The Moon pulls the air.'],'Water’s high specific heat keeps it cooler than land during the day, which drives a convection current.']]});
+U('phys_light','Light and the electromagnetic spectrum',{teach:{w:'Light carries information across the universe and powers cameras, fiber optics, medical scans and Wi-Fi.',
+ l:['Light is an **electromagnetic wave**. All EM waves travel at c ≈ 3.0 × 10⁸ m/s in a vacuum and differ by wavelength and frequency.',
+ 'The spectrum, from **longest wavelength / lowest energy** to **shortest / highest energy**:\n= radio, microwaves, infrared, visible, ultraviolet, X-rays, gamma rays\nVisible light: red (longest) through violet (shortest), ROYGBIV.',
+ '**Reflection**: angle of incidence = angle of reflection. **Refraction**: light bends when it changes speed entering a new medium (a straw looks bent in water). Lenses use refraction: convex lenses converge light, concave lenses spread it.',
+ 'Higher frequency means more energy per photon. That is why UV causes sunburn but radio waves don’t.'],
+ k:['Same speed for all EM waves in a vacuum.','Radio → gamma: frequency and energy increase.','Reflection bounces; refraction bends.'],
+ m:['Thinking radio waves are sound. They are electromagnetic waves.','Thinking all light is visible.']},
+ t:[['Wavelength','Distance between two wave crests'],['Frequency','Number of waves per second (Hz)'],['Refraction','Bending of light when it changes speed'],['Reflection','Light bouncing off a surface'],['Infrared','EM waves felt as heat, just beyond red light'],['Ultraviolet','EM waves beyond violet; cause sunburn'],['Photon','A particle (packet) of light energy']],
+ s:[['The electromagnetic spectrum, lowest to highest energy','Radio waves','Microwaves','Infrared','Visible light','Ultraviolet','X-rays','Gamma rays']],
+ f:[['Which color of visible light has the longest wavelength?','Red',[['Violet','Violet has the shortest wavelength of visible light.'],'Green','Blue'],'ROYGBIV runs from longest (red) to shortest (violet).'],
+  ['A pencil looks bent in a glass of water. This is because of…','Refraction',[['Reflection','Reflection is bouncing; the pencil’s image is bent because light changes direction as it changes speed.'],'Diffraction','Absorption'],'Light slows in water and bends at the surface.'],
+  ['Why do X-rays require shielding, but radio waves don’t?','X-rays have much higher energy per photon.',['X-rays travel faster.','Radio waves are not electromagnetic.','X-rays have longer wavelengths.'],'Higher frequency → higher energy, which can damage cells.']]});
+U('phys_em','Electricity and magnetism',{teach:{w:'Electricity and magnetism are two sides of one force. Together they power motors, generators, speakers and the electric grid.',
+ l:['Like charges repel; opposite charges attract. **Current** is the flow of charge; in metals, electrons carry it.',
+ 'Every magnet has a north and south pole. Like poles repel; unlike poles attract. Magnetic field lines run from N to S outside the magnet.',
+ '**A current creates a magnetic field** (Ørsted). Coiling a wire around iron makes an **electromagnet** you can switch on and off.',
+ '**A changing magnetic field induces a current** (Faraday). **Generators** turn motion into electricity; **motors** turn electricity into motion. **Transformers** change voltage for power lines.',
+ 'Circuits: a **series** circuit has one path (one bulb out, all out); a **parallel** circuit has several paths (homes are wired in parallel).'],
+ k:['Opposites attract (charges and poles).','Current → magnetism; changing magnetism → current.','Motor: electric → motion. Generator: motion → electric.'],
+ m:['Mixing up motors and generators.','Thinking a magnet attracts all metals (aluminum and copper are not attracted).']},
+ t:[['Electromagnet','Magnet created by current flowing through a coil'],['Generator','Converts mechanical energy into electrical energy'],['Electric motor','Converts electrical energy into motion'],['Transformer','Changes the voltage of alternating current'],['Conductor','Material that lets charge flow easily'],['Insulator','Material that resists the flow of charge'],['Induction','Producing current with a changing magnetic field']],
+ g:[['Conductors','Copper','Aluminum','Salt water'],['Insulators','Rubber','Glass','Dry wood']],
+ f:[['How can you make an electromagnet stronger?','Add more coils of wire or increase the current.',['Use a plastic core.','Reverse the battery.','Use less current.'],'More turns and more current produce a stronger magnetic field (an iron core helps too).'],
+  ['A wind turbine spins a coil inside a magnetic field. This device is a…','Generator',[['Motor','A motor uses electricity to make motion; this uses motion to make electricity.'],'Transformer','Battery'],'Motion in a magnetic field induces current.'],
+  ['In a string of lights wired in series, one bulb burns out. What happens?','All the bulbs go out.',['Only that bulb goes out.','The others get brighter.','The circuit shorts out.'],'A series circuit has one path; a break stops current everywhere.']]});
+
+U('ap_org','Organization of the body',{teach:{w:'The body is organized in levels, from cells to organ systems. This map makes every other A&P topic easier.',
+ l:['Levels: **chemical → cell → tissue → organ → organ system → organism**.',
+ 'Four tissue types:\n• **Epithelial**: covers and lines surfaces (skin, gut lining)\n• **Connective**: supports and binds (bone, blood, cartilage, fat)\n• **Muscle**: contracts (skeletal, cardiac, smooth)\n• **Nervous**: sends signals (neurons)',
+ '**Homeostasis** is keeping internal conditions stable. Most control uses **negative feedback**, which reverses a change (sweating when hot, shivering when cold, insulin lowering blood sugar). **Positive feedback** amplifies a change (contractions during childbirth, blood clotting).',
+ 'Anatomical position and directional terms: superior (above), inferior (below), anterior (front), posterior (back), medial (toward the midline), lateral (away from it), proximal (closer to the trunk), distal (farther).'],
+ k:['Cell → tissue → organ → system → organism.','Four tissue types.','Negative feedback maintains homeostasis.'],
+ m:['Calling blood a fluid, not a tissue. Blood is connective tissue.','Thinking positive feedback means “good.” It means amplifying.']},
+ t:[['Homeostasis','Maintaining a stable internal environment'],['Negative feedback','Response that reverses a change'],['Positive feedback','Response that amplifies a change'],['Epithelial tissue','Tissue that covers and lines body surfaces'],['Connective tissue','Tissue that supports and binds, such as bone and blood'],['Anterior','Toward the front of the body'],['Distal','Farther from where a limb attaches'],['Superior','Above, toward the head']],
+ s:[['Levels of organization, smallest to largest','Cell','Tissue','Organ','Organ system','Organism']],
+ g:[['Negative feedback','Sweating to cool down','Insulin lowering blood sugar','Shivering when cold'],['Positive feedback','Contractions during childbirth','Blood clotting cascade']],
+ f:[['The wrist is ___ to the elbow.','Distal',[['Proximal','Proximal means closer to the trunk; the elbow is closer.'],'Superior','Medial'],'Distal means farther from the limb’s attachment point.'],
+  ['Which tissue type is blood?','Connective',['Epithelial','Muscle','Nervous'],'Blood is a connective tissue with a liquid matrix (plasma).'],
+  ['Your body temperature rises and you sweat. This is an example of…','Negative feedback',[['Positive feedback','Positive feedback would make you even hotter.'],'Mitosis','Anatomical position'],'Sweating reverses the change, bringing temperature back to normal.']]});
+U('ap_musculo','Skeletal and muscular systems',{teach:{w:'Bones and muscles let you move, protect your organs, store minerals and even make blood cells.',
+ l:['The adult skeleton has **206 bones**. Functions: support, protection (skull, ribs), movement (levers for muscles), mineral storage (calcium, phosphorus), and **blood cell production** in red bone marrow.',
+ 'Axial skeleton: skull, spine, ribs, sternum. Appendicular: limbs, shoulder and hip girdles. The **femur** is the longest bone.',
+ '**Ligaments** connect bone to bone; **tendons** connect muscle to bone. Joints include hinge (knee, elbow), ball-and-socket (shoulder, hip) and pivot (neck).',
+ 'Three muscle types: **skeletal** (voluntary, striated), **cardiac** (involuntary, striated, heart only), **smooth** (involuntary, in organs and vessels). Muscles only **pull**, so they work in pairs (biceps flexes the elbow; triceps extends it).'],
+ k:['206 bones; marrow makes blood cells.','Tendons: muscle to bone. Ligaments: bone to bone.','Muscles pull in antagonistic pairs.'],
+ m:['Mixing up tendons and ligaments.','Thinking muscles push.']},
+ t:[['Tendon','Connects muscle to bone'],['Ligament','Connects bone to bone'],['Femur','Thigh bone; the longest bone'],['Cartilage','Flexible connective tissue that cushions joints'],['Red bone marrow','Tissue that produces blood cells'],['Skeletal muscle','Voluntary, striated muscle attached to bones'],['Smooth muscle','Involuntary muscle in organ and vessel walls'],['Cardiac muscle','Involuntary striated muscle of the heart']],
+ g:[['Voluntary','Skeletal muscle'],['Involuntary','Cardiac muscle','Smooth muscle']],
+ f:[['A sprained ankle is an injury to a…','Ligament',[['Tendon','A strain injures a muscle or tendon; a sprain injures a ligament.'],'Bone','Cartilage only'],'Sprains stretch or tear ligaments.'],
+  ['Which pair works antagonistically to bend and straighten the elbow?','Biceps and triceps',['Quadriceps and biceps','Deltoid and calf','Heart and diaphragm'],'Biceps flexes the elbow; triceps extends it.'],
+  ['Where are blood cells made?','Red bone marrow',['The heart','The skin','Tendons'],'Hematopoiesis happens in red marrow, for example in the hip bones, sternum and ends of long bones.']]});
+U('ap_cardio','Heart and circulation',{teach:{w:'The heart beats about 100,000 times a day to deliver oxygen and nutrients to every cell.',
+ l:['The heart has **four chambers**: right and left **atria** (receiving) and right and left **ventricles** (pumping). **Valves** keep blood moving in one direction.',
+ 'Path of blood: body → vena cava → **right atrium** → right ventricle → pulmonary artery → **lungs** (picks up O₂) → pulmonary veins → **left atrium** → left ventricle → **aorta** → body.',
+ '**Arteries** carry blood **away** from the heart (thick, muscular walls). **Veins** carry blood back (valves prevent backflow). **Capillaries** are tiny vessels where gases and nutrients exchange.',
+ 'The pulmonary artery is the one artery that carries oxygen-poor blood; the pulmonary veins carry oxygen-rich blood. The left ventricle has the thickest wall because it pumps blood to the whole body.',
+ 'Blood: red blood cells (carry O₂ with hemoglobin), white blood cells (fight infection), platelets (clotting), plasma (liquid).'],
+ k:['Right side → lungs; left side → body.','Arteries away, veins toward the heart.','Capillaries are where exchange happens.'],
+ m:['Thinking all arteries carry oxygen-rich blood.','Thinking blood in veins is blue. It is dark red.']},
+ t:[['Atrium','Upper heart chamber that receives blood'],['Ventricle','Lower heart chamber that pumps blood out'],['Aorta','Largest artery; carries blood from the left ventricle'],['Capillary','Tiny vessel where gases and nutrients exchange'],['Hemoglobin','Iron-containing protein that carries oxygen'],['Platelets','Cell fragments that help blood clot'],['Vena cava','Large vein returning blood to the right atrium']],
+ s:[['Path of blood starting from the body','Vena cava','Right atrium','Right ventricle','Pulmonary artery','Lungs','Pulmonary veins','Left atrium','Left ventricle','Aorta']],
+ f:[['Which chamber pumps oxygen-rich blood to the body?','Left ventricle',[['Right ventricle','The right ventricle pumps oxygen-poor blood to the lungs.'],'Left atrium','Right atrium'],'The left ventricle has the thickest muscle wall because it pumps to the whole body.'],
+  ['Which vessel carries oxygen-poor blood away from the heart?','Pulmonary artery',[['Aorta','The aorta carries oxygen-rich blood.'],'Pulmonary vein','Capillary'],'Arteries carry blood away from the heart; the pulmonary artery sends it to the lungs.'],
+  ['Why do veins have valves?','To prevent blood from flowing backward',['To add oxygen','To make blood cells','To speed up the heart'],'Blood pressure is low in veins, so valves keep blood moving toward the heart.']]});
+U('ap_respdig','Respiratory and digestive systems',{teach:{w:'Breathing brings in oxygen and removes carbon dioxide; digestion breaks food into molecules your cells can use.',
+ l:['Air path: nose/mouth → pharynx → larynx → **trachea** → bronchi → bronchioles → **alveoli**. Gas exchange happens across the thin walls of alveoli into capillaries by **diffusion**.',
+ 'The **diaphragm** contracts and moves down to inhale, increasing chest volume and lowering pressure so air flows in. Breathing rate is driven mainly by CO₂ levels in the blood.',
+ 'Digestive path: mouth → esophagus → **stomach** → **small intestine** → large intestine → rectum. Accessory organs: liver (makes bile), gallbladder (stores bile), pancreas (enzymes and insulin).',
+ 'Mechanical digestion (chewing, churning) and chemical digestion (enzymes): amylase starts on starch in the mouth, pepsin on protein in the stomach. Most nutrient **absorption** happens in the small intestine, whose **villi** greatly increase surface area. The large intestine absorbs water.'],
+ k:['Gas exchange in alveoli by diffusion.','Diaphragm down → inhale.','Most absorption in the small intestine.'],
+ m:['Thinking most digestion happens in the stomach. Most chemical digestion and absorption happen in the small intestine.','Thinking we breathe faster mainly because of low oxygen. High CO₂ is the main trigger.']},
+ t:[['Alveoli','Tiny air sacs where gas exchange happens'],['Diaphragm','Dome-shaped muscle that powers breathing'],['Trachea','Windpipe'],['Villi','Fingerlike projections that absorb nutrients'],['Bile','Liquid from the liver that breaks up fats'],['Enzyme','Protein that speeds up chemical reactions'],['Esophagus','Tube that moves food to the stomach']],
+ s:[['Path of air into the lungs','Nasal cavity','Pharynx','Larynx','Trachea','Bronchi','Bronchioles','Alveoli'],['Path of food through the digestive tract','Mouth','Esophagus','Stomach','Small intestine','Large intestine']],
+ f:[['Where are most nutrients absorbed?','Small intestine',[['Stomach','The stomach mainly churns and begins protein digestion.'],'Large intestine','Esophagus'],'Villi in the small intestine provide a huge surface area for absorption.'],
+  ['What happens when the diaphragm contracts?','It moves down and air flows into the lungs.',['It moves up and air is pushed out.','The heart stops.','Food moves to the stomach.'],'Contracting flattens the diaphragm, increasing lung volume and lowering pressure.'],
+  ['Which organ produces bile?','Liver',[['Gallbladder','The gallbladder stores bile; the liver makes it.'],'Pancreas','Stomach'],'The liver makes bile, which the gallbladder stores and releases.']]});
+U('ap_nervous','Nervous and endocrine systems',{teach:{w:'Your nervous and endocrine systems coordinate everything: from catching a ball to growing taller.',
+ l:['The **central nervous system** (CNS) is the brain and spinal cord. The **peripheral nervous system** (PNS) connects it to the body.',
+ 'A **neuron** has dendrites (receive signals), a cell body, and an axon (sends the signal, often insulated by myelin). Signals cross a **synapse** using chemical **neurotransmitters**.',
+ 'Brain regions: **cerebrum** (thinking, senses, voluntary movement), **cerebellum** (balance and coordination), **brainstem** (breathing, heart rate). **Reflexes** like pulling your hand from a hot stove are routed through the spinal cord for speed.',
+ 'The **endocrine** system uses **hormones** carried by the blood: insulin (pancreas, lowers blood sugar), adrenaline (adrenal glands, fight-or-flight), thyroid hormones (metabolism), growth hormone (pituitary). Nerves are fast and short-lived; hormones are slower and longer-lasting.'],
+ k:['CNS = brain + spinal cord.','Neurons signal across synapses with neurotransmitters.','Hormones travel in the blood.'],
+ m:['Thinking reflexes are decided by the brain first. Many reflex arcs go through the spinal cord.']},
+ t:[['Neuron','Nerve cell that carries electrical signals'],['Synapse','Gap between neurons where signals pass'],['Neurotransmitter','Chemical messenger between neurons'],['Cerebellum','Brain region for balance and coordination'],['Brainstem','Controls breathing and heart rate'],['Hormone','Chemical messenger carried in the blood'],['Myelin','Fatty insulation that speeds nerve signals'],['Reflex','Fast, automatic response']],
+ g:[['Central nervous system','Brain','Spinal cord'],['Peripheral nervous system','Sciatic nerve','Sensory receptors in skin','Cranial nerves']],
+ s:[['Path of a reflex','Receptor detects the stimulus','Sensory neuron carries the signal','Spinal cord relays it','Motor neuron carries the response','Muscle contracts']],
+ f:[['A gymnast loses balance easily after an injury. Which brain region was most likely affected?','Cerebellum',[['Brainstem','The brainstem controls breathing and heart rate.'],'Cerebrum only','Spinal cord'],'The cerebellum coordinates balance and smooth movement.'],
+  ['Which hormone lowers blood sugar?','Insulin',[['Adrenaline','Adrenaline raises blood sugar for fight-or-flight.'],'Glucagon','Growth hormone'],'Insulin, from the pancreas, helps cells take in glucose.'],
+  ['How is a nervous signal different from a hormonal signal?','Nerve signals are faster and more targeted.',['Hormones travel along axons.','Nerve signals travel in the blood.','They are the same.'],'Neurons send electrical signals in milliseconds; hormones travel through the blood more slowly.']]});
+
+COURSE('Biology',{intro:'Biology is the study of life, from molecules to ecosystems. You’ll move from cells and how they get energy, to how traits are inherited, to how populations evolve and ecosystems work.',units:['bio_cells','bio_transport','bio_energy','bio_division','dna','transcribe','punnett','bio_evolution','classify','bio_ecology']});
+COURSE('Chemistry',{intro:'Chemistry is the study of matter and how it changes. You’ll learn what atoms are made of, how the periodic table predicts behavior, how atoms bond and react, and how to count particles with moles.',units:['elements','particles','chem_periodic','chem_bonding','chem_reactions','molar','moles','chem_states','gaslaw','ph','density']});
+COURSE('Physics',{intro:'Physics explains how the universe moves and interacts. You’ll start with motion and forces, then energy and momentum, then heat, waves, light, electricity and magnetism.',units:['speed','accel','newton','momentum','energy','workpower','phys_thermo','waves','phys_light','ohm','phys_em']});
+COURSE('Anatomy & Physiology',{intro:'Anatomy is the body’s structure; physiology is how it works. You’ll learn how the body is organized and kept in balance, then explore each major system.',units:['ap_org','med_terms','ap_musculo','ap_cardio','pulse','ap_respdig','ap_nervous']});
+
+/* New units: EARTH & SPACE, ENVIRONMENTAL, MARINE, ZOOLOGY, BIOTECHNOLOGY, FORENSICS */
+U('ear_rocks','Rocks, minerals and the rock cycle',{teach:{w:'Rocks record Earth’s history and supply everything from building stone to the metals in your phone.',
+ l:['A **mineral** is a naturally occurring, inorganic solid with a definite chemical composition and crystal structure (quartz, feldspar, calcite). Rocks are made of minerals.',
+ 'Three rock types:\n• **Igneous**: cooled magma or lava (granite cools slowly underground → large crystals; basalt cools quickly at the surface → small crystals)\n• **Sedimentary**: compacted and cemented sediment (sandstone, limestone, shale); the only type that commonly contains fossils\n• **Metamorphic**: changed by heat and pressure without melting (marble from limestone, slate from shale)',
+ 'The **rock cycle**: any rock type can become any other through weathering and erosion, deposition, compaction and cementation, heat and pressure, melting, and cooling.',
+ 'The **Mohs scale** ranks hardness from 1 (talc) to 10 (diamond).'],
+ k:['Igneous: cooled melt. Sedimentary: layers. Metamorphic: heat and pressure.','Slow cooling → big crystals.','Fossils are mostly in sedimentary rock.'],
+ m:['Thinking metamorphic rocks melt. If they melt, the result becomes igneous.']},
+ t:[['Mineral','Natural inorganic solid with a definite composition and crystal structure'],['Igneous rock','Forms when magma or lava cools'],['Sedimentary rock','Forms from compacted, cemented sediment'],['Metamorphic rock','Forms when heat and pressure change a rock'],['Weathering','Breaking rock into smaller pieces'],['Erosion','Moving weathered material by water, wind or ice'],['Magma','Molten rock below Earth’s surface']],
+ g:[['Igneous','Granite','Basalt','Obsidian'],['Sedimentary','Sandstone','Limestone','Shale'],['Metamorphic','Marble','Slate','Gneiss']],
+ f:[['Granite has large, visible crystals. What does that tell you?','It cooled slowly deep underground.',[['It cooled quickly at the surface','Fast cooling makes small crystals, as in basalt.'],'It formed from sediment.','It was changed by pressure.'],'Slow cooling gives crystals time to grow.'],
+  ['Where are you most likely to find fossils?','Sedimentary rock',['Igneous rock','Metamorphic rock','Magma'],'Organisms get buried in sediment layers; heat would destroy them in the other types.'],
+  ['Limestone exposed to intense heat and pressure becomes…','Marble',['Granite','Sandstone','Basalt'],'Marble is metamorphosed limestone.']]});
+U('ear_plates','Plate tectonics, earthquakes and volcanoes',{teach:{w:'Plate tectonics explains where earthquakes, volcanoes and mountains happen, and helps communities prepare.',
+ l:['Earth’s layers: **crust**, **mantle**, outer core (liquid), inner core (solid). The rigid **lithosphere** is broken into plates that ride on the softer asthenosphere and move a few centimeters per year, driven largely by mantle convection and slab pull.',
+ 'Plate boundaries:\n• **Divergent**: plates pull apart (mid-ocean ridges, rift valleys); new crust forms.\n• **Convergent**: plates collide (mountains like the Himalayas; **subduction** zones with trenches and volcanoes like the Andes).\n• **Transform**: plates slide past each other (San Andreas Fault), causing earthquakes.',
+ 'Evidence: matching fossils and rock layers across oceans, seafloor spreading with magnetic striping, and the pattern of earthquakes and volcanoes (the Ring of Fire around the Pacific).',
+ 'Earthquake size is measured by **moment magnitude**; each whole number is about 32 times more energy.'],
+ k:['Divergent apart, convergent together, transform sideways.','Subduction → trenches and volcanoes.','The outer core is liquid; the inner core is solid.'],
+ m:['Thinking the mantle is mostly liquid. It is solid rock that flows very slowly.']},
+ t:[['Lithosphere','Rigid outer layer: crust and upper mantle'],['Subduction','One plate sinking beneath another'],['Divergent boundary','Where plates move apart'],['Convergent boundary','Where plates move toward each other'],['Transform boundary','Where plates slide past each other'],['Epicenter','Point on the surface above where an earthquake starts'],['Seafloor spreading','New ocean crust forming at mid-ocean ridges']],
+ s:[['Earth’s layers, from the surface inward','Crust','Mantle','Outer core','Inner core']],
+ f:[['The San Andreas Fault is an example of which boundary?','Transform',[['Divergent','Divergent boundaries pull apart, like mid-ocean ridges.'],'Convergent','Subduction'],'The Pacific and North American plates slide past each other.'],
+  ['The Himalayas formed because…','Two continental plates collided.',['Two plates pulled apart.','A hot spot erupted.','Glaciers deposited rock.'],'India’s plate colliding with Asia pushed up the mountains.'],
+  ['Which layer of Earth is liquid?','Outer core',['Inner core','Crust','Lithosphere'],'Earthquake waves (S-waves can’t pass through liquid) show the outer core is liquid.']]});
+U('ear_weather','Atmosphere, weather and climate',{teach:{w:'Weather affects daily plans, farming and safety. Climate shapes ecosystems and societies over decades.',
+ l:['**Weather** is short-term conditions; **climate** is the long-term average pattern (30+ years).',
+ 'Atmosphere layers from the ground up: **troposphere** (where weather happens), **stratosphere** (ozone layer absorbs UV), mesosphere, thermosphere.',
+ 'The **water cycle**: evaporation → condensation (clouds) → precipitation → runoff and infiltration → collection.',
+ 'Air masses meet at **fronts**: a cold front pushes under warm air, often bringing storms then cooler air; a warm front brings steady rain. **Low pressure** usually means clouds and precipitation; **high pressure** usually means clear skies.',
+ 'Uneven heating by the Sun and Earth’s rotation (the **Coriolis effect**) drive global winds and ocean currents.'],
+ k:['Weather is short-term; climate is long-term.','Weather happens in the troposphere.','Low pressure → stormy; high pressure → fair.'],
+ m:['Using one cold day to judge climate.','Thinking the ozone layer is in the troposphere.']},
+ t:[['Troposphere','Lowest atmospheric layer, where weather occurs'],['Stratosphere','Layer containing the ozone layer'],['Front','Boundary between two air masses'],['Humidity','Amount of water vapor in the air'],['Climate','Long-term average weather of a region'],['Coriolis effect','Deflection of winds and currents caused by Earth’s rotation'],['Precipitation','Water falling as rain, snow, sleet or hail']],
+ s:[['The water cycle','Evaporation','Condensation','Precipitation','Collection']],
+ f:[['A barometer shows pressure dropping fast. What weather is most likely coming?','Clouds and storms',[['Clear, dry skies','Clear skies usually come with high or rising pressure.'],'A heat wave','No change'],'Falling pressure usually signals an approaching low and stormy weather.'],
+  ['Which layer protects life from most of the Sun’s UV radiation?','Stratosphere (ozone layer)',['Troposphere','Mesosphere','Thermosphere'],'Ozone in the stratosphere absorbs most UV-B and UV-C.'],
+  ['Which statement describes climate rather than weather?','Phoenix has hot, dry summers.',['It is raining in Seattle right now.','A storm hit Miami last night.','Tomorrow will be windy.'],'Climate is the long-term pattern.']]});
+U('ear_stars','Stars, galaxies and the universe',{teach:{w:'Every atom heavier than helium in your body was made in a star.',
+ l:['Stars shine by **nuclear fusion**: in their cores, hydrogen fuses into helium, releasing enormous energy.',
+ 'Life cycle depends on mass. A Sun-like star: nebula → main-sequence star → **red giant** → planetary nebula → **white dwarf**. A massive star: → red supergiant → **supernova** → **neutron star** or **black hole**.',
+ 'Star color shows temperature: **blue** stars are hottest, red stars are coolest. The Sun is a yellow (G-type) main-sequence star about 4.6 billion years old.',
+ 'The Sun is one of hundreds of billions of stars in the **Milky Way** galaxy. A **light-year** is the *distance* light travels in a year (about 9.46 trillion km).',
+ 'Evidence for the **Big Bang** (about 13.8 billion years ago): galaxies are moving apart (redshift), the cosmic microwave background, and the abundance of light elements.'],
+ k:['Fusion powers stars.','Blue = hot, red = cool.','A light-year is a distance.'],
+ m:['Thinking a light-year measures time.','Thinking red stars are the hottest.']},
+ t:[['Nuclear fusion','Light nuclei joining to release energy'],['Light-year','Distance light travels in one year'],['Galaxy','Huge system of stars, gas and dust held by gravity'],['Supernova','Explosion of a massive star'],['White dwarf','Small, dense remnant of a Sun-like star'],['Black hole','Region where gravity is so strong not even light escapes'],['Redshift','Stretching of light from objects moving away']],
+ s:[['Life cycle of a Sun-like star','Nebula','Main-sequence star','Red giant','Planetary nebula','White dwarf']],
+ f:[['Which star is hottest?','A blue star',[['A red star','Red stars are the coolest.'],'A yellow star like the Sun','An orange star'],'Hotter objects glow bluer.'],
+  ['What will the Sun most likely become at the end of its life?','A white dwarf',[['A black hole','Only stars much more massive than the Sun become black holes.'],'A neutron star','A supernova'],'Sun-like stars swell into red giants and leave white dwarfs.'],
+  ['What is the main source of the Sun’s energy?','Hydrogen fusing into helium',['Burning coal-like material','Hydrogen splitting into smaller atoms','Reflected starlight'],'Fusion in the core converts mass to energy.']]});
+
+U('env_pollution','Pollution and resources',{teach:{w:'Pollution and resource use affect the air you breathe, the water you drink and the food you eat.',
+ l:['**Air pollution**: burning fossil fuels releases particulates, nitrogen oxides and sulfur dioxide. SO₂ and NOₓ cause **acid rain**; ground-level ozone causes smog.',
+ '**Water pollution**: **point sources** come from one identifiable place (a factory pipe); **nonpoint sources** come from many places (runoff from farms and streets). Fertilizer runoff causes **eutrophication**: algae blooms, then decomposition uses up oxygen, creating dead zones.',
+ '**Biomagnification**: some toxins (like mercury and DDT) concentrate as they move up food chains, so top predators carry the most.',
+ 'Reduce, reuse, recycle, in that order of impact. **Sustainability** means meeting today’s needs without compromising future generations.'],
+ k:['Point vs. nonpoint sources.','Fertilizer runoff → algae → dead zones.','Toxins concentrate up the food chain.'],
+ m:['Thinking recycling is the most effective “R.” Reducing use prevents the waste in the first place.']},
+ t:[['Eutrophication','Excess nutrients cause algae blooms and low oxygen'],['Point source pollution','Pollution from one identifiable source'],['Nonpoint source pollution','Pollution from many diffuse sources'],['Biomagnification','Toxins increasing in concentration up a food chain'],['Acid rain','Precipitation made acidic by sulfur and nitrogen oxides'],['Sustainability','Meeting present needs without harming future ones'],['Smog','Haze of air pollution including ground-level ozone']],
+ g:[['Point sources','Factory discharge pipe','Sewage treatment outflow','Oil tanker spill'],['Nonpoint sources','Farm fertilizer runoff','Street runoff after rain','Lawn pesticide runoff']],
+ s:[['How fertilizer runoff creates a dead zone','Fertilizer washes into water','Algae grow rapidly','Algae die','Decomposers use up oxygen','Fish and other animals die or leave']],
+ f:[['Why do eagles and orcas often have the highest levels of mercury?','Biomagnification concentrates it up the food chain.',[['They drink more water','Most of their mercury comes from the prey they eat, not water.'],'They produce mercury.','Mercury only affects large animals.'],'Each level eats many organisms from the level below, accumulating toxins.'],
+  ['Which pollutants are the main cause of acid rain?','Sulfur dioxide and nitrogen oxides',['Carbon monoxide and helium','Oxygen and nitrogen','Methane and water vapor'],'They form sulfuric and nitric acids in the atmosphere.']]});
+U('env_climate','Climate change',{teach:{w:'Climate change is reshaping weather, sea levels and ecosystems. Understanding the science helps you evaluate claims and solutions.',
+ l:['The **greenhouse effect** is natural: gases like CO₂, methane and water vapor absorb infrared energy from Earth’s surface and keep the planet warm enough for life.',
+ 'Since the Industrial Revolution, burning fossil fuels and deforestation have raised atmospheric CO₂ from about **280 ppm** to over **420 ppm**, strengthening the effect. Scientific assessments (such as the IPCC’s) conclude that human activities are the main cause of the warming observed since the mid-1900s.',
+ 'Effects: higher average temperatures, more frequent heat extremes, melting glaciers and sea ice, sea-level rise (meltwater plus water expanding as it warms), and **ocean acidification** as seawater absorbs CO₂.',
+ '**Mitigation** reduces emissions (renewables, efficiency, protecting forests). **Adaptation** prepares for impacts (sea walls, drought-resistant crops).'],
+ k:['The greenhouse effect is natural; humans are strengthening it.','CO₂: ~280 ppm before industry, over 420 ppm now.','Mitigation vs. adaptation.'],
+ m:['Confusing the ozone hole with climate change. They are different problems.','Thinking weather on one cold day disproves long-term warming.']},
+ t:[['Greenhouse effect','Gases trapping heat in the atmosphere'],['Greenhouse gas','Gas that absorbs infrared radiation, such as CO₂ or methane'],['Ocean acidification','Drop in ocean pH as seawater absorbs CO₂'],['Mitigation','Actions that reduce greenhouse gas emissions'],['Adaptation','Actions that prepare for climate impacts'],['Carbon sink','Something that absorbs more carbon than it releases, like forests']],
+ g:[['Mitigation','Switching to solar power','Planting forests','Improving building insulation'],['Adaptation','Building sea walls','Planting drought-resistant crops','Creating cooling centers for heat waves']],
+ f:[['Why does sea level rise as the climate warms?','Glaciers and ice sheets melt, and warmer water expands.',[['Melting sea ice is the main cause','Floating sea ice barely changes sea level when it melts; land ice and expansion do.'],'More rain falls on the ocean.','The ocean floor is sinking everywhere.'],'Land ice adds water, and thermal expansion increases the volume.'],
+  ['What does ocean acidification harm most directly?','Organisms that build shells and skeletons from calcium carbonate',['Desert plants','Birds that eat seeds','Volcanoes'],'Lower pH makes it harder for corals, clams and some plankton to build shells.']]});
+U('env_water','Water resources',{teach:{w:'Only a tiny fraction of Earth’s water is fresh and available, so managing it well matters for every community.',
+ l:['About **97%** of Earth’s water is salt water. Of the ~3% that is fresh, most is locked in ice caps and glaciers or deep underground; under 1% of all water is easily accessible.',
+ '**Groundwater** fills spaces in soil and rock; an **aquifer** is a layer of rock or sediment that holds and transmits it. The **water table** is the top of the saturated zone. Pumping faster than recharge lowers the water table and can cause land to sink.',
+ 'A **watershed** is all the land that drains into a particular river or lake, so pollution anywhere in it can reach the water.',
+ 'Conservation: drip irrigation, fixing leaks, efficient appliances, and reusing treated wastewater.'],
+ k:['~97% salt water.','Aquifers hold groundwater.','Everything in a watershed drains to the same place.'],
+ m:['Thinking most fresh water is in lakes and rivers. Most is frozen or underground.']},
+ t:[['Aquifer','Underground layer that holds and transmits water'],['Water table','Top of the groundwater-saturated zone'],['Watershed','Land area that drains into one body of water'],['Drip irrigation','Delivering water directly to plant roots'],['Recharge','Water soaking back into an aquifer'],['Desalination','Removing salt from seawater']],
+ f:[['About what percentage of Earth’s water is salt water?','97%',[['50%','Salt water vastly outweighs fresh water.'],'70%','30%'],'Oceans hold about 97% of Earth’s water.'],
+  ['A factory upstream in a watershed dumps waste. Who might be affected?','Communities downstream in the same watershed',['Only the factory’s workers','Nobody, because water dilutes everything','Only people in other watersheds'],'Everything in a watershed drains to the same river or lake.']]});
+
+U('mar_ocean','The ocean: zones, tides and currents',{teach:{w:'The ocean covers about 71% of Earth, produces much of our oxygen, and drives weather and climate.',
+ l:['Ocean zones by depth: **sunlight (epipelagic)** zone to about 200 m, where photosynthesis happens; **twilight (mesopelagic)** to about 1,000 m; then the dark **midnight** zone and abyss. The deepest point, the Challenger Deep in the Mariana Trench, is about 11 km down.',
+ 'Near shore: the **intertidal zone** is covered at high tide and exposed at low tide, so organisms there must survive drying, waves and temperature swings.',
+ '**Tides** are caused mostly by the Moon’s gravity (and the Sun’s). Most coasts get two high and two low tides a day. **Spring tides** (biggest range) happen at new and full moon when Sun and Moon line up; **neap tides** (smallest range) at quarter moons.',
+ '**Surface currents** are driven by wind and bent by the Coriolis effect; deep currents are driven by differences in temperature and salinity (**thermohaline circulation**). The Gulf Stream carries warm water north, warming Western Europe.'],
+ k:['Photosynthesis only in the sunlit zone.','Moon causes tides; spring tides at new and full moon.','Wind drives surface currents; density drives deep currents.'],
+ m:['Thinking spring tides happen in spring. They happen twice a month.']},
+ t:[['Intertidal zone','Shore area covered at high tide and exposed at low tide'],['Spring tide','Largest tidal range, at new and full moon'],['Neap tide','Smallest tidal range, at quarter moons'],['Salinity','Amount of dissolved salt in water'],['Upwelling','Cold, nutrient-rich water rising to the surface'],['Thermohaline circulation','Deep currents driven by temperature and salinity'],['Phytoplankton','Microscopic photosynthetic organisms in the ocean']],
+ f:[['Why do most ocean plants and algae live in the top 200 meters?','That is where enough sunlight reaches for photosynthesis.',['The water is saltiest there.','There is no oxygen deeper down.','Deep water is too warm.'],'Light fades quickly with depth.'],
+  ['When do spring tides occur?','At new moon and full moon',[['Only in the spring season','The name comes from the water “springing up,” not the season.'],'At the first and third quarter moons','Only during solar eclipses'],'The Sun and Moon line up and their pulls combine.'],
+  ['Why are upwelling zones so rich in sea life?','Cold, nutrient-rich water rises and feeds phytoplankton.',['They have the warmest water.','Fishing is banned there.','They have no predators.'],'More nutrients → more plankton → more fish.']]});
+U('mar_reefs','Coral reefs and marine ecosystems',{teach:{w:'Coral reefs cover under 1% of the ocean floor but support about a quarter of all marine species.',
+ l:['Corals are **animals** (cnidarians) that build calcium carbonate skeletons. Reef-building corals depend on **zooxanthellae**, photosynthetic algae living in their tissues that provide most of their food: a mutualism.',
+ '**Coral bleaching**: when water gets too warm, corals expel their algae and turn white. If heat stress lasts too long, the corals can starve and die.',
+ 'Other key ecosystems: **kelp forests** (cold, nutrient-rich water; sea otters eat urchins that would otherwise destroy kelp: a **keystone species**), **mangroves** and **seagrass beds** (nurseries for young fish and big carbon sinks), and **hydrothermal vents** (food webs based on **chemosynthesis**, not sunlight).',
+ 'Threats: warming, ocean acidification, overfishing, and pollution. Marine protected areas help ecosystems recover.'],
+ k:['Corals are animals with algae partners.','Bleaching = corals expel their algae under heat stress.','Vent ecosystems run on chemosynthesis.'],
+ m:['Thinking corals are plants or rocks.']},
+ t:[['Zooxanthellae','Algae living inside coral tissue'],['Coral bleaching','Corals expel their algae under stress'],['Keystone species','Species with an outsized effect on its ecosystem'],['Chemosynthesis','Making food from chemical energy instead of light'],['Mangrove','Salt-tolerant coastal tree forest'],['Kelp forest','Underwater forest of large brown algae']],
+ f:[['If sea otters disappear from a kelp forest, what most likely happens?','Sea urchins increase and destroy the kelp.',['Kelp grows faster.','Fish populations increase.','Nothing changes.'],'Otters are a keystone species that keep urchin populations in check.'],
+  ['What do hydrothermal vent food webs depend on?','Chemosynthetic bacteria',[['Sunlight','No sunlight reaches the deep vents.'],'Seagrass','Plankton falling from the surface only'],'Bacteria use chemicals such as hydrogen sulfide to make food.'],
+  ['Corals and their algae have what kind of relationship?','Mutualism',['Parasitism','Predation','Commensalism'],'Algae get shelter; corals get food from photosynthesis.']]});
+U('mar_life','Marine organisms',{teach:{w:'Ocean life ranges from microscopic plankton to the largest animal that has ever lived, the blue whale.',
+ l:['**Plankton** drift with currents (phytoplankton photosynthesize; zooplankton eat). **Nekton** swim freely (fish, whales, squid). **Benthos** live on the seafloor (crabs, sea stars, corals).',
+ 'Major groups: **cnidarians** (jellyfish, corals; stinging cells), **mollusks** (clams, octopuses, squid), **echinoderms** (sea stars, urchins; spiny skin and radial symmetry), **crustaceans** (crabs, shrimp), fish (bony and cartilaginous: sharks and rays), marine reptiles, birds and mammals.',
+ 'Marine mammals (whales, dolphins, seals, manatees) breathe air, are warm-blooded, and nurse their young.',
+ 'Adaptations: **countershading** (dark back, light belly), **bioluminescence** in the deep sea, blubber for insulation, and salt glands in seabirds.'],
+ k:['Plankton drift; nekton swim; benthos live on the bottom.','Sharks have cartilage skeletons.','Whales are mammals.'],
+ m:['Calling jellyfish and starfish “fish.” Neither is a fish.']},
+ t:[['Plankton','Organisms that drift with currents'],['Nekton','Organisms that swim freely'],['Benthos','Organisms living on the seafloor'],['Bioluminescence','Light produced by living organisms'],['Countershading','Dark top and light bottom for camouflage'],['Echinoderm','Spiny-skinned animal such as a sea star']],
+ g:[['Fish','Shark','Tuna','Seahorse'],['Mammals','Dolphin','Manatee','Seal'],['Invertebrates','Jellyfish','Octopus','Sea star']],
+ f:[['What makes a shark different from a tuna?','Its skeleton is made of cartilage.',['It is a mammal.','It breathes air.','It has no fins.'],'Sharks and rays are cartilaginous fish; tuna are bony fish.'],
+  ['Why do many open-ocean fish have dark backs and light bellies?','Countershading hides them from predators above and below.',['It keeps them warm.','It helps them photosynthesize.','It attracts mates only.'],'From above they blend with dark water; from below with bright surface light.']]});
+
+U('zoo_inverts','Invertebrate diversity',{teach:{w:'About 95% of animal species are invertebrates. They pollinate crops, recycle nutrients and dominate most ecosystems.',
+ l:['Invertebrates have **no backbone**. Major phyla:\n• **Porifera** (sponges): no true tissues; filter feeders\n• **Cnidaria** (jellyfish, corals, anemones): stinging cells, radial symmetry\n• **Platyhelminthes** (flatworms)\n• **Annelida** (segmented worms: earthworms, leeches)\n• **Mollusca** (snails, clams, octopuses): soft body, often a shell\n• **Arthropoda** (insects, spiders, crustaceans): exoskeleton, jointed legs, segmented body\n• **Echinodermata** (sea stars, urchins)',
+ 'Arthropods are the largest phylum. They **molt** their exoskeleton to grow. Insects have 3 body parts and 6 legs; arachnids have 2 body parts and 8 legs.',
+ '**Symmetry**: radial (jellyfish, adult sea stars) vs. bilateral (most animals, with a head end).'],
+ k:['No backbone.','Arthropods: exoskeleton and jointed legs, the largest phylum.','Insects 6 legs; arachnids 8.'],
+ m:['Calling spiders insects.']},
+ t:[['Invertebrate','Animal without a backbone'],['Exoskeleton','Hard outer covering of arthropods'],['Molting','Shedding an exoskeleton to grow'],['Radial symmetry','Body parts arranged around a center'],['Bilateral symmetry','Matching left and right halves'],['Cnidocyte','Stinging cell of jellyfish and corals']],
+ g:[['Arthropods','Spider','Crab','Butterfly'],['Mollusks','Snail','Octopus','Clam'],['Annelids','Earthworm','Leech']],
+ f:[['Which animal is an arachnid?','Scorpion',[['Ant','Ants are insects (6 legs).'],'Lobster','Centipede'],'Scorpions have 8 legs and 2 body regions, like spiders.'],
+  ['Why must a crab molt?','Its hard exoskeleton can’t grow with it.',['To change color','To breathe','To reproduce asexually'],'It sheds the old exoskeleton and grows a larger one.']]});
+U('zoo_behavior','Animal behavior',{teach:{w:'Behavior helps animals find food, avoid predators, attract mates and raise young.',
+ l:['**Innate** behaviors are inherited and don’t need to be learned (a spider spinning a web, a newborn suckling). **Learned** behaviors come from experience.',
+ 'Types of learning:\n• **Habituation**: learning to ignore a harmless repeated stimulus\n• **Imprinting**: rapid learning early in life (goslings following the first moving object, studied by Konrad Lorenz)\n• **Classical conditioning**: linking two stimuli (Pavlov’s dogs)\n• **Operant conditioning**: learning from rewards or consequences\n• **Insight**: solving a new problem by reasoning',
+ 'Other behaviors: **migration**, **hibernation**, territoriality, courtship displays, and **social** behavior (honeybee waggle dance communicates food location).'],
+ k:['Innate = inherited; learned = from experience.','Know habituation, imprinting, conditioning.'],
+ m:['Calling all instincts “learned.”']},
+ t:[['Innate behavior','Inherited behavior that needs no learning'],['Habituation','Learning to ignore a harmless repeated stimulus'],['Imprinting','Rapid learning during a critical early period'],['Classical conditioning','Learning to link two stimuli'],['Operant conditioning','Learning through rewards or consequences'],['Migration','Seasonal movement between regions'],['Hibernation','Long period of inactivity with low metabolism in winter']],
+ g:[['Innate','A spider spinning its first web','A baby sea turtle crawling toward the ocean'],['Learned','A dog sitting for a treat','A bird ignoring a scarecrow after weeks']],
+ f:[['Birds stop reacting to a scarecrow after a few weeks. This is…','Habituation',[['Imprinting','Imprinting happens early in life and forms an attachment.'],'Migration','Insight'],'They learned the stimulus is harmless and stopped responding.'],
+  ['A honeybee’s waggle dance tells other bees…','The direction and distance to food',['Which bees are queens','When to hibernate','Where predators are'],'Karl von Frisch decoded the waggle dance.']]});
+U('zoo_adapt','Adaptation and conservation',{teach:{w:'Adaptations show how evolution fits animals to their environments, and conservation keeps those animals from disappearing.',
+ l:['**Structural** adaptations (camouflage, a giraffe’s neck), **physiological** adaptations (venom, a camel’s water conservation), and **behavioral** adaptations (migration, playing dead).',
+ '**Camouflage** blends in; **mimicry** imitates another species (the harmless viceroy butterfly resembles the bad-tasting monarch); **warning coloration** advertises danger (poison dart frogs).',
+ 'Biodiversity threats (HIPPO): **H**abitat loss, **I**nvasive species, **P**ollution, human **P**opulation growth, **O**verharvesting. Habitat loss is the biggest.',
+ 'Conservation tools: protected areas, wildlife corridors, captive breeding, laws like the U.S. Endangered Species Act, and the IUCN Red List categories.'],
+ k:['Structural, physiological, behavioral.','Camouflage vs. mimicry vs. warning color.','Habitat loss is the top threat.'],
+ m:['Thinking animals adapt by choice during their lifetime.']},
+ t:[['Camouflage','Blending in with the surroundings'],['Mimicry','Resembling another species for protection'],['Warning coloration','Bright colors that signal danger'],['Invasive species','Non-native species that harms its new ecosystem'],['Endangered species','Species at high risk of extinction'],['Wildlife corridor','Strip of habitat connecting populations']],
+ g:[['Structural adaptations','Thick fur','Webbed feet','Sharp claws'],['Behavioral adaptations','Migrating south','Hunting in packs','Playing dead']],
+ f:[['A harmless hoverfly looks like a stinging wasp. This is…','Mimicry',[['Camouflage','Camouflage blends in; this imitates another animal.'],'Hibernation','Warning coloration'],'It gains protection by resembling a dangerous species.'],
+  ['What is the leading cause of species loss worldwide?','Habitat loss',['Meteor strikes','Zoos','Natural selection'],'Converting forests, wetlands and grasslands removes the places species need to live.']]});
+
+U('bt_tools','DNA tools: PCR, gels and CRISPR',{teach:{w:'Biotechnology tools diagnose diseases, solve crimes, and create new medicines and crops.',
+ l:['**PCR** (polymerase chain reaction) copies a DNA segment millions of times. Each cycle: **denature** (~95 °C, strands separate) → **anneal** (~50–65 °C, primers bind) → **extend** (~72 °C, Taq polymerase builds new strands). Each cycle doubles the DNA.',
+ '**Restriction enzymes** cut DNA at specific sequences. **Gel electrophoresis** sorts DNA fragments by size: DNA is negatively charged, so it moves toward the positive electrode, and **smaller fragments travel farther**.',
+ '**Recombinant DNA**: inserting a gene into bacteria using a plasmid. This is how human insulin has been produced since the 1980s.',
+ '**CRISPR-Cas9** uses a guide RNA to lead the Cas9 enzyme to a matching DNA sequence and cut it, allowing precise gene editing.'],
+ k:['PCR: denature, anneal, extend; doubles each cycle.','Gels: small fragments go farther, toward +.','CRISPR = guided DNA cutting.'],
+ m:['Thinking big fragments move farthest in a gel.','Thinking DNA moves toward the negative electrode.']},
+ t:[['PCR','Technique that copies a DNA segment many times'],['Primer','Short DNA piece that starts copying at a specific spot'],['Restriction enzyme','Enzyme that cuts DNA at a specific sequence'],['Gel electrophoresis','Separates DNA fragments by size'],['Plasmid','Small circular DNA in bacteria'],['CRISPR-Cas9','Gene-editing system that cuts DNA at a guided location'],['Taq polymerase','Heat-stable enzyme used in PCR']],
+ s:[['One PCR cycle','Denature at about 95 °C','Anneal primers at about 50–65 °C','Extend at about 72 °C']],
+ f:[['Starting with 1 DNA copy, how many copies after 5 PCR cycles?','32',[['10','Copies double each cycle; they don’t increase by 2.'],'25','64'],'2⁵ = 32.'],
+  ['In gel electrophoresis, which fragment travels farthest?','The smallest',['The largest','The most positively charged','All travel the same distance'],'Small fragments slip through the gel more easily.'],
+  ['Why is Taq polymerase used in PCR?','It survives the high temperatures of each cycle.',['It cuts DNA.','It glows under UV.','It binds to primers.'],'It comes from a bacterium that lives in hot springs.']]});
+U('bt_lab','Lab skills and safety',{teach:{w:'Good technique makes results trustworthy and keeps you safe.',
+ l:['Safety basics: goggles and gloves, tie back hair, no food or drink, know the eyewash and fire extinguisher locations, and read the **Safety Data Sheet (SDS)** for each chemical.',
+ '**Micropipettes** measure tiny volumes in microliters (µL; 1,000 µL = 1 mL). Use a fresh tip each time, press to the first stop to draw up liquid, and the second stop to dispense all of it.',
+ '**Aseptic technique** prevents contamination: disinfect surfaces, flame or sterilize tools, keep lids on plates, and work quickly.',
+ 'Good experiments have a **control**, change one **independent variable**, measure a **dependent variable**, and repeat trials.'],
+ k:['Read the SDS.','1,000 µL = 1 mL.','Controls and repeated trials make results reliable.'],
+ m:['Reusing pipette tips between samples (contamination).']},
+ t:[['Micropipette','Tool for measuring microliter volumes'],['Aseptic technique','Practices that prevent contamination'],['Safety Data Sheet','Document describing a chemical’s hazards and handling'],['Control group','Group that doesn’t receive the treatment'],['Independent variable','The factor the experimenter changes'],['Dependent variable','The factor that is measured']],
+ s:[['Using a micropipette','Set the volume','Attach a fresh tip','Press to the first stop','Draw up the liquid slowly','Press to the second stop to dispense']],
+ f:[['How many microliters are in 2.5 mL?','2,500 µL',[['250 µL','1 mL is 1,000 µL, not 100.'],'25 µL','25,000 µL'],'2.5 × 1,000 = 2,500 µL.'],
+  ['Why do you use a new pipette tip for each sample?','To avoid cross-contamination',['To measure larger volumes','Because tips melt','To heat the sample'],'Leftover liquid would mix samples and ruin results.']]});
+U('bt_ethics','Biotechnology applications and ethics',{teach:{w:'Biotechnology raises big questions about health, food, privacy and fairness that society has to decide together.',
+ l:['Medicine: recombinant insulin, vaccines (including mRNA vaccines), **gene therapy** (adding or fixing genes to treat disease), and genetic testing.',
+ 'Agriculture: **genetically modified organisms (GMOs)** such as insect-resistant Bt corn and vitamin A–enriched “Golden Rice.” Major scientific bodies have found approved GM foods to be as safe to eat as their conventional counterparts; debates continue over ecology, labeling and corporate control of seeds.',
+ 'Ethical questions: genetic privacy (who sees your DNA data?), **germline editing** (changes passed to future generations), equal access to expensive therapies, and informed consent.',
+ 'A strong ethical argument weighs **benefits, risks, rights and justice**, and considers who is affected.'],
+ k:['Somatic edits affect one person; germline edits are inherited.','Ethics weighs benefits, risks, rights and fairness.'],
+ m:['Treating “natural” as automatically safe and “engineered” as automatically dangerous.']},
+ t:[['Gene therapy','Treating disease by changing a patient’s genes'],['GMO','Organism whose DNA was altered using genetic engineering'],['Germline editing','Changes to DNA that can be inherited'],['Somatic editing','Changes affecting only the treated individual'],['Informed consent','Agreeing after understanding risks and benefits'],['Genetic privacy','Control over who can access your DNA information']],
+ f:[['Why is germline editing more controversial than somatic editing?','Its changes are passed on to future generations.',['It only works in plants.','It is cheaper.','It affects only one cell.'],'Future people can’t consent to inherited changes.']],
+ x:[['Should parents be allowed to edit their children’s genes to prevent a serious disease? Give one argument for and one against.','For: it could prevent suffering from a serious inherited disease. Against: edits could have unknown long-term effects and would pass to future generations who couldn’t consent.',['States an argument for, with a reason','States an argument against, with a reason','Uses ethical ideas such as risk, consent or fairness']]]});
+
+U('for_scene','Crime scenes and evidence',{teach:{w:'Careful evidence handling is what makes forensic science trustworthy in court.',
+ l:['**Locard’s exchange principle**: every contact leaves a trace. A criminal brings something to a scene and takes something away.',
+ 'Processing a scene: secure it → document (notes, photographs, sketches) → search (grid, line, spiral or zone) → collect and package evidence → maintain the **chain of custody** (a signed record of everyone who handled each item).',
+ '**Physical evidence** (fibers, glass, prints, DNA) vs. **testimonial evidence** (statements). **Class evidence** narrows to a group (a type of shoe); **individual evidence** points to one source (a fingerprint, DNA).',
+ 'Package wet biological evidence in **paper**, not plastic, so it doesn’t grow mold.'],
+ k:['Every contact leaves a trace.','Chain of custody must be unbroken.','Class vs. individual evidence.'],
+ m:['Storing bloody clothing in sealed plastic bags.']},
+ t:[['Chain of custody','Documented record of who handled evidence'],['Locard’s principle','Every contact leaves a trace'],['Trace evidence','Small items such as hair, fibers or glass'],['Class evidence','Evidence that narrows to a group'],['Individual evidence','Evidence linked to a single source'],['Grid search','Searching a scene in overlapping squares']],
+ s:[['Processing a crime scene','Secure the scene','Document it with notes and photos','Search systematically','Collect and package evidence','Record the chain of custody']],
+ g:[['Class evidence','Blood type','Shoe brand and size','Fiber type'],['Individual evidence','Fingerprint','DNA profile']],
+ f:[['A defense lawyer finds that nobody recorded who held a knife for two days. Why is this a problem?','The chain of custody is broken, so tampering can’t be ruled out.',['Knives can’t be evidence.','The knife needed to be washed.','It means the knife was the weapon.'],'Courts need proof that evidence wasn’t altered.'],
+  ['Why is blood-stained clothing packaged in paper bags?','Plastic traps moisture, which can grow mold and degrade DNA.',['Paper is cheaper.','Plastic is illegal in labs.','Paper adds fingerprints.'],'Paper lets biological evidence breathe and dry.']]});
+U('for_prints','Fingerprints',{teach:{w:'Fingerprints have identified people for over a century because they are unique and don’t change.',
+ l:['Fingerprint ridges form before birth. No two people, including identical twins, have been found to share the same prints.',
+ 'Three main patterns: **loops** (most common, about 60–65%), **whorls** (about 30–35%), and **arches** (about 5%).',
+ 'Examiners compare **minutiae**: ridge endings, bifurcations (splits), dots and islands.',
+ 'Types of prints: **patent** (visible, like in blood or ink), **plastic** (impressed in soft material like wax), and **latent** (invisible; revealed with powder, ninhydrin, or superglue fuming). Databases like the FBI’s compare prints automatically before a human examiner verifies.'],
+ k:['Loops, whorls, arches.','Compare minutiae.','Latent prints need developing.'],
+ m:['Thinking identical twins share fingerprints.']},
+ t:[['Loop','Most common fingerprint pattern; ridges enter and exit on the same side'],['Whorl','Circular or spiral ridge pattern'],['Arch','Ridges enter one side and exit the other'],['Latent print','Invisible print that must be developed'],['Patent print','Visible print'],['Minutiae','Ridge details used for comparison'],['Bifurcation','Point where a ridge splits in two']],
+ g:[['Visible without processing','Patent print','Plastic print in soft wax'],['Needs to be developed','Latent print on glass','Latent print on paper']],
+ f:[['Which fingerprint pattern is most common?','Loop',[['Arch','Arches are the rarest pattern, about 5%.'],'Whorl','Spiral'],'About 60–65% of fingerprints are loops.'],
+  ['A print in fresh paint is a…','Plastic print',['Latent print','Patent print','Partial DNA print'],'It is pressed into a soft material, leaving a 3D impression.']]});
+U('for_dna','Forensic DNA and blood evidence',{teach:{w:'DNA profiling can identify a person, free the wrongly convicted, and identify victims of disasters.',
+ l:['Forensic labs compare **STRs** (short tandem repeats): places in the genome where a short sequence repeats a variable number of times. The U.S. CODIS system uses 20 core STR locations.',
+ 'Steps: collect the sample → extract DNA → amplify STRs with **PCR** → separate fragments by size (capillary electrophoresis) → compare profiles.',
+ 'A full match makes it extremely unlikely the sample came from someone else (except an identical twin). A **non-match** can exclude a suspect.',
+ 'Blood evidence: presumptive tests (like Kastle-Meyer) suggest blood; confirmatory tests prove it. **Bloodstain pattern analysis** studies the shape and size of drops to infer direction and force.'],
+ k:['STRs vary between people.','PCR amplifies tiny samples.','A non-match excludes.'],
+ m:['Thinking a DNA match alone proves guilt. It shows the DNA came from that person, not when or why.']},
+ t:[['STR','Short DNA sequence repeated a variable number of times'],['CODIS','U.S. national DNA database system'],['Presumptive test','Screening test that suggests a substance is present'],['Confirmatory test','Test that proves a substance’s identity'],['DNA profile','Pattern of STR results unique to an individual'],['Exclusion','Evidence shows a person is not the source']],
+ s:[['DNA profiling steps','Collect the sample','Extract the DNA','Amplify STRs with PCR','Separate fragments by size','Compare the profiles']],
+ f:[['A suspect’s DNA profile doesn’t match the crime scene sample. What can you conclude?','The scene sample did not come from that suspect.',['The suspect is guilty.','The test must be wrong.','The suspect has an identical twin.'],'A non-match excludes the suspect as the source of that sample.'],
+  ['Why is PCR important for forensic DNA?','Crime scenes often leave very small amounts of DNA.',['It identifies the crime’s motive.','It replaces fingerprints.','It changes the DNA.'],'PCR makes millions of copies from a tiny sample.']]});
+
+COURSE('Earth & Space Science',{intro:'Earth and space science explores the planet beneath your feet and the universe above it: rocks and plates, weather and climate, and the stars and planets.',units:['ear_rocks','ear_plates','density','ear_weather','waves','planets','ear_stars']});
+COURSE('Environmental Science',{intro:'Environmental science combines biology, chemistry and earth science to understand how humans interact with the natural world, and how to do it sustainably.',units:['bio_ecology','classify','energy_src','env_water','env_pollution','env_climate','percent']});
+COURSE('Marine Science',{intro:'Marine science studies the ocean: its physical features, its ecosystems and the incredible variety of life it supports.',units:['mar_ocean','density','mar_life','classify','mar_reefs']});
+COURSE('Zoology',{intro:'Zoology is the study of animals: how they are classified, how they behave, how they adapt, and how we can protect them.',units:['classify','zoo_inverts','zoo_behavior','punnett','zoo_adapt']});
+COURSE('Biotechnology',{intro:'Biotechnology uses living systems to make products and solve problems. You’ll learn the lab skills, DNA tools and ethical questions of the field.',units:['bt_lab','dna','transcribe','bt_tools','punnett','bt_ethics']});
+COURSE('Forensic Science',{intro:'Forensic science applies science to legal questions. You’ll learn how evidence is collected and analyzed, from fingerprints to DNA.',units:['for_scene','for_prints','density','dna','for_dna','punnett']});
+
+/* New units: ENGINEERING */
+U('eng_process','The engineering design process',{teach:{w:'Engineers solve problems with a repeatable process. It works for bridges, apps, prosthetics and science-fair projects.',
+ l:['Typical steps: **define the problem** → research → brainstorm → choose a solution → build a **prototype** → **test** and evaluate → **iterate** (improve) → communicate results.',
+ 'A good problem statement names who has the problem, what it is, and why it matters. **Criteria** are what the solution must do well (lightweight, low cost); **constraints** are limits you can’t break (budget, size, materials, deadline).',
+ 'Teams compare ideas with a **decision matrix**: score each option against weighted criteria.',
+ 'The process is a **loop**, not a straight line: test results send you back to redesign. Failure in testing is useful data.'],
+ k:['Define → research → brainstorm → choose → prototype → test → iterate.','Criteria = goals; constraints = limits.','Iteration is expected.'],
+ m:['Skipping problem definition and jumping straight to building.','Confusing criteria and constraints.']},
+ t:[['Prototype','Early working model used for testing'],['Criteria','Requirements a design should meet well'],['Constraint','A limit the design must stay within'],['Iteration','Repeating the design cycle to improve'],['Decision matrix','Table that scores options against criteria'],['Design brief','Short document describing the problem, criteria and constraints']],
+ s:[['The engineering design process','Define the problem','Research','Brainstorm solutions','Select the best solution','Build a prototype','Test and evaluate','Improve and iterate']],
+ g:[['Criteria','Should be as light as possible','Should be easy to assemble','Should look appealing'],['Constraints','Must cost under $50','Must fit in a 30 cm box','Must be finished by Friday']],
+ f:[['A prototype bridge collapses during testing. What should the team do next?','Analyze why it failed and redesign.',['Abandon the project.','Present it as finished.','Skip testing next time.'],'Testing data drives iteration.'],
+  ['“The device must weigh less than 2 kg” is a…','Constraint',[['Criterion','Criteria describe goals to do well on; a hard limit is a constraint.'],'Prototype','Brainstorm'],'It is a limit the design cannot exceed.']]});
+U('eng_sketch','Technical sketching and modeling',{teach:{w:'Drawings are how engineers communicate exact designs to manufacturers anywhere in the world.',
+ l:['**Isometric** sketches show three sides in one view, with the width and depth axes drawn at 30° from horizontal. **Oblique** sketches show the front face true-size with depth going back at an angle.',
+ '**Orthographic projection** shows separate flat views: typically **front, top and right side**, aligned with each other. Hidden edges use **dashed lines**; center lines use long-short dashes.',
+ '**Dimensions** give exact sizes; **tolerances** give allowed variation (25.0 ± 0.1 mm).',
+ 'CAD (computer-aided design) software builds 3D models from sketches using features like **extrude** (pull a 2D shape into 3D) and **revolve** (spin a profile around an axis).'],
+ k:['Isometric: 30° axes.','Orthographic: front, top, right.','Hidden lines are dashed.'],
+ m:['Drawing hidden edges as solid lines.']},
+ t:[['Isometric sketch','3D-looking drawing with axes at 30°'],['Orthographic projection','Separate 2D views of an object'],['Hidden line','Dashed line for an edge you can’t see'],['Tolerance','Allowed variation in a dimension'],['Extrude','CAD feature that pulls a 2D sketch into 3D'],['Revolve','CAD feature that spins a profile around an axis']],
+ f:[['In an orthographic drawing, how are edges you cannot see shown?','Dashed lines',[['Thick solid lines','Solid lines show visible edges.'],'They are left out.','Dotted circles'],'Hidden lines are dashed.'],
+  ['Which CAD feature would turn a circle into a cylinder?','Extrude',[['Revolve','Revolving a circle around a separate axis makes a ring (torus); extruding it straight makes a cylinder.'],'Fillet','Mirror'],'Extrude pulls the circle straight up into a cylinder.']]});
+U('poe_energy','Energy and mechanisms',{teach:{w:'Every machine converts energy from one form to another, and some always leaks away as heat.',
+ l:['Forms of energy: mechanical (kinetic, potential), thermal, electrical, chemical, nuclear, radiant (light), sound.',
+ '= efficiency = useful output energy ÷ input energy × 100%\nNo real machine is 100% efficient; losses are mostly heat from friction.',
+ 'Mechanisms change force and motion: **gears** and **pulleys** change speed and torque, **cams** turn rotation into back-and-forth motion, and **cranks/sliders** do the reverse.',
+ 'A block-and-tackle pulley system’s ideal mechanical advantage equals the number of rope segments supporting the load.'],
+ k:['Energy changes form; total is conserved.','Efficiency = output ÷ input.','Supporting rope segments = pulley MA.'],
+ m:['Claiming a machine has over 100% efficiency.']},
+ t:[['Efficiency','Useful output energy divided by input energy'],['Torque','Turning force'],['Cam','Mechanism that changes rotation into back-and-forth motion'],['Pulley','Wheel and rope that change the direction or size of a force'],['Friction','Force that resists motion and produces heat']],
+ f:[['A motor uses 500 J and does 400 J of useful work. What is its efficiency?','80%',[['125%','Efficiency is output ÷ input, never above 100%.'],'20%','90%'],'400 ÷ 500 = 0.8 = 80%.'],
+  ['A pulley system has 4 rope segments supporting the load. What is its ideal mechanical advantage?','4',['2','1','8'],'Each supporting segment carries part of the load.']]});
+U('poe_materials','Materials and their properties',{teach:{w:'Choosing the right material makes products safe, light, affordable and long-lasting.',
+ l:['Key properties:\n• **Strength**: resists breaking under load\n• **Hardness**: resists scratching and denting\n• **Ductility**: can be stretched into wire\n• **Malleability**: can be hammered into sheets\n• **Elasticity**: returns to shape after loading\n• **Brittleness**: breaks without bending much\n• **Conductivity**: lets heat or electricity flow',
+ 'Material families: **metals** (strong, conductive, ductile), **polymers** (plastics: light, insulating, easy to shape), **ceramics** (hard, heat-resistant, brittle), and **composites** (combinations like carbon fiber or concrete reinforced with steel).',
+ 'Engineers also weigh cost, weight, recyclability and environmental impact.'],
+ k:['Know strength, hardness, ductility, elasticity, brittleness.','Metals, polymers, ceramics, composites.'],
+ m:['Thinking hard means strong. Glass is hard but brittle.']},
+ t:[['Ductility','Ability to be stretched into wire'],['Malleability','Ability to be hammered into sheets'],['Brittle','Breaks without much bending'],['Composite','Material made of two or more materials combined'],['Elasticity','Ability to return to original shape'],['Polymer','Material made of long-chain molecules, such as plastic']],
+ g:[['Metals','Steel','Copper','Aluminum'],['Polymers','Nylon','PVC','Polyethylene'],['Ceramics','Porcelain','Brick','Glass']],
+ f:[['Why are electrical wires made of copper?','Copper is highly conductive and ductile.',['Copper is brittle.','Copper is a good insulator.','Copper is a polymer.'],'It conducts well and can be drawn into thin wires.']]});
+U('de_components','Electronic components',{teach:{w:'Every circuit board is built from a small set of components. Know them and you can read any schematic.',
+ l:['• **Resistor**: limits current\n• **Capacitor**: stores and releases charge\n• **Diode**: lets current flow in one direction only\n• **LED**: a diode that emits light; it has polarity (long leg is the positive anode)\n• **Transistor**: an electronic switch or amplifier, the building block of logic gates\n• **Switch**, **fuse** (protects by melting), **battery**',
+ 'Resistor color code digits: black 0, brown 1, red 2, orange 3, yellow 4, green 5, blue 6, violet 7, gray 8, white 9. Brown-black-red = 1, 0, ×100 = 1,000 Ω.',
+ 'An LED needs a **current-limiting resistor**, or too much current can burn it out.'],
+ k:['Diodes conduct one way.','Transistors are switches.','Always add a resistor in series with an LED.'],
+ m:['Inserting an LED backward and thinking it is broken.']},
+ t:[['Resistor','Component that limits current'],['Capacitor','Component that stores electric charge'],['Diode','Lets current flow in only one direction'],['Transistor','Electronic switch or amplifier'],['LED','Light-emitting diode'],['Fuse','Safety device that melts to break a circuit']],
+ f:[['What is the value of a resistor with bands brown, black, red?','1,000 Ω',[['102 Ω','The third band is a multiplier (×100), not a digit.'],'100 Ω','10 Ω'],'1, 0, then ×100 = 1,000 Ω.'],
+  ['An LED doesn’t light even though the battery is fine. What is a likely cause?','It is inserted backward.',['It needs more friction.','LEDs work in either direction.','The resistor is too small to matter.'],'LEDs are polarized and only conduct one way.']]});
+U('de_boolean','Boolean algebra and combinational logic',{teach:{w:'Boolean algebra lets engineers simplify logic circuits, using fewer chips, less power and lower cost.',
+ l:['Notation: AND is written A·B (or AB), OR is A + B, NOT is A′ (or Ā).',
+ 'Useful laws:\n• A + 0 = A, A · 1 = A\n• A + 1 = 1, A · 0 = 0\n• A + A′ = 1, A · A′ = 0\n• A + A = A, A · A = A',
+ '**De Morgan’s theorems**: (A·B)′ = A′ + B′ and (A + B)′ = A′·B′. (“Break the bar, change the sign.”)',
+ 'Design flow: words → truth table → Boolean expression (sum of products) → simplify (algebra or K-map) → build with gates.'],
+ k:['AND = ·, OR = +, NOT = ′.','De Morgan: break the bar, change the operation.','Simplify before you build.'],
+ m:['Treating Boolean + like regular addition: in Boolean algebra 1 + 1 = 1.']},
+ t:[['Truth table','Lists outputs for every input combination'],['De Morgan’s theorem','Rule for complementing AND and OR expressions'],['Sum of products','OR of AND terms'],['Karnaugh map','Grid used to simplify Boolean expressions'],['Combinational logic','Output depends only on current inputs']],
+ f:[['In Boolean algebra, what is A + 1?','1',[['A + 1','It simplifies: anything OR 1 is 1.'],'A','0'],'If either input is 1, OR outputs 1.'],
+  ['By De Morgan’s theorem, (A·B)′ equals…','A′ + B′',['A′·B′','A + B','A·B'],'Break the bar and change AND to OR.'],
+  ['How many rows does a truth table with 3 inputs have?','8',['6','3','9'],'2³ = 8.']]});
+U('cs_algo','Algorithms and data',{teach:{w:'Algorithms are step-by-step instructions: the heart of every app, search engine and game.',
+ l:['Core building blocks: **sequence** (in order), **selection** (if/else), **iteration** (loops), plus **variables** and **functions**.',
+ 'Data types: integer, float (decimal), string (text), boolean (true/false), lists/arrays.',
+ '**Linear search** checks items one by one: up to n steps. **Binary search** repeatedly halves a **sorted** list: about log₂(n) steps. Searching 1,000,000 sorted items takes at most about 20 comparisons.',
+ 'Sorting algorithms: bubble sort (simple, slow), selection, insertion, and merge sort (much faster on large lists).',
+ '**Abstraction** hides details (using a function without knowing its insides); **decomposition** breaks a big problem into smaller ones.'],
+ k:['Sequence, selection, iteration.','Binary search needs sorted data.','Abstraction hides complexity.'],
+ m:['Using binary search on an unsorted list.']},
+ t:[['Algorithm','Step-by-step procedure to solve a problem'],['Iteration','Repeating steps with a loop'],['Boolean','Data type that is true or false'],['Binary search','Repeatedly halving a sorted list to find a value'],['Abstraction','Hiding details to manage complexity'],['Function','Named, reusable block of code']],
+ g:[['Strings','"hello"','"42"','"true"'],['Integers','42','-7','0'],['Booleans','true','false']],
+ f:[['About how many steps does binary search need for 1,024 sorted items?','10',[['1,024','That is linear search in the worst case.'],'512','100'],'2¹⁰ = 1,024, so about 10 halvings.'],
+  ['What must be true before you can use binary search?','The list must be sorted.',['The list must be short.','All items must be numbers.','The list must have an even length.'],'Halving only works if order tells you which side to keep.']]});
+U('cs_internet','How the internet works',{teach:{w:'The internet connects billions of devices using shared rules called protocols.',
+ l:['Data is split into **packets**, each with addresses, sent separately (possibly by different routes), and reassembled at the destination.',
+ '**IP** addresses identify devices. **DNS** translates names like example.com into IP addresses. **TCP** makes delivery reliable (resends lost packets, keeps order); **UDP** is faster but doesn’t guarantee delivery (used for live video and games).',
+ '**HTTP** transfers web pages; **HTTPS** encrypts that traffic with TLS (the padlock icon).',
+ 'The internet is **fault tolerant**: redundant routes mean data can travel around a broken link. The web is just one service that runs on the internet.'],
+ k:['Packets, IP addresses, DNS.','TCP reliable; UDP fast.','HTTPS = encrypted HTTP.'],
+ m:['Thinking the internet and the web are the same thing.']},
+ t:[['Packet','Small chunk of data sent across a network'],['DNS','Translates domain names into IP addresses'],['IP address','Numerical label identifying a device on a network'],['TCP','Protocol that guarantees ordered, reliable delivery'],['HTTPS','Encrypted version of HTTP'],['Fault tolerance','Ability to keep working when parts fail']],
+ s:[['What happens when you visit a website','You type a web address','DNS finds the site’s IP address','Your browser requests the page over HTTPS','The server sends packets back','Your browser reassembles and displays the page']],
+ f:[['Why might two packets from the same file take different routes?','Routers choose paths dynamically based on traffic and failures.',['Packets are always lost.','DNS sends them separately.','Each packet goes to a different website.'],'Dynamic routing makes the network fault tolerant.']]});
+U('cy_threats','Cyber threats and social engineering',{teach:{w:'Most breaches start with a person being tricked, so recognizing attacks is the first line of defense.',
+ l:['Malware types:\n• **Virus**: attaches to a file and spreads when it runs\n• **Worm**: spreads on its own across networks\n• **Trojan**: disguised as useful software\n• **Ransomware**: encrypts files and demands payment\n• **Spyware**: secretly collects information',
+ '**Phishing** uses fake messages to steal passwords or install malware. Warning signs: urgency, mismatched sender address, links that don’t match the real site, requests for credentials or gift cards.',
+ 'The **CIA triad** is the goal of security: **Confidentiality** (only authorized people see data), **Integrity** (data isn’t altered), **Availability** (systems work when needed).',
+ 'Report suspicious messages; never enter a password from a link in an unexpected email. Go to the site directly.'],
+ k:['Virus needs a host; worm spreads itself.','Phishing relies on urgency and trust.','Confidentiality, integrity, availability.'],
+ m:['Trusting a message because it shows a familiar logo.']},
+ t:[['Phishing','Fake messages that trick people into revealing information'],['Ransomware','Malware that encrypts files and demands payment'],['Worm','Malware that spreads by itself across networks'],['Trojan','Malware disguised as legitimate software'],['Social engineering','Manipulating people to break security'],['CIA triad','Confidentiality, integrity and availability']],
+ g:[['Signs of phishing','Urgent threat to close your account','Sender domain with a misspelling','Link text that doesn’t match the real web address'],['Normal security practices','Typing the website address yourself','Using multi-factor authentication','Updating software']],
+ f:[['An email from “your bank” says your account will close in 1 hour unless you log in through its link. What should you do?','Go to the bank’s website or app directly, not through the link.',['Click the link quickly.','Reply with your password.','Forward it to friends.'],'Urgency plus a login link is a classic phishing pattern.'],
+  ['A hospital’s files are locked until it pays a fee. This is…','Ransomware',[['A worm','A worm may spread ransomware, but locking files for payment is ransomware.'],'Spyware','Adware'],'Ransomware encrypts data and demands payment.']]});
+U('cy_defense','Passwords, encryption and defense',{teach:{w:'Strong authentication and encryption protect your accounts, your messages and your money.',
+ l:['Strong passwords are **long** (a passphrase of several random words) and **unique** for every account. A password manager makes this practical.',
+ '**Multi-factor authentication (MFA)** combines something you know (password), something you have (phone, security key) and something you are (fingerprint). It blocks most account-takeover attacks.',
+ '**Symmetric encryption** uses one shared key. **Asymmetric (public-key) encryption** uses a public key to encrypt and a private key to decrypt, which lets strangers communicate securely (HTTPS relies on it).',
+ '**Hashing** turns data into a fixed-length fingerprint that can’t be reversed; sites should store password hashes, not passwords. Keep software **updated** to patch vulnerabilities.'],
+ k:['Long, unique passwords plus MFA.','Public key encrypts, private key decrypts.','Hashes are one-way.'],
+ m:['Reusing one strong password everywhere. One breach exposes them all.']},
+ t:[['Multi-factor authentication','Using two or more kinds of proof to log in'],['Encryption','Scrambling data so only key holders can read it'],['Public key','Key shared openly to encrypt messages'],['Private key','Secret key used to decrypt'],['Hash','One-way fixed-length fingerprint of data'],['Patch','Software update that fixes a vulnerability']],
+ f:[['Which password is strongest?','Correct-Lamp-River-Seventy',[['P@ssw0rd1','Common words with predictable substitutions are cracked quickly.'],'summer2026','Jessica!'],'Length and randomness matter most.'],
+  ['Why should websites store password hashes instead of passwords?','Hashes can’t be reversed, so a stolen database doesn’t directly reveal passwords.',['Hashes are shorter to type.','Hashes encrypt the whole website.','Hashes make passwords optional.'],'Hashing is one-way.']]});
+U('net_osi','The OSI model and protocols',{teach:{w:'The OSI model breaks networking into layers, so problems can be diagnosed one layer at a time.',
+ l:['Seven layers, from 1 to 7: **Physical, Data Link, Network, Transport, Session, Presentation, Application** (“Please Do Not Throw Sausage Pizza Away”).',
+ 'Examples: Physical (cables, signals), Data Link (MAC addresses, switches, Ethernet), Network (IP addresses, routers), Transport (TCP/UDP, ports), Application (HTTP, DNS, email).',
+ 'Common ports: 80 (HTTP), 443 (HTTPS), 53 (DNS), 22 (SSH), 25 (SMTP email).',
+ '**DHCP** automatically assigns IP addresses to devices when they join a network.'],
+ k:['Physical, Data Link, Network, Transport, Session, Presentation, Application.','Switches: layer 2; routers: layer 3.','HTTPS uses port 443.'],
+ m:['Putting routers at layer 2. Routers work with IP addresses at layer 3.']},
+ t:[['MAC address','Hardware address of a network interface'],['DHCP','Automatically assigns IP addresses'],['Port','Number identifying a service on a device'],['Ethernet','Common wired networking standard'],['Protocol','Agreed rules for communication'],['Bandwidth','Maximum data transfer rate']],
+ s:[['OSI layers from 1 to 7','Physical','Data Link','Network','Transport','Session','Presentation','Application']],
+ f:[['Which port does HTTPS use by default?','443',[['80','Port 80 is unencrypted HTTP.'],'53','22'],'HTTPS defaults to port 443.'],
+  ['At which OSI layer do routers operate?','Network (layer 3)',['Data Link (layer 2)','Physical (layer 1)','Application (layer 7)'],'Routers forward packets using IP addresses.']]});
+U('net_devices','Network devices and design',{teach:{w:'Knowing what each device does lets you design, build and troubleshoot networks.',
+ l:['• **Switch**: connects devices on a local network and forwards frames using MAC addresses\n• **Router**: connects different networks and forwards packets using IP addresses (your home router connects your LAN to the internet)\n• **Wireless access point**: lets Wi-Fi devices join the network\n• **Firewall**: filters traffic using security rules\n• **Modem**: converts signals between your provider’s line and your network',
+ '**LAN** (local area network) covers a building; **WAN** (wide area network) covers large areas; the internet is the largest WAN.',
+ 'Topologies: **star** (all devices connect to a central switch, the most common today), bus, ring, mesh (many redundant links).',
+ 'Troubleshooting: check physical connections first, then IP settings, then use tools like ping and traceroute.'],
+ k:['Switch: within a network (MAC).','Router: between networks (IP).','Start troubleshooting at the physical layer.'],
+ m:['Calling a switch a router.']},
+ t:[['Switch','Connects devices within a LAN using MAC addresses'],['Router','Forwards packets between networks'],['Firewall','Filters network traffic by rules'],['LAN','Network covering a small area like a building'],['WAN','Network covering a large geographic area'],['Star topology','Devices connect to a central device']],
+ f:[['A school needs to block certain incoming traffic. Which device helps most?','Firewall',['Switch','Modem','Access point'],'Firewalls enforce traffic rules.'],
+  ['Which topology has the most redundancy?','Mesh',['Star','Bus','Ring'],'Many links mean many alternate paths.']]});
+U('aero_flight','The four forces of flight',{teach:{w:'Every aircraft, from paper planes to jumbo jets, balances the same four forces.',
+ l:['**Lift** (up), **weight** (down), **thrust** (forward), **drag** (backward). In steady, level flight, lift = weight and thrust = drag.',
+ 'Wings make lift by deflecting air downward (Newton’s third law) and by creating lower pressure above the wing than below (related to Bernoulli’s principle). Lift increases with airspeed, wing area and **angle of attack**, until the wing **stalls** when the angle is too steep and airflow separates.',
+ 'Control surfaces:\n• **Ailerons** (wing tips): **roll**\n• **Elevator** (tail): **pitch** (nose up/down)\n• **Rudder** (vertical tail): **yaw** (nose left/right)',
+ 'Drag has two main parts: parasite drag (friction and shape) and induced drag (a by-product of lift).'],
+ k:['Lift, weight, thrust, drag.','Ailerons roll, elevator pitches, rudder yaws.','Too much angle of attack → stall.'],
+ m:['Thinking a stall means the engine stopped. It means the wing lost lift.']},
+ t:[['Lift','Upward aerodynamic force'],['Drag','Force opposing motion through air'],['Angle of attack','Angle between the wing and oncoming air'],['Stall','Sudden loss of lift at too high an angle of attack'],['Aileron','Control surface that rolls the aircraft'],['Rudder','Control surface that yaws the aircraft'],['Elevator','Control surface that pitches the aircraft']],
+ g:[['Rotation and its control','Roll: ailerons','Pitch: elevator','Yaw: rudder']],
+ f:[['A pilot wants to point the nose up. Which control surface moves?','Elevator',[['Rudder','The rudder yaws the nose left or right.'],'Ailerons','Flaps only'],'The elevator controls pitch.'],
+  ['In steady level flight at constant speed, which is true?','Lift equals weight and thrust equals drag.',['Lift is greater than weight.','Thrust is zero.','Drag is greater than thrust.'],'Balanced forces mean no acceleration.']]});
+U('aero_orbits','Rockets and orbits',{teach:{w:'Orbits power GPS, weather forecasting, satellite internet and space exploration.',
+ l:['Rockets work by **Newton’s third law**: hot gas is pushed out the back, and the rocket is pushed forward. They carry their own oxidizer, so they work in the vacuum of space.',
+ 'An orbit is **falling around** Earth: moving sideways fast enough that the ground curves away as fast as you fall. Low Earth orbit (like the ISS, ~400 km up) needs about **7.7 km/s**. Escaping Earth’s gravity entirely needs about **11.2 km/s**.',
+ '**Geostationary** satellites orbit about 35,786 km above the equator, taking 24 hours, so they stay over one spot (used for weather and TV).',
+ '**Kepler’s laws**: orbits are ellipses; planets sweep equal areas in equal times (faster when closer); farther objects take longer to orbit.'],
+ k:['Rockets push gas back to go forward.','Orbit = falling around Earth.','LEO ~7.7 km/s; escape ~11.2 km/s.'],
+ m:['Thinking astronauts float because there is no gravity in orbit. They are in continuous free fall.']},
+ t:[['Orbit','Curved path around a body due to gravity'],['Low Earth orbit','Orbit up to about 2,000 km altitude'],['Geostationary orbit','24-hour orbit above the equator that stays over one spot'],['Escape velocity','Speed needed to escape a body’s gravity'],['Oxidizer','Chemical that lets fuel burn without air'],['Payload','Cargo a rocket carries']],
+ f:[['Why do astronauts on the ISS appear weightless?','They and the station are falling around Earth together.',[['There is no gravity at that altitude','Gravity there is still about 90% as strong as on the ground.'],'The ISS has anti-gravity engines.','Space has no air.'],'Continuous free fall makes them float relative to the station.'],
+  ['Why can rockets work in space where there is no air to push against?','They push exhaust out the back; the exhaust pushes the rocket forward.',['They push against the vacuum.','They use propellers.','Gravity pulls them up.'],'Action–reaction doesn’t need air.']]});
+U('civ_structures','Loads and structural systems',{teach:{w:'Structures must safely carry every load they might face: people, snow, wind and earthquakes.',
+ l:['Loads: **dead loads** (permanent: the structure’s own weight, fixed equipment), **live loads** (moving or changing: people, furniture, vehicles), and **environmental loads** (wind, snow, earthquakes).',
+ 'Load path: roof → beams → columns → foundation → soil. **Beams** span horizontally and bend; **columns** carry compression vertically; **trusses** use triangles, which can’t change shape without changing a side length, so they are very rigid.',
+ 'Foundations spread loads into the ground: shallow (spread footings, slabs) or deep (piles) when surface soil is weak.',
+ 'Codes require a **factor of safety**: structures are designed for loads larger than expected.'],
+ k:['Dead vs. live vs. environmental loads.','Triangles make trusses rigid.','Loads travel down to the foundation.'],
+ m:['Thinking the weight of the building itself is a live load.']},
+ t:[['Dead load','Permanent weight of the structure itself'],['Live load','Changing load such as people and furniture'],['Truss','Framework of triangles'],['Beam','Horizontal member that resists bending'],['Column','Vertical member in compression'],['Foundation','Part that transfers loads into the ground']],
+ g:[['Dead loads','Weight of the concrete floor','Weight of the roof','Built-in plumbing'],['Live loads','A crowd at a concert','Office furniture','Cars in a parking garage']],
+ f:[['Why are trusses made of triangles?','A triangle can’t change shape unless a side changes length, so it is rigid.',['Triangles use less paint.','Squares are illegal.','Triangles are lighter than any shape.'],'Rectangles can rack (lean) into parallelograms; triangles can’t.'],
+  ['Snow piling up on a roof is a…','Environmental load',['Dead load','Point load only','Foundation load'],'Snow, wind and earthquakes are environmental loads.']]});
+U('civ_site','Site planning and sustainable design',{teach:{w:'Good site design makes buildings safer, more efficient and better for communities and the environment.',
+ l:['Site planning considers zoning laws, setbacks, access for vehicles and pedestrians, utilities, and **stormwater** (where rain will go).',
+ '**Passive solar design**: orient large windows toward the equator (south in the Northern Hemisphere) and use overhangs to block high summer sun while letting in low winter sun.',
+ '**LEED** (Leadership in Energy and Environmental Design) rates green buildings on energy, water, materials, indoor air and site.',
+ 'Low-impact strategies: permeable pavement, rain gardens, green roofs, natural daylighting and efficient insulation.'],
+ k:['South-facing windows for passive solar (Northern Hemisphere).','Manage stormwater on site.','LEED rates green buildings.'],
+ m:['Putting large windows on the west side to save energy. They cause overheating in summer afternoons.']},
+ t:[['Zoning','Rules for how land can be used'],['Setback','Required distance from property lines'],['Passive solar design','Using building design to collect and control sunlight'],['LEED','Green building rating system'],['Permeable pavement','Surface that lets rainwater soak through'],['Green roof','Roof covered with plants']],
+ f:[['Why add a roof overhang above south-facing windows?','It blocks high summer sun but lets low winter sun in.',['It blocks all sunlight year-round.','It reduces wind.','It is required for snow.'],'The sun’s angle is higher in summer.'],
+  ['What is a benefit of permeable pavement?','It reduces stormwater runoff.',['It is always cheaper.','It increases runoff.','It never needs maintenance.'],'Water soaks into the ground instead of flooding drains.']]});
+U('mfg_processes','Manufacturing processes',{teach:{w:'Everything you own was made by a manufacturing process chosen for cost, quality and volume.',
+ l:['• **Subtractive**: removing material (CNC milling, lathe turning, drilling)\n• **Additive**: building layer by layer (3D printing)\n• **Forming**: shaping without removing material (casting, forging, bending, injection molding)\n• **Joining**: combining parts (welding, fasteners, adhesives)',
+ '**CNC** (computer numerical control) machines follow programmed coordinates, often written in **G-code**.',
+ '3D printing is great for prototypes and custom parts; injection molding is slow to set up but extremely cheap per part at high volume.',
+ '**Quality control** checks parts against specifications and tolerances. Lean manufacturing reduces waste.'],
+ k:['Subtractive, additive, forming, joining.','CNC runs on G-code.','Choose processes by volume and cost.'],
+ m:['Thinking 3D printing is always the cheapest. For thousands of parts, molding usually wins.']},
+ t:[['Subtractive manufacturing','Removing material to make a shape'],['Additive manufacturing','Building parts layer by layer'],['CNC','Computer-controlled machining'],['G-code','Programming language for CNC machines'],['Injection molding','Forcing molten plastic into a mold'],['Quality control','Checking that products meet specifications']],
+ g:[['Subtractive','Milling','Drilling','Lathe turning'],['Additive','3D printing'],['Forming','Casting','Forging','Injection molding']],
+ f:[['A company needs 100,000 identical plastic bottle caps. Which process is most practical?','Injection molding',[['3D printing each cap','3D printing is too slow and costly per part at this volume.'],'Hand carving','CNC milling each cap'],'High setup cost, but very low cost per part.']]});
+U('mfg_robotics','Robotics and automation',{teach:{w:'Robots weld cars, pack orders, assist surgeons and explore other planets.',
+ l:['A robot **senses** (sensors), **decides** (controller/program) and **acts** (actuators).',
+ 'Sensors: touch/limit switches, ultrasonic distance, light, encoders (measure rotation). Actuators: motors (DC, servo, stepper), pneumatic and hydraulic cylinders.',
+ 'The **end effector** is the tool at the end of a robot arm (gripper, welder, suction cup). **Degrees of freedom** count independent ways it can move.',
+ 'Control: **open-loop** runs without feedback; **closed-loop** uses sensor feedback to correct (like a thermostat). Safety: guarding, emergency stops, and keeping people out of the work envelope.'],
+ k:['Sense → decide → act.','End effector = the robot’s tool.','Closed-loop uses feedback.'],
+ m:['Calling a motor a sensor.']},
+ t:[['Actuator','Device that creates motion'],['Sensor','Device that measures a condition'],['End effector','Tool at the end of a robot arm'],['Degrees of freedom','Number of independent motions'],['Closed-loop control','Control that uses sensor feedback'],['Servo motor','Motor that moves to a precise position']],
+ g:[['Sensors','Ultrasonic distance sensor','Limit switch','Encoder'],['Actuators','Servo motor','Pneumatic cylinder','Stepper motor']],
+ f:[['A robot uses an encoder to stop exactly at a set position. This is…','Closed-loop control',[['Open-loop control','Open-loop doesn’t use feedback from sensors.'],'Manual control','Additive manufacturing'],'Feedback lets the controller correct its motion.']]});
+U('sus_systems','Water, food and energy systems',{teach:{w:'Engineers design the systems that provide clean water, enough food and clean energy for billions of people.',
+ l:['Drinking water treatment: **coagulation** (chemicals clump particles) → **sedimentation** (clumps settle) → **filtration** → **disinfection** (chlorine or UV) → storage.',
+ 'Food systems: drip irrigation saves water; **hydroponics** grows plants in nutrient water without soil; **vertical farming** stacks crops indoors. Reducing food waste is one of the most effective sustainability actions.',
+ 'Clean energy engineering: solar panels, wind turbines, batteries for storage, and smart grids. **Energy efficiency** (LED lighting, insulation, heat pumps) is often the cheapest “source” of energy.',
+ '**Life cycle assessment** measures a product’s environmental impact from raw materials to disposal.'],
+ k:['Coagulate → settle → filter → disinfect.','Efficiency is often the cheapest energy.','Life cycle assessment covers cradle to grave.'],
+ m:['Thinking filtering alone makes water safe. It also needs disinfection.']},
+ t:[['Coagulation','Adding chemicals so small particles clump together'],['Sedimentation','Letting particles settle out of water'],['Hydroponics','Growing plants without soil in nutrient water'],['Life cycle assessment','Measuring environmental impact across a product’s life'],['Smart grid','Electric grid that uses digital communication to balance supply and demand'],['Heat pump','Device that moves heat instead of generating it']],
+ s:[['Drinking water treatment','Coagulation','Sedimentation','Filtration','Disinfection','Storage and distribution']],
+ f:[['Why is chlorine or UV used at the end of water treatment?','To kill disease-causing microorganisms',['To add flavor','To remove salt','To make water clear'],'Disinfection targets pathogens that filtration may miss.']]});
+U('sus_energy','Designing for energy efficiency',{teach:{w:'Saving energy cuts costs and emissions at the same time.',
+ l:['Energy is measured in **kilowatt-hours (kWh)**: a 1,000 W device running for 1 hour uses 1 kWh.\n= energy (kWh) = power (kW) × time (h)',
+ 'Example: a 10 W LED on for 5 hours a day for 30 days uses 10 × 5 × 30 = 1,500 Wh = 1.5 kWh. An incandescent bulb giving similar light uses about 60 W: 9 kWh.',
+ 'Cost = kWh × price per kWh.',
+ 'Payback period = upfront cost ÷ yearly savings.'],
+ k:['kWh = kW × hours.','Divide watts by 1,000 to get kW.','Payback = cost ÷ annual savings.'],
+ m:['Mixing watts (power) and watt-hours (energy).']},
+ t:[['Kilowatt-hour','Energy used by 1,000 watts for one hour'],['Watt','Unit of power (joules per second)'],['Payback period','Time for savings to cover an upfront cost'],['Efficiency','Useful output divided by input']],
+ f:[['A 2,000 W heater runs for 3 hours. How much energy does it use?','6 kWh',[['6,000 kWh','Convert watts to kilowatts first: 2,000 W = 2 kW.'],'0.6 kWh','5 kWh'],'2 kW × 3 h = 6 kWh.'],
+  ['Solar panels cost $9,000 and save $1,200 a year. What is the payback period?','7.5 years',['10 years','12 years','5 years'],'9,000 ÷ 1,200 = 7.5.']]});
+U('cap_plan','Planning a capstone project',{teach:{w:'A capstone brings every engineering skill together to solve a real problem for real people.',
+ l:['Start with **empathy**: interview stakeholders and users to understand the real need. Write a clear **problem statement** and a **design brief** with criteria and constraints.',
+ 'Research existing solutions and **patents** so you build on, not repeat, what exists. Cite your sources.',
+ 'Plan with a **Gantt chart** (tasks over time) and assign roles. Keep an **engineering notebook**: dated, detailed, never erased (cross out instead), because it documents your process.',
+ 'Test against your criteria with measurable data, and iterate.'],
+ k:['Start with the user’s real need.','Research existing solutions and patents.','Document everything in a dated notebook.'],
+ m:['Designing for yourself instead of for the people who have the problem.']},
+ t:[['Stakeholder','Person affected by or interested in the project'],['Gantt chart','Bar chart showing a project schedule'],['Engineering notebook','Dated record of the design process'],['Patent','Legal protection for an invention'],['Problem statement','Clear description of the need being solved']],
+ s:[['Capstone project flow','Interview users','Write the problem statement','Research existing solutions','Develop and choose a design','Prototype and test','Present results']],
+ f:[['Why should engineering notebook mistakes be crossed out rather than erased?','To keep a complete, honest record of the process',['Erasers damage paper.','It saves time.','Crossed-out work earns points.'],'Notebooks can prove when ideas happened and show how decisions were made.']]});
+U('cap_present','Testing and presenting results',{teach:{w:'Even a great solution fails if you can’t show that it works and explain why it matters.',
+ l:['Testing: define measurable success criteria first, run repeated trials, record data in tables, and graph results. Compare against your criteria honestly, including failures.',
+ 'Presentations: start with the **problem and user**, then your solution, evidence from testing, what you’d improve, and a clear conclusion. Show, don’t just tell: use a prototype or a demo.',
+ 'Graphs: label axes with units, choose the right type (line for change over time, bar for comparing categories), and give a clear title.'],
+ k:['Measurable criteria, repeated trials.','Problem → solution → evidence → next steps.','Label axes with units.'],
+ m:['Hiding test failures instead of explaining what you learned.']},
+ t:[['Trial','One run of a test'],['Success criteria','Measurable targets a solution must meet'],['Line graph','Shows change over time'],['Bar graph','Compares categories']],
+ f:[['You want to show how a prototype’s battery drained over 10 hours. Which graph fits best?','Line graph',['Pie chart','Bar graph of names','Pictograph'],'Line graphs show change over time.']]});
+
+COURSE('Engineering Design',{intro:'Engineering design is how engineers turn problems into solutions. You’ll practice the design process, technical sketching and CAD, and the math of scale and measurement.',units:['eng_process','eng_sketch','scale','prefixes','area']});
+COURSE('Principles of Engineering',{intro:'Principles of Engineering covers the core ideas behind machines and structures: mechanisms, energy, materials, statics and circuits.',units:['lever','gears','poe_energy','workpower','poe_materials','stress','ohm']});
+COURSE('Digital Electronics',{intro:'Digital electronics is how computers think. You’ll learn components and circuits, number systems, logic gates and Boolean algebra.',units:['de_components','ohm','resistors','binary','hex','gates','de_boolean']});
+COURSE('Computer Science',{intro:'Computer science is problem solving with computation. You’ll learn algorithms, data, programming and how the internet works.',units:['cs_algo','code_trace','binary','gates','cs_internet']});
+COURSE('Cybersecurity',{intro:'Cybersecurity protects people, data and systems. You’ll learn common threats, how to defend against them, and the math behind encryption.',units:['cy_threats','cy_defense','caesar','binary','subnet']});
+COURSE('Networking',{intro:'Networking explains how devices connect and communicate, from home Wi-Fi to the global internet.',units:['net_osi','net_devices','binary','hex','subnet']});
+COURSE('Aerospace Engineering',{intro:'Aerospace engineering covers flight in the atmosphere and beyond: lift and control, propulsion, and orbits.',units:['aero_flight','newton','twr','energy','aero_orbits']});
+COURSE('Civil Engineering & Architecture',{intro:'Civil engineering and architecture design the buildings and infrastructure we live in. You’ll study loads, structures, plans and sustainable sites.',units:['civ_structures','stress','scale','area','civ_site']});
+COURSE('Manufacturing & Robotics',{intro:'Manufacturing and robotics turn designs into products. You’ll learn processes, precision measurement, mechanisms and automation.',units:['mfg_processes','prefixes','scale','gears','mfg_robotics']});
+COURSE('Environmental Sustainability',{intro:'Environmental sustainability applies engineering to clean water, food and energy for a growing world.',units:['sus_systems','energy_src','sus_energy','percent']});
+COURSE('Engineering Capstone',{intro:'The capstone is where you plan, design, test and present a solution to a real problem, using every skill you’ve learned.',units:['cap_plan','scale','percent','cap_present']});
+
+/* New units: MEDICAL / BIOMEDICAL. Educational content, not medical advice or certification. */
+U('bms_disease','Infectious disease and immunity',{teach:{w:'Understanding pathogens and the immune system explains how diseases spread and how vaccines and medicines work.',
+ l:['**Pathogens** cause disease: **bacteria** (living cells; many treatable with antibiotics), **viruses** (not cells; must infect a host cell to reproduce; antibiotics don’t work on them), **fungi**, and **parasites**.',
+ 'Transmission: direct contact, droplets and airborne particles, contaminated food or water, and vectors (mosquitoes, ticks).',
+ '**Innate immunity** is fast and general: skin, mucus, fever, inflammation, white blood cells that engulf invaders (phagocytes).',
+ '**Adaptive immunity** is specific and has **memory**: **B cells** make antibodies that tag a particular antigen; **helper T cells** coordinate the response; **cytotoxic T cells** kill infected cells. Memory cells make the second response faster and stronger, which is why vaccines work.'],
+ k:['Antibiotics treat bacteria, not viruses.','Innate = fast and general; adaptive = specific with memory.','Antibodies bind specific antigens.'],
+ m:['Taking antibiotics for a cold or the flu. They are caused by viruses.']},
+ t:[['Pathogen','Organism or agent that causes disease'],['Antigen','Molecule the immune system recognizes as foreign'],['Antibody','Protein made by B cells that binds a specific antigen'],['Vector','Organism that transmits a pathogen, like a mosquito'],['Inflammation','Redness, heat and swelling that bring immune cells to an area'],['Memory cell','Long-lived immune cell that remembers a pathogen'],['Phagocyte','White blood cell that engulfs invaders']],
+ g:[['Caused by bacteria','Strep throat','Tuberculosis','Lyme disease'],['Caused by viruses','Common cold','Influenza','Measles']],
+ f:[['Why won’t antibiotics cure the flu?','The flu is caused by a virus, and antibiotics target bacteria.',['The flu is too mild.','Antibiotics only work on fungi.','The flu has no antigens.'],'Antibiotics attack bacterial structures that viruses don’t have.'],
+  ['Why is the second exposure to a pathogen usually milder?','Memory cells produce a faster, stronger response.',['The pathogen gets weaker every time.','Antibodies never leave the body.','Fever stops working.'],'Adaptive immunity remembers.']]});
+U('bms_diagnosis','Diagnosis and medical testing',{teach:{w:'Diagnosis turns symptoms and test results into a decision about care. Understanding tests helps you interpret results wisely.',
+ l:['**Signs** are objective and measurable (fever, rash, blood pressure). **Symptoms** are what the patient reports (pain, nausea).',
+ 'Common tools: blood tests (complete blood count, glucose), urinalysis, imaging (X-ray for bone, CT for detailed cross-sections, MRI for soft tissue, ultrasound), and ECG/EKG for heart rhythm.',
+ '**Sensitivity**: how well a test catches people who have the disease (few false negatives). **Specificity**: how well it clears people who don’t (few false positives). No test is perfect.',
+ 'A **false positive** says disease is present when it isn’t; a **false negative** misses real disease. Screening tests are often followed by more specific confirmatory tests.'],
+ k:['Signs are measured; symptoms are reported.','Sensitivity catches cases; specificity avoids false alarms.','Confirm positive screening results.'],
+ m:['Thinking a positive screening test always means disease.']},
+ t:[['Sign','Objective evidence of disease that can be measured'],['Symptom','What a patient feels and reports'],['Sensitivity','Ability of a test to correctly identify people with a disease'],['Specificity','Ability of a test to correctly identify people without a disease'],['False positive','Test says disease is present when it isn’t'],['MRI','Imaging using magnets and radio waves; good for soft tissue'],['ECG','Recording of the heart’s electrical activity']],
+ g:[['Signs','Temperature of 101 °F','Rash','High blood pressure'],['Symptoms','Headache','Nausea','Feeling tired']],
+ f:[['A test misses many people who actually have a disease. What is low?','Sensitivity',[['Specificity','Low specificity causes false positives, not missed cases.'],'Prevalence','Accuracy of the scale'],'Missed cases are false negatives, which means low sensitivity.'],
+  ['Which imaging method is best for viewing soft tissue like the brain without radiation?','MRI',[['X-ray','X-rays are best for bone and use ionizing radiation.'],'ECG','Urinalysis'],'MRI uses magnets and radio waves.']]});
+U('mi_vaccines','Vaccines and public health',{teach:{w:'Vaccines are among the most effective public health tools in history; they eradicated smallpox and nearly eliminated polio.',
+ l:['A vaccine trains adaptive immunity by showing it an antigen **without causing the disease**, so memory cells are ready for the real pathogen.',
+ 'Types: live attenuated (weakened, e.g., MMR), inactivated (killed, e.g., some polio vaccines), subunit/protein, toxoid (tetanus), viral vector, and **mRNA** vaccines (deliver instructions for cells to make a harmless antigen; the mRNA breaks down and doesn’t change your DNA).',
+ '**Herd (community) immunity**: when enough people are immune, spread slows, protecting people who can’t be vaccinated (infants, some immunocompromised people).',
+ 'Vaccines go through laboratory testing, three phases of clinical trials, regulatory review, and ongoing safety monitoring.'],
+ k:['Vaccines create memory without the disease.','mRNA doesn’t alter your DNA.','Herd immunity protects the vulnerable.'],
+ m:['Thinking mRNA vaccines change your genes. mRNA never enters the nucleus where DNA is kept.']},
+ t:[['Vaccine','Preparation that trains the immune system against a pathogen'],['Herd immunity','Protection when enough of a population is immune'],['Attenuated','Weakened'],['Booster','Extra dose that strengthens immunity'],['Clinical trial','Research study testing a treatment in people'],['Eradication','Complete global elimination of a disease']],
+ s:[['Stages of vaccine development','Laboratory and animal research','Phase 1 trial: safety in a small group','Phase 2 trial: dosing and immune response','Phase 3 trial: effectiveness in thousands','Regulatory review and approval','Ongoing safety monitoring']],
+ f:[['Why does vaccinating most of a community protect a newborn who is too young to be vaccinated?','Herd immunity limits how much the disease can spread.',['Newborns absorb vaccines from the air.','Vaccines kill all germs in the area.','Newborns can’t get sick.'],'Fewer infected people means fewer chances to reach the baby.'],
+  ['What does an mRNA vaccine deliver to cells?','Instructions to make a harmless piece of the virus’s protein',['A live, full-strength virus','New DNA that replaces your genes','Antibiotics'],'Cells read the mRNA, make the antigen, and the mRNA breaks down.']]});
+U('mi_cancer','Cancer and its treatment',{teach:{w:'In the U.S., about 2 in 5 people will be diagnosed with cancer during their lifetime (American Cancer Society). Understanding it helps with prevention and treatment decisions.',
+ l:['Cancer is **uncontrolled cell division** caused by mutations in genes that control the cell cycle: **oncogenes** (accelerators stuck “on”) and **tumor suppressor genes** (brakes that fail, such as p53).',
+ 'A **benign** tumor stays in place; a **malignant** tumor invades nearby tissue and can **metastasize** (spread through blood or lymph).',
+ 'Risk factors: tobacco, UV exposure, some viruses (HPV, which a vaccine helps prevent), heavy alcohol use, family history, and age.',
+ 'Treatments: surgery, **chemotherapy** (drugs targeting dividing cells), **radiation**, **immunotherapy** (helping the immune system recognize cancer), and targeted therapies.'],
+ k:['Cancer = uncontrolled division from mutations.','Malignant tumors can metastasize.','Many cancers are preventable or caught early by screening.'],
+ m:['Thinking every tumor is cancer. Benign tumors are not cancerous.']},
+ t:[['Oncogene','Mutated gene that promotes uncontrolled growth'],['Tumor suppressor gene','Gene that normally slows cell division'],['Benign','Tumor that does not invade or spread'],['Malignant','Cancerous tumor that can invade and spread'],['Metastasis','Spread of cancer to distant parts of the body'],['Immunotherapy','Treatment that helps the immune system fight cancer']],
+ g:[['Cancer treatments','Chemotherapy','Radiation therapy','Immunotherapy'],['Prevention strategies','Wearing sunscreen','Not smoking','HPV vaccination']],
+ f:[['Why does chemotherapy often cause hair loss?','It targets rapidly dividing cells, including hair follicle cells.',['It bleaches hair.','It removes the skin.','It only affects hair.'],'Many chemo drugs attack all fast-dividing cells.'],
+  ['What makes a tumor malignant?','It can invade nearby tissue and spread.',['It is large.','It is painful.','It grows slowly.'],'Invasion and metastasis define malignancy.']]});
+U('mi_genetics','Genetic testing and therapy',{teach:{w:'Genetic tests can guide treatment, family planning and prevention, but they also raise questions about privacy and choice.',
+ l:['**Carrier testing** checks whether a person carries one copy of a recessive allele (like cystic fibrosis). **Diagnostic testing** confirms a suspected genetic condition. **Predictive testing** estimates risk (like BRCA1/2 variants and breast cancer).',
+ '**Karyotypes** show chromosomes; they reveal conditions like trisomy 21 (Down syndrome, an extra chromosome 21).',
+ '**Pharmacogenomics** uses genes to choose medicines and doses that work best for a person.',
+ '**Genetic counselors** help people understand results. In the U.S., GINA (2008) bans genetic discrimination in health insurance and employment, but not in life insurance.'],
+ k:['Carrier, diagnostic and predictive tests answer different questions.','Karyotypes show chromosome number.','Genetic counselors explain results.'],
+ m:['Thinking a predictive test result means certainty. It usually means increased risk.']},
+ t:[['Karyotype','Picture of a person’s chromosomes'],['Carrier','Person with one copy of a recessive allele who usually has no symptoms'],['Trisomy','Having three copies of a chromosome'],['Pharmacogenomics','Using genetics to tailor medications'],['Genetic counselor','Professional who explains genetic risks and test results'],['Gene therapy','Treating disease by adding, fixing or silencing genes']],
+ f:[['Two carriers of cystic fibrosis (Cc × Cc) have a child. What is the chance the child has CF?','1/4',[['1/2','1/2 is the chance the child is a carrier (Cc).'],'0','1'],'Only cc (1 of 4 boxes) has the condition.'],
+  ['What does a karyotype showing three copies of chromosome 21 indicate?','Down syndrome (trisomy 21)',['Cystic fibrosis','Sickle cell disease','A normal karyotype'],'Trisomy 21 is an extra chromosome 21.']]});
+U('bi_design','Designing health experiments',{teach:{w:'Well-designed studies are how medicine learns what really works.',
+ l:['The gold standard is the **randomized controlled trial (RCT)**: participants are randomly assigned to a treatment or control group, so groups are similar except for the treatment.',
+ 'A **placebo** (inactive treatment) controls for the **placebo effect**. In a **double-blind** study, neither participants nor researchers know who gets what, which prevents bias.',
+ 'Variables: independent (what you change), dependent (what you measure), controlled (kept the same). Larger samples give more reliable results.',
+ '**Correlation is not causation**: observational studies can find links, but confounding variables may explain them. Studies also need ethical approval and **informed consent**.'],
+ k:['Random assignment + control group.','Double-blind prevents bias.','Correlation ≠ causation.'],
+ m:['Concluding that ice cream causes sunburn because both rise in summer.']},
+ t:[['Placebo','Inactive treatment given to a control group'],['Double-blind','Neither participants nor researchers know group assignments'],['Randomized controlled trial','Study with random assignment to treatment and control groups'],['Confounding variable','Hidden factor that affects both variables'],['Sample size','Number of participants in a study'],['Informed consent','Agreement after understanding risks and benefits']],
+ s:[['Steps of a clinical study','Ask a question and form a hypothesis','Get ethical approval','Recruit participants with informed consent','Randomly assign groups','Give treatment or placebo (double-blind)','Analyze results']],
+ f:[['Why give the control group a placebo instead of nothing?','To account for improvements caused by expecting treatment',['To save money','So researchers know who is who','Placebos are a cure'],'The placebo effect can be real; the treatment must beat it.'],
+  ['People who carry lighters get lung cancer more often. Why can’t we conclude lighters cause cancer?','A confounding variable, smoking, explains both.',['Lighters are always safe.','The sample was too large.','Cancer is random.'],'Correlation is not causation.']]});
+U('bi_health','Public health and epidemiology',{teach:{w:'Epidemiology tracks diseases across populations to stop outbreaks and improve health for everyone.',
+ l:['**Incidence**: new cases in a period. **Prevalence**: all existing cases at one time.',
+ 'An **outbreak** is more cases than expected in one area; an **epidemic** is a larger regional spread; a **pandemic** spreads across countries and continents. **Endemic** means regularly present in an area.',
+ 'Epidemiologists ask who, what, when, where and how, use **contact tracing**, and trace outbreaks to a source (like John Snow’s 1854 cholera map of a London water pump).',
+ 'Public health interventions: clean water and sanitation, vaccination, food safety rules, seat belts, smoke-free laws, health education.'],
+ k:['Incidence = new; prevalence = all existing.','Outbreak → epidemic → pandemic.','John Snow mapped cholera to a pump.'],
+ m:['Mixing up incidence and prevalence.']},
+ t:[['Incidence','Number of new cases in a time period'],['Prevalence','Total cases existing at one time'],['Epidemic','Disease spreading widely in a region'],['Pandemic','Epidemic spreading across many countries'],['Endemic','Regularly present in an area'],['Contact tracing','Finding people exposed to an infected person']],
+ f:[['A town records 50 new flu cases this week. This number is the…','Incidence',[['Prevalence','Prevalence counts all current cases, not just new ones.'],'Mortality','Endemic rate'],'New cases in a period = incidence.'],
+  ['How did John Snow identify the source of the 1854 London cholera outbreak?','He mapped cases and found they clustered around one water pump.',['He used a microscope to see the virus.','He vaccinated everyone.','He tested the air.'],'His map is a founding example of epidemiology.']]});
+U('hc_careers','Healthcare careers and teams',{teach:{w:'Healthcare needs many kinds of professionals working together, with many paths that start in high school.',
+ l:['Examples: **physicians** (MD/DO; diagnose and treat), **physician assistants** and **nurse practitioners**, **registered nurses**, **pharmacists**, **physical and occupational therapists**, **EMTs and paramedics**, **medical lab scientists**, **radiologic technologists**, and **medical assistants**.',
+ 'Teams are **interdisciplinary**: each member brings a specialty, and clear communication prevents errors.',
+ 'Training varies from certificates (EMT, certified nursing assistant) to doctoral degrees (MD, PharmD, DPT).',
+ 'Soft skills matter as much as science: empathy, communication, teamwork, cultural humility and ethics.'],
+ k:['Many roles, many training paths.','Teams are interdisciplinary.','Communication prevents errors.'],
+ m:['Thinking doctors are the only clinicians who diagnose or treat.']},
+ t:[['Physical therapist','Helps patients restore movement and function'],['Occupational therapist','Helps patients do daily activities'],['Pharmacist','Dispenses medicines and advises on their use'],['Paramedic','Provides advanced emergency care outside the hospital'],['Radiologic technologist','Performs imaging such as X-rays'],['Medical lab scientist','Analyzes blood and tissue samples']],
+ f:[['A patient recovering from knee surgery needs exercises to walk normally again. Which professional helps most?','Physical therapist',[['Occupational therapist','OTs focus on daily tasks like dressing; walking and movement is PT.'],'Pharmacist','Radiologic technologist'],'PTs restore movement and strength.']]});
+U('hc_ethics','Medical ethics, privacy and communication',{teach:{w:'Ethics and privacy protect patients’ trust, and the law requires them.',
+ l:['Four principles of medical ethics:\n• **Autonomy**: respect patients’ right to make their own decisions\n• **Beneficence**: act in the patient’s best interest\n• **Nonmaleficence**: do no harm\n• **Justice**: treat people fairly',
+ '**Informed consent** means the patient understands the risks, benefits and alternatives before agreeing.',
+ '**HIPAA** (1996) protects the privacy of health information in the U.S. Share patient information only with those who need it for care, never on social media or in public places.',
+ 'Communication: use plain language, **teach-back** (ask patients to explain in their own words), and professional interpreters when needed.'],
+ k:['Autonomy, beneficence, nonmaleficence, justice.','Informed consent before procedures.','HIPAA protects health information.'],
+ m:['Discussing a patient in an elevator or posting about them online, even without names.']},
+ t:[['Autonomy','Patient’s right to make their own decisions'],['Beneficence','Acting in the patient’s best interest'],['Nonmaleficence','Avoiding harm'],['Justice','Fair and equal treatment'],['HIPAA','U.S. law protecting health information privacy'],['Teach-back','Patient explains information back to check understanding']],
+ f:[['A patient refuses a recommended surgery after hearing the risks. Respecting this follows which principle?','Autonomy',[['Beneficence','Beneficence is about acting in their best interest; respecting their choice is autonomy.'],'Justice','Nonmaleficence'],'Competent adults may refuse treatment.'],
+  ['A student volunteer posts a photo from the hospital that shows a patient’s chart in the background. What is the problem?','It may violate patient privacy (HIPAA).',['Nothing, if the patient isn’t named.','Only the lighting.','Photos improve care.'],'Any identifiable health information must be protected.']]});
+U('hc_vitals','Taking vital signs',{teach:{w:'Vital signs are the first data collected in almost every patient encounter.',
+ l:['The main vital signs: **temperature, pulse, respiratory rate and blood pressure**. Many settings add **oxygen saturation** and **pain**.',
+ 'Normal adult ranges (at rest):\n• Pulse: 60–100 beats/min\n• Respirations: 12–20 breaths/min\n• Blood pressure: under 120/80 mm Hg\n• Oxygen saturation (SpO₂): about 95–100%\n• Temperature: about 97–99 °F (36.1–37.2 °C)',
+ 'Count respirations without telling the patient (people change their breathing when watched); a common method is to keep fingers on the pulse while watching the chest.',
+ 'Always wash hands, identify the patient, explain what you’re doing, and record accurately.'],
+ k:['Know the normal adult ranges.','Count breathing discreetly.','Wash hands and identify the patient first.'],
+ m:['Telling the patient you are counting their breaths, which changes the rate.']},
+ t:[['Respiratory rate','Breaths per minute'],['Oxygen saturation','Percent of hemoglobin carrying oxygen'],['Pulse oximeter','Clip device that measures oxygen saturation'],['Sphygmomanometer','Blood pressure cuff'],['Afebrile','Without fever'],['Apnea','Temporary absence of breathing']],
+ f:[['What is a normal resting respiratory rate for an adult?','12–20 breaths per minute',[['30–40 breaths per minute','That is fast for an adult at rest.'],'4–8 breaths per minute','60–100 breaths per minute'],'60–100 is the normal pulse, not breathing rate.'],
+  ['A pulse oximeter reads 97%. This is…','Within the normal range',['Dangerously low','Too high','A blood pressure reading'],'About 95–100% is normal for most healthy people.']]});
+U('sm_injuries','Sports injuries',{teach:{w:'Recognizing common sports injuries helps athletes get the right care and avoid making injuries worse.',
+ l:['A **sprain** stretches or tears a **ligament** (an ankle roll). A **strain** stretches or tears a **muscle or tendon** (a pulled hamstring). A **fracture** is a broken bone. A **dislocation** forces a bone out of its joint.',
+ 'Overuse injuries: tendinitis, stress fractures, shin splints.',
+ 'Acute soft-tissue care often follows **RICE** (rest, ice, compression, elevation) for the first day or two, with medical evaluation for severe pain, deformity or inability to bear weight.',
+ '**Concussion** is a brain injury. Signs: headache, confusion, dizziness, memory problems, sensitivity to light. An athlete with a suspected concussion must be **removed from play** (“when in doubt, sit them out”) and only return after evaluation and a gradual return-to-play plan.'],
+ k:['Sprain = ligament; strain = muscle or tendon.','RICE for minor soft-tissue injuries.','Suspected concussion → out of play.'],
+ m:['Letting an athlete return to the game the same day after concussion symptoms.']},
+ t:[['Sprain','Stretched or torn ligament'],['Strain','Stretched or torn muscle or tendon'],['Concussion','Brain injury caused by a blow or jolt'],['Tendinitis','Inflammation of a tendon'],['Dislocation','Bone forced out of its normal joint position'],['ACL','Ligament inside the knee that is often torn in sports']],
+ g:[['Signs of a possible concussion','Confusion','Headache after a hit','Sensitivity to light'],['Typical of a sprained ankle','Swelling around the ankle','Pain when bearing weight','Bruising after rolling the ankle']],
+ f:[['A soccer player seems confused after heading the ball. What should happen?','Remove the player from the game for evaluation.',['Let them keep playing if they want.','Give them water and send them back in.','Wait until halftime to decide.'],'Suspected concussions require removal from play.'],
+  ['A pulled hamstring muscle is a…','Strain',[['Sprain','Sprains involve ligaments, not muscles.'],'Fracture','Dislocation'],'Muscle or tendon injury = strain.']]});
+U('sm_training','Conditioning and rehabilitation',{teach:{w:'Smart training prevents injuries and builds performance; good rehab gets athletes back safely.',
+ l:['The **FITT** principle sets training: **F**requency, **I**ntensity, **T**ime, **T**ype. **Progressive overload** increases demand gradually.',
+ 'A good session has a **warm-up** (raises temperature and heart rate; dynamic stretches), the workout, and a **cool-down**.',
+ 'Heart rate zones use an estimated maximum heart rate (a common rough estimate is 220 − age). Moderate exercise is roughly 50–70% of maximum; vigorous is about 70–85%.',
+ 'Rehabilitation phases: control pain and swelling → restore range of motion → rebuild strength → sport-specific skills → return to play. Hydration and sleep are part of training.'],
+ k:['FITT and progressive overload.','Warm up and cool down.','Rehab progresses step by step.'],
+ m:['Increasing training load too quickly, which raises injury risk.']},
+ t:[['Progressive overload','Gradually increasing training demands'],['FITT principle','Frequency, intensity, time and type'],['Dynamic stretching','Stretching through movement'],['Range of motion','How far a joint can move'],['Cool-down','Light activity after exercise to recover']],
+ f:[['Using 220 − age, what is the estimated maximum heart rate of a 16-year-old?','204 beats per minute',[['236 beats per minute','Subtract age from 220; don’t add it.'],'184 beats per minute','220 beats per minute'],'220 − 16 = 204 (a rough estimate only).']]});
+U('emr_scene','Scene safety and patient assessment',{teach:{w:'In an emergency, a calm, systematic approach saves lives, starting with your own safety.',
+ l:['First, **scene safety**: traffic, fire, electricity, violence, hazardous materials. If it isn’t safe, don’t enter; call 911. Use gloves and other protective equipment.',
+ 'Check responsiveness (“Are you okay?”) and call for help. For an unresponsive person who isn’t breathing normally, start CPR and get an AED.',
+ 'Primary assessment for life threats: **airway, breathing, circulation** (including severe bleeding).',
+ 'Secondary assessment: ask about the problem with **SAMPLE**: **S**igns and symptoms, **A**llergies, **M**edications, **P**ast medical history, **L**ast oral intake, **E**vents leading up to it.',
+ 'Learning material only. Take a certified first aid or EMR course for hands-on training.'],
+ k:['Scene safety first.','Airway, breathing, circulation.','SAMPLE history.'],
+ m:['Rushing into an unsafe scene and becoming a second patient.']},
+ t:[['Scene size-up','Checking for hazards before approaching'],['PPE','Personal protective equipment such as gloves'],['Primary assessment','Quick check for life threats'],['SAMPLE','Signs/symptoms, allergies, medications, past history, last intake, events'],['AED','Automated external defibrillator'],['Responsiveness','Whether a person reacts to voice or touch']],
+ s:[['Approaching an emergency','Check that the scene is safe','Put on gloves','Check responsiveness','Call 911 or send someone','Check airway, breathing and circulation']],
+ f:[['You arrive at a car crash and see a downed power line on the car. What do you do?','Stay back, keep others away and call 911.',['Open the car door quickly.','Move the line with a stick.','Start CPR through the window.'],'Never enter an unsafe scene.'],
+  ['In SAMPLE, what does the “A” stand for?','Allergies',['Airway','Age','Aspirin'],'Signs/symptoms, Allergies, Medications, Past history, Last intake, Events.']]});
+U('emr_care','Bleeding, shock and common emergencies',{teach:{w:'Knowing what to do in the first minutes, before help arrives, can save a life.',
+ l:['**Severe bleeding**: apply firm, direct pressure with a clean cloth or gauze and keep pressing. For life-threatening bleeding from an arm or leg, a **tourniquet** goes 2–3 inches above the wound (not on a joint) and is tightened until bleeding stops (from “Stop the Bleed” training).',
+ '**Shock** (poor blood flow) signs: pale, cool, clammy skin; fast, weak pulse; fast breathing; confusion. Call 911, keep the person lying down and warm.',
+ '**Stroke**: think **F.A.S.T.**: **F**ace drooping, **A**rm weakness, **S**peech difficulty, **T**ime to call 911. Note when symptoms started.',
+ '**Choking** (adult who can’t cough, speak or breathe): give abdominal thrusts (some programs teach back blows and abdominal thrusts). If the person becomes unresponsive, call 911 and start CPR.',
+ '**Severe allergic reaction (anaphylaxis)**: help the person use their epinephrine auto-injector (outer thigh) and call 911.'],
+ k:['Direct pressure for bleeding.','F.A.S.T. for stroke.','Epinephrine and 911 for anaphylaxis.'],
+ m:['Removing a blood-soaked bandage. Add more on top and keep pressure.','Waiting to see if stroke symptoms go away.']},
+ t:[['Tourniquet','Band tightened above a wound to stop limb bleeding'],['Shock','Life-threatening lack of blood flow to tissues'],['Anaphylaxis','Severe, life-threatening allergic reaction'],['Epinephrine','Medication that treats anaphylaxis'],['F.A.S.T.','Face, Arm, Speech, Time: stroke warning signs'],['Abdominal thrusts','Quick inward-upward pushes to clear a blocked airway']],
+ s:[['F.A.S.T. stroke check','Face: ask them to smile; look for drooping','Arm: ask them to raise both arms; look for drifting','Speech: ask them to repeat a phrase; listen for slurring','Time: call 911 and note when symptoms started']],
+ f:[['Blood soaks through the gauze you are pressing on a wound. What should you do?','Add more gauze on top and keep pressing.',[['Remove the soaked gauze and replace it','Removing it can disturb clotting.'],'Stop pressing to check the wound.','Rinse it with cold water.'],'Keep continuous pressure.'],
+  ['Someone suddenly has one side of their face drooping and slurred speech. What do you do?','Call 911 immediately and note the time symptoms began.',['Let them rest and check later.','Give them food.','Drive them home.'],'Stroke treatment is time-critical.']]});
+U('nur_process','The nursing process',{teach:{w:'Nurses use a structured process to plan and deliver safe, individualized care.',
+ l:['**ADPIE**:\n• **Assessment**: collect data (vital signs, history, observations)\n• **Diagnosis**: identify the patient’s problems and needs (nursing diagnoses)\n• **Planning**: set measurable goals and choose interventions\n• **Implementation**: carry out the care\n• **Evaluation**: check if goals were met; revise the plan',
+ 'Goals should be **SMART**: specific, measurable, achievable, relevant, time-bound (“The patient will walk 50 feet with assistance by Friday”).',
+ 'Prioritize with **ABC** (airway, breathing, circulation) and Maslow’s hierarchy: physiological needs first.',
+ 'Documentation follows the rule: **if it wasn’t documented, it wasn’t done**. Charting is factual, timely and objective.'],
+ k:['Assessment, Diagnosis, Planning, Implementation, Evaluation.','SMART goals.','ABCs come first.'],
+ m:['Writing vague goals like “patient will feel better.”']},
+ t:[['Assessment','Collecting patient data'],['Nursing diagnosis','Statement of a patient’s health problem that nurses treat'],['Intervention','Action taken to help the patient'],['Evaluation','Checking whether goals were met'],['Objective data','Information that can be observed or measured'],['Subjective data','Information the patient reports']],
+ s:[['The nursing process (ADPIE)','Assessment','Diagnosis','Planning','Implementation','Evaluation']],
+ g:[['Objective data','Blood pressure 132/84','Temperature 100.9 °F','Swollen left ankle'],['Subjective data','“My head hurts.”','“I feel dizzy.”','“I didn’t sleep well.”']],
+ f:[['A patient says, “My stomach hurts.” This is…','Subjective data',[['Objective data','Objective data is measured or observed; this is what the patient reports.'],'A nursing intervention','An evaluation'],'Patient-reported information is subjective.'],
+  ['Which goal is written in a SMART way?','The patient will walk 50 feet with a walker by Friday.',['The patient will feel stronger.','The patient will improve.','The patient will be happier soon.'],'It is specific, measurable and time-bound.']]});
+U('nur_infection','Infection control',{teach:{w:'Healthcare-associated infections harm many patients each year, and most can be prevented with consistent habits.',
+ l:['The **chain of infection**: infectious agent → reservoir → portal of exit → mode of transmission → portal of entry → susceptible host. Breaking any link stops spread.',
+ '**Hand hygiene** is the single most important prevention measure: alcohol-based rub for most situations; soap and water (at least 20 seconds) when hands are visibly dirty or after caring for patients with C. difficile.',
+ '**Standard precautions** apply to every patient: hand hygiene, gloves for body fluids, safe sharps disposal, respiratory etiquette.',
+ '**Transmission-based precautions** add protection: contact (gown and gloves), droplet (mask), airborne (N95 respirator and special rooms, e.g., tuberculosis).'],
+ k:['Break the chain of infection.','Hand hygiene is #1.','Standard precautions for every patient.'],
+ m:['Thinking gloves replace hand hygiene. Clean hands before and after glove use.']},
+ t:[['Chain of infection','Six links needed for infection to spread'],['Standard precautions','Infection control used with every patient'],['Hand hygiene','Cleaning hands with soap and water or alcohol rub'],['N95 respirator','Mask that filters small airborne particles'],['Sharps container','Puncture-proof container for needles'],['Healthcare-associated infection','Infection acquired while receiving care']],
+ s:[['Chain of infection','Infectious agent','Reservoir','Portal of exit','Mode of transmission','Portal of entry','Susceptible host']],
+ f:[['How long should you scrub with soap and water?','At least 20 seconds',[['5 seconds','Too short to remove germs effectively.'],'2 minutes every time','Until hands feel warm'],'At least 20 seconds, covering all surfaces.'],
+  ['Which precaution is needed for a patient with tuberculosis, spread through the air?','Airborne precautions with an N95 respirator',['Contact precautions only','No precautions','Droplet precautions with a cloth mask'],'TB spreads by tiny airborne particles.']]});
+
+COURSE('Biomedical Science',{intro:'Biomedical science investigates disease and health: how illnesses are caused, detected and prevented.',units:['bms_disease','med_terms','bms_diagnosis','dna','punnett']});
+COURSE('Human Body Systems',{intro:'Human Body Systems explores how the body’s systems communicate, move, protect and keep you alive.',units:['ap_org','med_terms','ap_nervous','ap_cardio','pulse','bp','ap_respdig','ap_musculo']});
+COURSE('Medical Interventions',{intro:'Medical Interventions covers how we prevent, diagnose and treat disease: vaccines, genetics, cancer care and more.',units:['mi_vaccines','med_prefix','mi_genetics','dna','mi_cancer','med_terms']});
+COURSE('Biomedical Innovation',{intro:'Biomedical Innovation is about designing solutions for health challenges, using solid experimental design and public health data.',units:['bi_design','percent','prob','bi_health','med_terms']});
+COURSE('Health Careers',{intro:'Health Careers introduces the professionals, ethics and core skills of healthcare, including medical terminology and vital signs.',units:['hc_careers','med_prefix','med_terms','hc_vitals','pulse','temp','hc_ethics']});
+COURSE('Sports Medicine',{intro:'Sports medicine prevents, recognizes and treats athletic injuries, and helps athletes train and return safely.',units:['sm_injuries','cpr','sm_training','pulse','bmi']});
+COURSE('Emergency Medical Response',{intro:'Emergency Medical Response teaches you to act safely and effectively in the first minutes of an emergency. This is learning material, not certification.',units:['emr_scene','cpr','emr_care','pulse','bp']});
+COURSE('Nursing',{intro:'Nursing combines science, skill and compassion. You’ll learn the nursing process, vital signs, infection control and professional ethics.',units:['nur_process','hc_vitals','temp','pulse','bp','nur_infection','med_prefix','hc_ethics']});
+
+/* New units: SPANISH */
+U('es1_greet','Greetings and introductions',{teach:{w:'Greetings are the first words of every conversation, and choosing tú or usted shows respect.',
+ l:['Greetings by time of day: **Buenos días** (good morning), **Buenas tardes** (good afternoon), **Buenas noches** (good evening / good night). **Hola** works anytime.',
+ 'Introductions: **¿Cómo te llamas?** (informal) / **¿Cómo se llama usted?** (formal) → **Me llamo…** **Mucho gusto** = nice to meet you.',
+ '**Tú** is informal (friends, family, classmates, kids). **Usted** is formal (teachers, elders, strangers, customers). In most of Latin America, **ustedes** is the plural “you” for both.',
+ 'Farewells: adiós, hasta luego (see you later), hasta mañana (see you tomorrow), nos vemos (see you).'],
+ k:['Días / tardes / noches by time of day.','Tú informal, usted formal.','Mucho gusto = nice to meet you.'],
+ m:['Using tú with a teacher or an older stranger.']},
+ t:[['Buenos días','Good morning'],['Buenas tardes','Good afternoon'],['Buenas noches','Good evening / good night'],['¿Cómo estás?','How are you? (informal)'],['Mucho gusto','Nice to meet you'],['Hasta luego','See you later'],['Me llamo…','My name is…'],['¿De dónde eres?','Where are you from? (informal)'],['Por favor','Please'],['De nada','You’re welcome']],
+ g:[['Use tú','Your best friend','Your younger cousin','A classmate'],['Use usted','A new teacher','A doctor you just met','An older stranger asking for directions']],
+ f:[['It’s 3 p.m. Which greeting fits best?','Buenas tardes',[['Buenos días','Buenos días is for the morning.'],['Buenas noches','Buenas noches is for evening and night.'],'Hasta mañana'],'Afternoon → buenas tardes.'],
+  ['How do you ask your principal’s name politely?','¿Cómo se llama usted?',[['¿Cómo te llamas?','That is the informal form, for friends and kids.'],'¿Cómo estás?','¿Qué tal?'],'Use usted with adults you should show respect to.']]});
+U('es1_family','Family and descriptions',{teach:{w:'Talking about family and describing people uses the most common nouns and adjectives in Spanish.',
+ l:['Family: la madre / el padre, los padres (parents), el hermano / la hermana, los abuelos, el tío / la tía, el primo / la prima, el hijo / la hija.',
+ 'Possessives: **mi/mis** (my), **tu/tus** (your), **su/sus** (his, her, their, your formal). Mis hermanos = my siblings.',
+ 'Adjectives **agree** in gender and number and usually go **after** the noun: el gato negro, las casas blancas. Adjectives ending in -e or a consonant don’t change for gender: la chica inteligente, el chico inteligente.',
+ 'Describe with **ser** for traits: “Mi hermana es alta y simpática.”'],
+ k:['Adjectives agree and usually follow the noun.','mi/mis, tu/tus, su/sus.','ser for personality and appearance.'],
+ m:['“Mis hermana” → “mi hermana.” The possessive agrees in number with the thing owned.']},
+ t:[['La abuela','Grandmother'],['El tío','Uncle'],['La prima','Female cousin'],['Los hermanos','Siblings / brothers'],['Alto','Tall'],['Simpático','Nice, friendly'],['Trabajador','Hard-working'],['Perezoso','Lazy'],['Pelirrojo','Red-haired']],
+ f:[['Which phrase is correct?','las chicas altas',[['las chicas alto','The adjective must be feminine plural to match “chicas.”'],'la chicas altas','las chica altas'],'Article, noun and adjective all agree: feminine plural.'],
+  ['How do you say “my cousins” (a mixed group)?','mis primos',[['mi primos','Use mis for plural nouns.'],'mis primas','mi primo'],'A mixed group uses the masculine plural.'],
+  ['Choose the correct sentence: “My father is hard-working.”','Mi padre es trabajador.',[['Mi padre está trabajador.','Personality traits use ser.'],'Mi padre es trabajadora.','Mis padre es trabajador.'],'Ser + masculine adjective.']]});
+U('es2_daily','Daily routine and reflexive verbs',{teach:{w:'Reflexive verbs describe your daily routine, and they’re everywhere in conversation.',
+ l:['A reflexive verb’s action goes back to the subject: **levantarse** (to get up), **ducharse** (to shower), **vestirse** (to get dressed), **acostarse** (to go to bed), **despertarse** (to wake up).',
+ 'Use reflexive pronouns: **me, te, se, nos, os, se**. “Me levanto a las siete.” “Nos acostamos tarde.”',
+ 'The pronoun goes **before** a conjugated verb, or can attach to an infinitive: “Voy a ducharme” = “Me voy a duchar.”',
+ 'Stem changes still apply: despertarse (e→ie): me despierto; acostarse (o→ue): me acuesto; vestirse (e→i): me visto.'],
+ k:['me, te, se, nos, os, se.','Pronoun before the conjugated verb.','Stem changes still apply.'],
+ m:['Forgetting the pronoun: “Levanto a las siete” means “I lift (something) at seven.”']},
+ t:[['Levantarse','To get up'],['Ducharse','To shower'],['Cepillarse los dientes','To brush one’s teeth'],['Vestirse','To get dressed'],['Acostarse','To go to bed'],['Despertarse','To wake up'],['Peinarse','To comb one’s hair']],
+ s:[['A typical morning, in order','Me despierto','Me levanto','Me ducho','Me visto','Desayuno']],
+ f:[['Complete: “Nosotros ___ a las diez.” (acostarse)','nos acostamos',[['se acostamos','Nosotros uses the pronoun nos.'],'nos acuestamos','acostamos'],'Nos + acostamos (no stem change in nosotros).'],
+  ['Complete: “Yo ___ a las seis.” (despertarse)','me despierto',[['me desperto','Despertarse stems change e → ie: despierto.'],'se despierto','te despiertas'],'Yo → me + despierto.']]});
+U('es2_food','Food and the restaurant',{teach:{w:'Ordering food is one of the most practical things you’ll do in a Spanish-speaking country.',
+ l:['Meals: **el desayuno** (breakfast), **el almuerzo** (lunch), **la cena** (dinner).',
+ 'At a restaurant: **la carta / el menú**, **el plato principal**, **el postre** (dessert), **la cuenta** (the bill), **la propina** (the tip).',
+ 'Polite ordering: “**Quisiera** …,” “**Me gustaría** …,” “¿Me trae…, por favor?” (Could you bring me…?).',
+ 'Gustar agrees with the food: “Me gusta el pescado.” “Me gustan las fresas.”'],
+ k:['Quisiera / Me gustaría to order politely.','La cuenta = the bill.','Gusta (one thing) vs. gustan (more than one).'],
+ m:['“Me gusta las manzanas” → “Me gustan las manzanas.”']},
+ t:[['El desayuno','Breakfast'],['La cena','Dinner'],['La cuenta','The bill'],['El postre','Dessert'],['El pollo','Chicken'],['Las verduras','Vegetables'],['El pescado','Fish'],['La propina','The tip']],
+ f:[['How do you politely ask for the bill?','La cuenta, por favor.',[['El postre, por favor.','El postre is dessert.'],'La propina, por favor.','El menú, gracias.'],'La cuenta = the check/bill.'],
+  ['Complete: “Me ___ las papas fritas.”','gustan',[['gusta','Las papas fritas is plural, so use gustan.'],'gusto','gustamos'],'Gustar agrees with the thing liked.']]});
+U('es3_travel','Travel and directions',{teach:{w:'Travel vocabulary and directions help you get around, and they’re a great place to practice commands.',
+ l:['Places: el aeropuerto, la estación de tren, el hotel, la playa, el museo, el centro.',
+ 'Directions: **a la derecha** (to the right), **a la izquierda** (to the left), **todo recto / derecho** (straight ahead), **la esquina** (the corner), **cerca de / lejos de** (near / far from).',
+ 'Formal commands (usted) are formed like the present subjunctive: **doble** a la derecha (turn right), **siga** todo recto (keep going straight), **cruce** la calle (cross the street).',
+ 'Asking politely: “Disculpe, ¿dónde está la estación?”'],
+ k:['derecha = right; izquierda = left.','Usted commands use subjunctive forms.','Disculpe = excuse me (formal).'],
+ m:['Confusing derecha (right) with derecho (straight ahead, in some regions).']},
+ t:[['A la izquierda','To the left'],['A la derecha','To the right'],['Todo recto','Straight ahead'],['La esquina','The corner'],['El equipaje','Luggage'],['El pasaporte','Passport'],['El boleto','Ticket'],['Cerca de','Near']],
+ f:[['A local says “Doble a la izquierda en la esquina.” What should you do?','Turn left at the corner.',[['Turn right at the corner.','Izquierda is left.'],'Go straight past the corner.','Cross the street twice.'],'Doble = turn; izquierda = left.'],
+  ['Which is the formal command “Cross the street”?','Cruce la calle.',['Cruza la calle.','Cruzar la calle.','Crucé la calle.'],'Usted command: cruzar → cruce.']]});
+U('es3_health','The body and health',{teach:{w:'Knowing how to describe symptoms can be essential at a doctor’s office or pharmacy.',
+ l:['Body: la cabeza (head), el estómago, la garganta (throat), el brazo, la pierna, el pie, la mano, los ojos, la espalda (back).',
+ 'Pain uses **doler** like gustar: “Me **duele** la cabeza.” “Me **duelen** los pies.”',
+ 'Other phrases: **tengo fiebre** (I have a fever), **tengo tos** (I have a cough), **estoy resfriado/a** (I have a cold), **estoy mareado/a** (I’m dizzy).',
+ 'At the doctor: la receta (prescription), la farmacia, la pastilla (pill), la cita (appointment).'],
+ k:['Me duele + singular; me duelen + plural.','Tengo fiebre / tengo tos.','estar for temporary conditions.'],
+ m:['“Me duele los ojos” → “Me duelen los ojos.”']},
+ t:[['La garganta','Throat'],['La espalda','Back'],['El estómago','Stomach'],['La fiebre','Fever'],['La tos','Cough'],['La receta','Prescription'],['La cita','Appointment'],['Mareado','Dizzy']],
+ f:[['How do you say “My feet hurt”?','Me duelen los pies.',[['Me duele los pies.','Pies is plural, so use duelen.'],'Mis pies duelo.','Tengo pies.'],'Doler agrees with the body part.'],
+  ['“Tengo fiebre” means…','I have a fever.',['I am cold.','I have a cough.','I am hungry.'],'Fiebre = fever.']]});
+U('es4_lit','Literary analysis in Spanish',{teach:{w:'Advanced Spanish means discussing literature: its authors, movements and techniques.',
+ l:['Key terms: **el narrador** (narrator), **el personaje** (character), **el tema** (theme), **la trama** (plot), **el punto de vista** (point of view), **la metáfora**, **el símil**.',
+ '**Realismo mágico** (magical realism) blends realistic settings with magical events treated as ordinary. Gabriel García Márquez (Colombia) is its best-known author; *Cien años de soledad* (1967).',
+ 'Other major authors: Miguel de Cervantes (Spain, *Don Quijote*), Pablo Neruda (Chile, poet, Nobel 1971), Gabriela Mistral (Chile, first Latin American Nobel in Literature, 1945), Jorge Luis Borges (Argentina), Isabel Allende (Chile), Octavio Paz (Mexico, Nobel 1990).',
+ 'Useful phrases for analysis: “El autor utiliza… para…,” “Esto sugiere que…,” “En mi opinión…”'],
+ k:['Learn analysis vocabulary.','Realismo mágico: García Márquez.','Cervantes wrote Don Quijote.'],
+ m:['Confusing the narrator with the author.']},
+ t:[['El narrador','The narrator'],['El personaje','The character'],['La trama','The plot'],['El tema','The theme'],['El punto de vista','Point of view'],['La metáfora','Metaphor'],['El realismo mágico','Magical realism']],
+ f:[['Who wrote Don Quijote?','Miguel de Cervantes',[['Gabriel García Márquez','García Márquez wrote Cien años de soledad.'],'Pablo Neruda','Isabel Allende'],'Cervantes published Don Quijote in two parts (1605 and 1615).'],
+  ['Who was the first Latin American writer to win the Nobel Prize in Literature?','Gabriela Mistral',['Pablo Neruda','Octavio Paz','Jorge Luis Borges'],'Mistral won in 1945; Neruda in 1971.']]});
+U('es4_connect','Connectors for essays and debate',{teach:{w:'Connectors make your Spanish writing and speaking sound organized and persuasive.',
+ l:['Adding: **además** (furthermore), **también** (also), **asimismo** (likewise).',
+ 'Contrasting: **sin embargo** (however), **no obstante** (nevertheless), **en cambio** (on the other hand), **aunque** (although).',
+ 'Cause and effect: **porque** (because), **ya que** (since), **por lo tanto** (therefore), **por eso** (that’s why).',
+ 'Concluding: **en conclusión**, **en resumen**, **para concluir**. Opinion: **creo que**, **me parece que**, **opino que**. Note: “no creo que” takes the **subjunctive**.'],
+ k:['sin embargo = however.','por lo tanto = therefore.','No creo que + subjunctive.'],
+ m:['Using “pero” for every contrast. Vary with sin embargo and en cambio.']},
+ t:[['Sin embargo','However'],['Por lo tanto','Therefore'],['Además','Furthermore'],['En cambio','On the other hand'],['Ya que','Since, because'],['En resumen','In summary'],['Aunque','Although']],
+ g:[['Contrast','Sin embargo','No obstante','En cambio'],['Cause or result','Por lo tanto','Ya que','Por eso']],
+ f:[['Choose the best connector: “Estudié mucho; ___, saqué una buena nota.”','por lo tanto',[['sin embargo','Sin embargo shows contrast, but this is a result.'],'aunque','en cambio'],'Studying caused the good grade: therefore.'],
+  ['Complete: “No creo que el plan ___ bueno.”','sea',[['es','“No creo que” expresses doubt and requires the subjunctive.'],'está','ser'],'Doubt → subjunctive: sea.']]});
+U('ap_themes','AP themes and the Spanish-speaking world',{teach:{w:'AP Spanish Language & Culture is organized around six themes, and asks you to compare cultures across the Spanish-speaking world.',
+ l:['The six AP themes: **Families and Communities**, **Personal and Public Identities**, **Beauty and Aesthetics**, **Science and Technology**, **Contemporary Life**, **Global Challenges**.',
+ 'Spanish is an official language in **21 countries** (20 sovereign countries plus Puerto Rico), and it is the second most spoken native language in the world.',
+ 'Cultural comparisons need specific examples: a tradition, a product, or a practice, compared with your own community.',
+ 'Exam tasks include e-mail replies (formal register), argumentative essays using sources, conversations and cultural comparison presentations.'],
+ k:['Six themes.','Use specific cultural examples.','Formal register for e-mail replies.'],
+ m:['Making broad generalizations (“everyone in Latin America…”) instead of specific comparisons.']},
+ t:[['Bogotá','Capital of Colombia'],['Lima','Capital of Peru'],['Santiago','Capital of Chile'],['Buenos Aires','Capital of Argentina'],['Quito','Capital of Ecuador'],['Caracas','Capital of Venezuela'],['Ciudad de México','Capital of Mexico'],['Madrid','Capital of Spain'],['Montevideo','Capital of Uruguay'],['Asunción','Capital of Paraguay']],
+ f:[['Día de los Muertos is most closely associated with which country?','Mexico',['Argentina','Spain','Chile'],'It honors deceased loved ones on November 1–2, especially in Mexico.'],
+  ['Which is one of the six AP Spanish themes?','Global Challenges',['Ancient History','Grammar and Syntax','Sports Statistics'],'The six themes include Global Challenges and Science and Technology.']]});
+U('her_spelling','Spelling for heritage speakers',{teach:{w:'Heritage speakers often speak fluently but find spelling tricky, because several letters sound the same.',
+ l:['**b / v** sound the same in Spanish. Tips: verbs ending in -bir use b (escribir, recibir), except hervir, servir and vivir; imperfect -aba endings use b (cantaba).',
+ '**s / c / z** sound the same in Latin America. z changes to c before e or i: lápiz → lápices, empezar → empecé.',
+ '**h** is silent: hacer, hay, hermano, ahora. Don’t confuse **hay** (there is), **ahí** (there) and **¡ay!** (ouch!).',
+ '**ll / y** often sound the same: calle, llamar; yo, ayer. Also: **haber** (to have, auxiliary) vs. **a ver** (let’s see).'],
+ k:['-bir verbs → b (except hervir, servir, vivir).','z → c before e and i.','hay / ahí / ay.'],
+ m:['“Haber si vienes” → “A ver si vienes.”']},
+ t:[['Hay','There is / there are'],['Ahí','There (a place)'],['¡Ay!','Ouch! / Oh!'],['A ver','Let’s see'],['Haber','To have (auxiliary verb)'],['Echo','I throw (from echar)'],['Hecho','Done / made (from hacer)']],
+ f:[['Which is spelled correctly?','escribir',[['escrivir','Verbs ending in -bir use b.'],'ezcribir','escrivír'],'-bir verbs use b.'],
+  ['Choose the correct word: “___ muchos estudiantes en la clase.”','Hay',[['Ahí','Ahí means “there” (a place).'],'Ay','A'],'Hay = there are.'],
+  ['What is the plural of “lápiz”?','lápices',['lápizes','lápiz','lapises'],'z changes to c before e.']]});
+U('her_register','Formal and informal register',{teach:{w:'Knowing when to switch between casual and formal Spanish matters in school, work and community settings.',
+ l:['**Register** is the level of formality. Informal: friends and family. Formal: letters, school essays, job interviews, speaking with officials.',
+ 'Formal writing uses **usted**, complete sentences, precise vocabulary and avoids slang. Openings: “Estimado/a señor/a…”; closings: “Atentamente,” “Cordialmente.”',
+ '**Anglicismos** (English borrowings) are common in spoken U.S. Spanish (“parquear,” “la troca”). In formal writing, prefer standard forms: estacionar, el camión.',
+ 'Regional variation is valuable. Formal register is about adjusting to the situation, not about one variety being “correct.”'],
+ k:['Match register to audience.','Estimado/a… Atentamente.','Prefer standard forms in formal writing.'],
+ m:['Using “tú” in a formal letter.']},
+ t:[['Estimado/a','Dear (formal opening)'],['Atentamente','Sincerely (formal closing)'],['El registro','Register, level of formality'],['El anglicismo','Word borrowed from English'],['Estacionar','To park (standard)'],['La solicitud','Application']],
+ g:[['Formal','Estimada señora López:','Atentamente,','¿Podría usted ayudarme?'],['Informal','¡Hola, Ana!','Nos vemos','¿Qué onda?']],
+ f:[['Which closing fits a formal letter?','Atentamente,',[['Besos,','Besos is for family and close friends.'],'¡Chao!','Nos vemos,'],'Atentamente is a standard formal closing.'],
+  ['In a formal essay, which word is preferred over “parquear”?','estacionar',['parkear','troca','lonche'],'Estacionar is the standard form.']]});
+
+COURSE('Spanish 1',{intro:'Spanish 1 builds your foundation: greetings, numbers, family, everyday vocabulary, the present tense, and ser vs. estar.',units:['es1_greet','es_numbers','es_vocab','es_gender','es1_family','es_present','es_serestar','es_vocab_match','es_build']});
+COURSE('Spanish 2',{intro:'Spanish 2 adds daily routines, food, and talking about the past with the preterite and imperfect.',units:['es2_daily','es_irregular','es2_food','es_preterite','es_imperfect','es_vocab','es_build']});
+COURSE('Spanish 3',{intro:'Spanish 3 covers travel, health, the future and conditional, and the subjunctive mood.',units:['es3_travel','es_future','es_conditional','es3_health','es_subj','es_irregular','es_vocab']});
+COURSE('Spanish 4',{intro:'Spanish 4 focuses on literature, essays and advanced grammar.',units:['es4_lit','es_subj','es4_connect','es_conditional','es_vocab','es_build']});
+COURSE('AP Spanish Language & Culture',{intro:'AP Spanish Language & Culture develops real-world communication through the six AP themes and cultural comparisons.',units:['ap_themes','es4_connect','es_subj','es_preterite','es_vocab','es_build']});
+COURSE('Spanish for Heritage Speakers',{intro:'Spanish for Heritage Speakers builds on the Spanish you already speak, with spelling, accents, register, reading and writing.',units:['her_spelling','es_accents','her_register','es_preterite','es_subj','es_vocab']});
+
+/* New units: ENGLISH. Passages are from public-domain works (published before 1929) or U.S. government speeches. */
+U('en_reading','Close reading and inference',{teach:{w:'Close reading means noticing how a text creates meaning. It is the skill behind every literature class and reading test.',
+ l:['**Explicit** information is stated directly. An **inference** is a logical conclusion from clues in the text plus what you know. Good inferences can be supported with quoted evidence.',
+ 'Read actively: annotate words that repeat, surprising choices, shifts in tone, and questions you have.',
+ '**Tone** is the author’s attitude (ironic, nostalgic, urgent). **Mood** is the feeling created in the reader (tense, peaceful).',
+ 'Use the **claim → evidence → reasoning** pattern: state your idea, quote the text, and explain how the quote proves it.'],
+ k:['Inferences need textual evidence.','Tone = author’s attitude; mood = reader’s feeling.','Claim → evidence → reasoning.'],
+ m:['Summarizing the plot when the question asks for analysis.']},
+ t:[['Inference','Logical conclusion drawn from clues'],['Tone','The author’s attitude toward the subject'],['Mood','The feeling a text creates in the reader'],['Annotation','Notes made while reading'],['Textual evidence','Quotation or detail that supports a claim'],['Narrator','The voice telling the story']],
+ f:[['What technique does this opening mainly use?','Repeated parallel phrases that pair opposites',[['Rhyme','There is no rhyme; the effect comes from repeated structure with contrasting words.'],'Onomatopoeia','Flashback'],'“Best/worst,” “wisdom/foolishness” are contrasts in parallel phrases (antithesis and anaphora).',{p:'It was the best of times, it was the worst of times, it was the age of wisdom, it was the age of foolishness, it was the epoch of belief, it was the epoch of incredulity, it was the season of Light, it was the season of Darkness, it was the spring of hope, it was the winter of despair,',src:'Charles Dickens, A Tale of Two Cities (1859)'}],
+  ['What can you infer about the narrator from his voice?','He is an uneducated but honest-sounding boy speaking informally.',['He is a formal college professor.','He is the author, Mark Twain, writing about himself.','He dislikes all books.'],'Dialect (“ain’t no matter”) and his comment that Mark Twain “told the truth, mainly” create a casual, distinct voice that is not the author’s.',{p:'You don’t know about me without you have read a book by the name of The Adventures of Tom Sawyer; but that ain’t no matter. That book was made by Mr. Mark Twain, and he told the truth, mainly.',src:'Mark Twain, Adventures of Huckleberry Finn (1884)'}],
+  ['What is the tone of this famous first sentence?','Ironic',[['Sorrowful','Nothing sad happens; the sentence gently mocks a social assumption.'],'Frightened','Angry'],'“Universally acknowledged” overstates a belief that the novel will poke fun at.',{p:'It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.',src:'Jane Austen, Pride and Prejudice (1813)'}]],
+ x:[['In a few sentences, explain how one detail in a story you read recently reveals a character’s personality. Use claim, evidence and reasoning.','Sample: In “The Story of an Hour,” Mrs. Mallard whispers “free, free, free!” after hearing of her husband’s death (evidence). This shows she felt trapped in her marriage (claim), because her first private reaction is relief, not grief (reasoning).',['States a clear claim about the character','Includes a specific detail or quote','Explains how the evidence supports the claim']]]});
+U('en_grammar','Sentences and punctuation',{teach:{w:'Clear sentences and correct punctuation make your ideas easy to follow, and they’re tested on every major exam.',
+ l:['An **independent clause** has a subject and verb and can stand alone. A **dependent clause** can’t (“because it rained”).',
+ 'Sentence types: **simple** (one independent clause), **compound** (two independent clauses joined), **complex** (independent + dependent), **compound-complex**.',
+ 'Joining independent clauses: a comma + FANBOYS (for, and, nor, but, or, yet, so), a semicolon, or a period. A comma alone causes a **comma splice**; nothing at all is a **run-on**.',
+ 'Apostrophes show possession (the dog’s bowl, the dogs’ bowls) or contraction (it’s = it is). Colons introduce a list or explanation after a complete sentence.'],
+ k:['Comma + FANBOYS or a semicolon.','No comma splices.','Colons follow complete sentences.'],
+ m:['“I studied, I passed.” That is a comma splice.']},
+ t:[['Independent clause','Group of words that can stand alone as a sentence'],['Dependent clause','Clause that can’t stand alone'],['Comma splice','Two sentences joined only by a comma'],['Run-on sentence','Two sentences joined with no punctuation'],['Compound sentence','Two independent clauses joined together'],['Complex sentence','An independent clause plus a dependent clause']],
+ g:[['Correct','I studied hard, so I passed.','I studied hard; I passed.','Because I studied hard, I passed.'],['Incorrect','I studied hard, I passed.','I studied hard I passed.']],
+ f:[['Which sentence is punctuated correctly?','The game was canceled; it rained all day.',[['The game was canceled, it rained all day.','That is a comma splice.'],'The game was canceled it rained all day.','The game was canceled: because it rained.'],'A semicolon can join two independent clauses.'],
+  ['“Although the test was hard, most students passed.” What type of sentence is this?','Complex',[['Compound','A compound sentence joins two independent clauses; “Although…” is dependent.'],'Simple','Compound-complex'],'One dependent clause + one independent clause.']]});
+U('en_argument','Building an argument',{teach:{w:'Strong arguments persuade teachers, employers, voters and judges. They follow a structure you can learn.',
+ l:['A **claim** (thesis) is a debatable position, not a fact: “Schools should start after 8:30 a.m.”',
+ '**Evidence**: statistics, expert testimony, examples, studies. Cite credible sources. **Reasoning** explains how the evidence supports the claim.',
+ 'A **counterclaim** states an opposing view fairly; a **rebuttal** responds to it. Addressing the other side makes your argument more convincing.',
+ 'Structure: introduction with thesis → body paragraphs (each a reason with evidence) → counterclaim and rebuttal → conclusion.'],
+ k:['A claim must be arguable.','Evidence + reasoning.','Counterclaim and rebuttal strengthen your case.'],
+ m:['Stating a fact as a thesis (“Many teens use phones”).']},
+ t:[['Claim','The main arguable position'],['Counterclaim','An opposing argument'],['Rebuttal','Response that answers a counterclaim'],['Evidence','Facts or examples that support a claim'],['Reasoning','Explanation of how evidence supports a claim'],['Credible source','Trustworthy, expert, well-supported source']],
+ f:[['Which is the strongest thesis?','Our school should replace one daily study hall with a required financial literacy class.',[['Money is important.','That is too vague and not debatable.'],'This essay is about money.','Many people have bank accounts.'],'It is specific and arguable.'],
+  ['What is the purpose of a rebuttal?','To answer an opposing argument',['To restate the thesis word for word','To list sources','To introduce a new topic'],'A rebuttal responds to the counterclaim.']],
+ x:[['Write a claim about a school policy, one piece of evidence, and one counterclaim with a rebuttal.','Claim: Schools should start at 8:30 a.m. or later. Evidence: The American Academy of Pediatrics recommends later start times for teens’ sleep. Counterclaim: Later starts complicate bus schedules. Rebuttal: Districts that changed schedules adjusted routes, and students gained sleep.',['States an arguable claim','Gives relevant evidence','Includes a fair counterclaim and a rebuttal']]]});
+U('en_fallacies','Logical fallacies',{teach:{w:'Fallacies are flawed reasoning that can sound convincing. Spotting them protects you from bad arguments in ads, politics and online.',
+ l:['• **Ad hominem**: attacking the person, not the argument\n• **Straw man**: misrepresenting an argument to make it easier to attack\n• **False dilemma**: presenting only two options when more exist\n• **Slippery slope**: claiming one step will lead to extreme consequences without evidence\n• **Bandwagon**: “everyone is doing it”\n• **Hasty generalization**: a conclusion from too little evidence\n• **Appeal to authority**: citing someone who isn’t an expert on the topic\n• **Post hoc**: assuming that because B came after A, A caused B',
+ 'Naming a fallacy isn’t enough. Explain why the reasoning fails.'],
+ k:['Attack ideas, not people.','Look for missing options and missing evidence.'],
+ m:['Calling every emotional appeal a fallacy. Emotion is fine when it is relevant and honest.']},
+ t:[['Ad hominem','Attacking the person instead of the argument'],['Straw man','Distorting an argument to attack it'],['False dilemma','Presenting only two choices when more exist'],['Slippery slope','Claiming one step leads to extreme results without evidence'],['Bandwagon','Arguing something is right because it is popular'],['Hasty generalization','Conclusion based on too little evidence'],['Post hoc','Assuming an earlier event caused a later one']],
+ f:[['“You can’t trust her climate argument; she failed chemistry in high school.” This is…','Ad hominem',[['Straw man','A straw man distorts the argument; this attacks the person.'],'Bandwagon','Post hoc'],'It attacks the speaker, not the reasoning.'],
+  ['“Either we ban all phones in school or students will never learn anything.” This is…','False dilemma',['Ad hominem','Bandwagon','Appeal to authority'],'It ignores middle options like limited phone use.'],
+  ['“I wore my lucky socks and we won, so the socks caused the win.” This is…','Post hoc',['Straw man','Hasty generalization','False dilemma'],'Coming before isn’t the same as causing.']]});
+U('en_movements','American literary movements',{teach:{w:'Literary movements connect writers who shared ideas and styles, and each reflects the history of its time.',
+ l:['• **Puritan/Colonial** (1600s–1700s): religious, plain style (Anne Bradstreet)\n• **Romanticism** (early–mid 1800s): emotion, imagination, nature, the individual (Irving, Poe)\n• **Transcendentalism** (1830s–1850s): intuition, self-reliance, nature as spiritual (Emerson, Thoreau)\n• **Dark Romanticism/Gothic**: sin, madness, the supernatural (Poe, Hawthorne, Melville)\n• **Realism and Naturalism** (late 1800s): ordinary life as it is; forces beyond control (Twain, Chopin, London, Crane)\n• **Modernism** (early 1900s–1940s): fragmentation, disillusionment after WWI, experimentation (Fitzgerald, Hemingway, Faulkner, Eliot)\n• **Harlem Renaissance** (1920s–1930s): Black culture, identity and pride (Hughes, Hurston, McKay, Cullen)',
+ 'Ask: what was happening in history, and how does this text respond to it?'],
+ k:['Romanticism → emotion and nature.','Realism → everyday life.','Modernism → fragmentation after WWI.'],
+ m:['Placing Hemingway in Romanticism. He is a Modernist.']},
+ t:[['Transcendentalism','Belief in intuition, self-reliance and the spiritual value of nature'],['Realism','Depicting ordinary life accurately'],['Modernism','Experimental literature reflecting a fragmented modern world'],['Harlem Renaissance','1920s–30s flowering of Black art and literature'],['Romanticism','Movement valuing emotion, imagination and nature'],['Naturalism','Realism showing people shaped by forces beyond their control']],
+ g:[['Transcendentalism','Ralph Waldo Emerson','Henry David Thoreau'],['Harlem Renaissance','Langston Hughes','Zora Neale Hurston','Countee Cullen'],['Modernism','F. Scott Fitzgerald','Ernest Hemingway','William Faulkner']],
+ f:[['Which movement does this passage best represent?','Transcendentalism',[['Modernism','Modernism came later and focused on fragmentation, not self-reliance.'],'Puritanism','Naturalism'],'Emerson’s call to trust yourself is the heart of Transcendentalism.',{p:'Trust thyself: every heart vibrates to that iron string.',src:'Ralph Waldo Emerson, “Self-Reliance” (1841)'}],
+  ['Why did Thoreau go to the woods, according to this passage?','To live simply and focus on what truly matters',['To hide from the law','To start a farm business','To write a travel guide'],'“To live deliberately” and “front only the essential facts of life” express simplicity and purpose.',{p:'I went to the woods because I wished to live deliberately, to front only the essential facts of life, and see if I could not learn what it had to teach,',src:'Henry David Thoreau, Walden (1854)'}]]});
+U('en_speeches','Great American speeches',{teach:{w:'Famous speeches show rhetoric in action. Their techniques are still used by leaders and advertisers today.',
+ l:['**Anaphora**: repeating words at the start of clauses (“we cannot dedicate—we cannot consecrate—we cannot hallow”).',
+ '**Antithesis**: contrasting ideas in balanced structure. **Chiasmus/antimetabole**: reversing word order (“Ask not what your country can do for you—ask what you can do for your country”).',
+ '**Allusion**: a reference to a well-known text or event. Lincoln’s “Four score and seven years ago” echoes biblical language and points back to 1776.',
+ 'Always consider the **rhetorical situation**: speaker, audience, purpose, occasion and context.'],
+ k:['Anaphora repeats at the start.','Antimetabole reverses.','Know the speaker, audience, purpose and occasion.'],
+ m:['Identifying a device without explaining its effect on the audience.']},
+ t:[['Anaphora','Repeating words at the start of clauses'],['Antithesis','Contrasting ideas in parallel structure'],['Antimetabole','Repeating words in reverse order'],['Allusion','Reference to a well-known person, event or text'],['Rhetorical situation','Speaker, audience, purpose, occasion and context']],
+ f:[['“Four score and seven years ago” refers back to which year?','1776',[['1787','1787 was the Constitution; 87 years before 1863 is 1776.'],'1812','1861'],'A score is 20: 4 × 20 + 7 = 87 years before 1863.',{p:'Four score and seven years ago our fathers brought forth on this continent, a new nation, conceived in Liberty, and dedicated to the proposition that all men are created equal.',src:'Abraham Lincoln, Gettysburg Address (1863)'}],
+  ['What was Roosevelt’s main purpose in this line, delivered during the Great Depression?','To calm fear and rebuild public confidence',['To declare war','To criticize Congress','To announce his resignation'],'He named fear itself as the obstacle to recovery.',{p:'So, first of all, let me assert my firm belief that the only thing we have to fear is fear itself—nameless, unreasoning, unjustified terror which paralyzes needed efforts to convert retreat into advance.',src:'Franklin D. Roosevelt, First Inaugural Address (1933)'}],
+  ['Which device does this line use?','Antimetabole (chiasmus)',[['Alliteration','The effect comes from reversing “you” and “country,” not repeated sounds.'],'Onomatopoeia','Hyperbole'],'The words repeat in reverse order.',{p:'And so, my fellow Americans: ask not what your country can do for you—ask what you can do for your country.',src:'John F. Kennedy, Inaugural Address (1961)'}]]});
+U('en_rhetoric','The rhetorical situation and analysis',{teach:{w:'Rhetorical analysis explains how a writer persuades, the central skill of AP English Language.',
+ l:['**SOAPSTone**: **S**peaker, **O**ccasion, **A**udience, **P**urpose, **S**ubject, **Tone**.',
+ 'Analyze **choices**: diction (word choice), syntax (sentence structure), imagery, appeals (ethos, pathos, logos), structure, and evidence.',
+ 'Strong analysis uses **precise verbs**: the speaker “juxtaposes,” “concedes,” “emphasizes,” “undermines,” not just “says” or “uses.”',
+ 'Thesis template: “In [text], [speaker] [verb] [choices] to [purpose] for [audience].”'],
+ k:['SOAPSTone.','Analyze choices and their effects.','Use precise verbs.'],
+ m:['Summarizing what the speaker says instead of how they persuade.']},
+ t:[['Diction','Word choice'],['Syntax','Arrangement of words and sentences'],['Concession','Acknowledging a point from the other side'],['Juxtaposition','Placing two things side by side to contrast them'],['Purpose','What the writer wants the audience to think or do'],['Exigence','The event or problem that prompts the writing']],
+ s:[['SOAPSTone','Speaker','Occasion','Audience','Purpose','Subject','Tone']],
+ f:[['Which thesis is the strongest rhetorical analysis?','Lincoln uses repetition and a solemn tone to turn a cemetery dedication into a call to finish the war for equality.',[['Lincoln gave a speech at Gettysburg.','That is a summary, not an analysis of choices.'],'The Gettysburg Address is short.','Lincoln was president during the Civil War.'],'It names choices, their effect, and a purpose.']]});
+U('en_poetry','Reading poetry',{teach:{w:'Poems pack meaning into few words. Close reading poetry trains you to notice every choice a writer makes.',
+ l:['**Speaker**: the voice of the poem (not necessarily the poet). **Stanza**: a group of lines.',
+ '**Meter** is the rhythm of stressed and unstressed syllables. **Iambic pentameter** has five iambs (da-DUM) per line: “Shall I compare thee to a summer’s day?”',
+ 'Forms: **sonnet** (14 lines; Shakespearean = three quatrains + a couplet), **haiku** (5-7-5 syllables), **free verse** (no fixed meter or rhyme), **ballad**, **ode**, **elegy**.',
+ 'Figurative language: an **extended metaphor** runs through a whole poem. A **volta** is a turn in thought, often near the end of a sonnet.'],
+ k:['Speaker ≠ poet.','Iambic pentameter = 5 da-DUMs.','Sonnet = 14 lines.'],
+ m:['Assuming the speaker is always the poet.']},
+ t:[['Stanza','Group of lines in a poem'],['Iambic pentameter','Line of five unstressed–stressed pairs'],['Sonnet','Fourteen-line poem'],['Free verse','Poetry without regular meter or rhyme'],['Extended metaphor','Metaphor developed through a whole poem'],['Volta','Turn in thought in a poem'],['Couplet','Two rhyming lines']],
+ f:[['In this poem, hope is compared to…','A bird',[['A song','The “tune” is something the bird sings, but the comparison is to a creature with feathers.'],'A storm','A soul'],'“The thing with feathers” that “perches” is a bird: an extended metaphor.',{p:'“Hope” is the thing with feathers -\nThat perches in the soul -\nAnd sings the tune without the words -\nAnd never stops - at all -',src:'Emily Dickinson (first published 1891)'}],
+  ['What is the meter of this line?','Iambic pentameter',[['Free verse','Free verse has no regular meter; this line has a steady da-DUM pattern.'],'Haiku','Trochaic tetrameter'],'Shall I | com-PARE | thee TO | a SUM | mer’s DAY: five iambs.',{p:'Shall I compare thee to a summer’s day?\nThou art more lovely and more temperate:',src:'William Shakespeare, Sonnet 18 (1609)'}],
+  ['What does the speaker suggest by saying he eats in the kitchen but “grow[s] strong”?','He is confident that exclusion won’t defeat him and that he will be recognized.',['He enjoys cooking.','He wants to stay in the kitchen.','He is angry at the cook.'],'Being sent away doesn’t diminish him; he grows stronger. The poem asserts belonging.',{p:'I, too, sing America.\n\nI am the darker brother.\nThey send me to eat in the kitchen\nWhen company comes,\nBut I laugh,\nAnd eat well,\nAnd grow strong.',src:'Langston Hughes, “I, Too” (1926)'}]]});
+U('en_drama','Reading drama and Shakespeare',{teach:{w:'Drama is written to be performed. Shakespeare’s plays have shaped the English language and storytelling for 400 years.',
+ l:['Elements of drama: **acts and scenes**, **dialogue**, **stage directions**, **monologue** (a long speech to others), **soliloquy** (a character speaks thoughts aloud, alone), and **aside** (a brief remark to the audience that other characters don’t hear).',
+ '**Tragedy**: a protagonist with a **tragic flaw** (hamartia) falls to ruin. **Comedy**: confusion resolves happily, often in marriages.',
+ '**Dramatic irony**: the audience knows something characters don’t (we know Juliet is alive; Romeo doesn’t).',
+ 'Shakespeare often writes in **blank verse** (unrhymed iambic pentameter). Read to the punctuation, not the line ends.'],
+ k:['Soliloquy = alone; aside = to the audience.','Tragic flaw drives tragedy.','Dramatic irony: the audience knows more.'],
+ m:['Calling a soliloquy a monologue when the character is alone. A soliloquy is spoken alone.']},
+ t:[['Soliloquy','Speech revealing thoughts, spoken alone on stage'],['Aside','Brief remark to the audience, unheard by other characters'],['Tragic flaw','Trait that leads to a hero’s downfall'],['Dramatic irony','Audience knows what a character doesn’t'],['Blank verse','Unrhymed iambic pentameter'],['Stage directions','Instructions for actors and staging']],
+ f:[['What does Macbeth’s metaphor suggest about life?','It is brief and ultimately meaningless.',['It is joyful and long.','It is a carefully planned play.','It will be remembered forever.'],'A “walking shadow” and a player who is “heard no more” stress brevity and emptiness.',{p:'Life’s but a walking shadow, a poor player\nThat struts and frets his hour upon the stage\nAnd then is heard no more. It is a tale\nTold by an idiot, full of sound and fury,\nSignifying nothing.',src:'William Shakespeare, Macbeth (c. 1606)'}],
+  ['Which device does Romeo use here?','Metaphor',[['Simile','There is no “like” or “as”: Juliet is the sun.'],'Onomatopoeia','Aside'],'“Juliet is the sun” is a direct comparison.',{p:'But, soft! what light through yonder window breaks?\nIt is the east, and Juliet is the sun.',src:'William Shakespeare, Romeo and Juliet (c. 1595)'}]]});
+U('en_craft','Narrative craft',{teach:{w:'Writers use craft techniques to make readers see, feel and care. These are tools you can use in your own stories.',
+ l:['**Show, don’t tell**: instead of “She was nervous,” write “She twisted her ring until her finger turned white.”',
+ '**Point of view**: first person (I), second person (you), third-person limited (one character’s thoughts) or omniscient (all characters’ thoughts). Choose based on how much the reader should know.',
+ '**Dialogue** reveals character and moves the plot. Punctuation: “I’m late,” she said. New speaker, new paragraph.',
+ 'Structure tools: **in medias res** (starting in the middle of the action), **flashback**, **foreshadowing**, **cliffhanger**, and a **frame narrative** (a story within a story).'],
+ k:['Show through action and detail.','Choose point of view on purpose.','New speaker → new paragraph.'],
+ m:['Putting the comma outside the quotation marks in American English: “I’m late”, she said.']},
+ t:[['Show, don’t tell','Revealing feelings through actions and details'],['In medias res','Starting in the middle of the action'],['Flashback','Scene from an earlier time'],['Frame narrative','A story told within another story'],['Third-person limited','Narration that follows one character’s thoughts'],['Cliffhanger','Ending a section at a suspenseful moment']],
+ f:[['Which sentence best shows, rather than tells, that a character is cold?','Maya tucked her hands into her sleeves and stamped her feet on the frozen sidewalk.',[['Maya was very cold.','This tells the feeling directly.'],'It was a cold day for Maya.','Maya felt cold and uncomfortable.'],'Concrete actions let the reader infer the feeling.'],
+  ['Which is punctuated correctly?','“We should leave now,” Sam said.',['“We should leave now”, Sam said.','“We should leave now.” Sam said.','We should leave now, “Sam said.”'],'In American English, the comma goes inside the closing quotation mark.']]});
+U('en_pod_prod','Podcast production',{teach:{w:'Good audio keeps listeners listening. Production skills turn a conversation into a polished episode.',
+ l:['Recording: use a decent microphone close to the speaker (about a hand’s width), record in a small room with soft surfaces to reduce echo, and record a few seconds of **room tone** for editing.',
+ 'Levels: avoid **clipping** (audio too loud, which distorts). Aim for speech peaking around −6 dB to −12 dB.',
+ 'Editing: cut filler and long pauses, add music beds and transitions, and keep consistent loudness across episodes.',
+ 'Ethics and law: get **consent** to record and publish, fact-check claims, attribute sources, and use music you have rights to (royalty-free or licensed).'],
+ k:['Soft rooms, close mics.','Avoid clipping.','Get consent and use licensed music.'],
+ m:['Using a popular song without permission.']},
+ t:[['Clipping','Distortion when audio is recorded too loud'],['Room tone','Recording of a room’s natural background sound'],['Music bed','Background music under speech'],['Royalty-free music','Music licensed for use without per-use fees'],['B-roll audio','Background sound that sets a scene'],['Show notes','Written summary and links for an episode']],
+ s:[['Producing an episode','Plan and research','Write questions or a script','Record','Edit and mix','Publish with show notes']],
+ f:[['Your interview audio crackles and distorts on loud laughs. What happened?','The audio clipped because levels were too high.',['The room was too soft.','The microphone was too far away.','The music bed was too quiet.'],'Lower the input gain to prevent clipping.']]});
+U('en_research','Research and citation',{teach:{w:'Research skills help you find trustworthy information and give credit to the people whose ideas you use.',
+ l:['Evaluate sources with questions like: Who wrote it, and are they an expert? When was it published? What evidence does it give? Is it trying to sell or persuade? Can you confirm it elsewhere (**lateral reading**)?',
+ '**Primary sources** are firsthand (letters, original data, interviews, speeches); **secondary sources** analyze them (textbooks, reviews).',
+ '**Plagiarism** is presenting others’ words or ideas as your own. Avoid it by quoting with quotation marks, paraphrasing in your own words **and** citing either way.',
+ 'MLA style uses in-text citations like (Smith 42) and a **Works Cited** page. APA uses (Smith, 2020) and a References page.'],
+ k:['Check author, date, evidence, purpose.','Cite quotes and paraphrases.','Primary = firsthand.'],
+ m:['Thinking paraphrased ideas don’t need citations.']},
+ t:[['Primary source','Firsthand account or original data'],['Secondary source','Analysis of primary sources'],['Plagiarism','Using others’ work without credit'],['Paraphrase','Restating an idea in your own words'],['Works Cited','MLA list of sources'],['Lateral reading','Checking other sites to judge a source’s credibility']],
+ g:[['Primary sources','A diary from 1918','A scientist’s original lab data','A recorded interview with a witness'],['Secondary sources','A history textbook chapter','A documentary analyzing a war','A literary critic’s essay']],
+ f:[['You paraphrase a statistic from a news article. Do you need to cite it?','Yes, paraphrased ideas and facts still need citations.',[['No, because you used your own words','Changing the words doesn’t change whose idea or data it is.'],'Only if it is longer than a paragraph','Only in science classes'],'Cite both quotes and paraphrases.']]});
+U('en_film2','Mise-en-scène, lighting and sound',{teach:{w:'Every frame of a film is a choice. Analyzing those choices is like analyzing an author’s word choice.',
+ l:['**Mise-en-scène** is everything placed in the frame: setting, props, costume, makeup, actors’ positions and lighting.',
+ 'Lighting: **high-key** (bright, even, few shadows; comedies) vs. **low-key** (strong shadows and contrast; thrillers, film noir). **Backlighting** creates silhouettes.',
+ 'Camera movement: **pan** (turns left/right), **tilt** (up/down), **tracking/dolly** (camera moves through space), **zoom** (lens changes; camera doesn’t move), and **handheld** (shaky, urgent).',
+ 'Color and sound: cool blues can suggest isolation; warm tones intimacy. A **sound bridge** carries sound from one scene into the next.'],
+ k:['Mise-en-scène = everything in the frame.','High-key bright; low-key shadowy.','Pan and tilt turn; tracking moves.'],
+ m:['Calling a zoom a tracking shot.']},
+ t:[['Mise-en-scène','Everything arranged within the frame'],['Low-key lighting','Dark, high-contrast lighting'],['High-key lighting','Bright, even lighting'],['Pan','Camera turns horizontally'],['Tracking shot','Camera physically moves alongside the action'],['Sound bridge','Sound that carries over a cut to the next scene']],
+ f:[['A horror film shows a hallway in deep shadows with one harsh light. This is…','Low-key lighting',[['High-key lighting','High-key lighting is bright and even.'],'A sound bridge','A pan'],'Shadows and contrast create unease.']]});
+U('en_gothic','Gothic conventions',{teach:{w:'Gothic literature uses fear and the uncanny to explore guilt, madness and the dark sides of human nature.',
+ l:['Conventions: gloomy settings (castles, old houses, storms), the **supernatural** or seemingly supernatural, madness and doubles, secrets from the past, and an atmosphere of **suspense** and dread.',
+ 'An **unreliable narrator** can’t be fully trusted. Poe’s narrator in “The Tell-Tale Heart” insists he is sane while describing a murder.',
+ 'The **uncanny** is something familiar made strange and disturbing.',
+ 'Key works: Horace Walpole, *The Castle of Otranto* (1764, often called the first Gothic novel); Mary Shelley, *Frankenstein* (1818); Edgar Allan Poe’s tales; Bram Stoker, *Dracula* (1897); Robert Louis Stevenson, *Strange Case of Dr Jekyll and Mr Hyde* (1886).'],
+ k:['Setting, suspense, the supernatural.','Unreliable narrators.','Frankenstein (1818), Dracula (1897).'],
+ m:['Thinking “Frankenstein” is the monster’s name. Victor Frankenstein is the scientist.']},
+ t:[['Unreliable narrator','Narrator whose account can’t be fully trusted'],['The uncanny','Familiar things made strange and disturbing'],['Doppelgänger','A double of a living person'],['Atmosphere','The overall feeling created by setting and description'],['Suspense','Anxious uncertainty about what will happen']],
+ f:[['What makes this narrator unreliable?','He insists he isn’t mad while describing himself in an extreme, agitated way.',['He speaks in the first person.','He mentions hearing.','He uses dashes.'],'The frantic denial of madness makes readers doubt his judgment.',{p:'True!—nervous—very, very dreadfully nervous I had been and am; but why will you say that I am mad? The disease had sharpened my senses—not destroyed—not dulled them. Above all was the sense of hearing acute.',src:'Edgar Allan Poe, “The Tell-Tale Heart” (1843)'}],
+  ['How does Victor feel the moment his creation comes to life?','Horrified and disgusted, after years of obsessive effort',['Proud and satisfied','Bored','Relieved to rest'],'“The beauty of the dream vanished, and breathless horror and disgust filled my heart.”',{p:'I had worked hard for nearly two years, for the sole purpose of infusing life into an inanimate body. For this I had deprived myself of rest and health. I had desired it with an ardour that far exceeded moderation; but now that I had finished, the beauty of the dream vanished, and breathless horror and disgust filled my heart.',src:'Mary Shelley, Frankenstein (1818; revised 1831)'}],
+  ['Which Gothic element does this opening establish?','A gloomy, isolated mood',['A cheerful festival','A comic misunderstanding','A scientific experiment'],'Midnight, dreariness, weariness and “forgotten lore” create gloom.',{p:'Once upon a midnight dreary, while I pondered, weak and weary,\nOver many a quaint and curious volume of forgotten lore—',src:'Edgar Allan Poe, “The Raven” (1845)'}]]});
+U('en_dystopia','Dystopian conventions',{teach:{w:'Dystopian stories exaggerate trends in our own world to warn readers about where they might lead.',
+ l:['A **utopia** is an imagined perfect society; a **dystopia** is a society that seems ideal or orderly but is oppressive.',
+ 'Common features: **government or corporate control**, **surveillance**, propaganda, loss of individuality, technology used for control, and a **protagonist who questions the system**.',
+ 'Classics: E. M. Forster, “The Machine Stops” (1909); Yevgeny Zamyatin, *We* (written 1920–21); Aldous Huxley, *Brave New World* (1932); George Orwell, *Nineteen Eighty-Four* (1949); Ray Bradbury, *Fahrenheit 451* (1953); Lois Lowry, *The Giver* (1993).',
+ 'Analysis question: what present-day fear or trend is the author warning about?'],
+ k:['Dystopia = oppressive “ideal” society.','Surveillance, control, conformity.','Ask what real trend is being critiqued.'],
+ m:['Calling any post-apocalyptic story a dystopia. Dystopias are about controlling societies, not just disasters.']},
+ t:[['Dystopia','Imagined oppressive society'],['Utopia','Imagined perfect society'],['Propaganda','Biased information spread to control opinion'],['Surveillance','Close monitoring of people'],['Conformity','Behaving like everyone else'],['Totalitarian','Government with total control over citizens']],
+ f:[['What does the comparison to “the cell of a bee” suggest about this society?','People live in identical, isolated units, like parts of a hive.',['People love nature.','The room is large and luxurious.','Bees rule the world.'],'A hexagonal cell implies sameness and a hive-like, controlled society.',{p:'Imagine, if you can, a small room, hexagonal in shape, like the cell of a bee. It is lighted neither by window nor by lamp, yet it is filled with a soft radiance.',src:'E. M. Forster, “The Machine Stops” (1909)'}],
+  ['In Fahrenheit 451, what is the job of the “firemen”?','Burning books',['Putting out fires','Writing books','Teaching reading'],'The title refers to the temperature at which paper burns.']]});
+U('en_scifi','Classic science fiction',{teach:{w:'Science fiction asks “what if?” to explore how science and technology change what it means to be human.',
+ l:['Subgenres: **hard SF** (scientific accuracy), **space opera** (epic adventures), **time travel**, **alien contact**, **cyberpunk** (high tech, low life), **alternate history**.',
+ 'Founding works: Mary Shelley, *Frankenstein* (1818); Jules Verne, *Twenty Thousand Leagues Under the Seas* (1870); H. G. Wells, *The Time Machine* (1895) and *The War of the Worlds* (1898).',
+ 'Later classics: Isaac Asimov’s robot stories and *Foundation*, Ray Bradbury’s *The Martian Chronicles*, Ursula K. Le Guin’s *The Left Hand of Darkness*, Octavia E. Butler’s *Kindred* and *Parable of the Sower*.',
+ 'Science fiction often critiques its own time: Wells’s Martians invert colonialism by making Britain the invaded country.'],
+ k:['“What if?” stories.','Wells and Verne founded modern SF.','SF often critiques its own era.'],
+ m:['Thinking science fiction is only about the future. It is about ideas, and often about the present.']},
+ t:[['Hard science fiction','SF emphasizing scientific accuracy'],['Space opera','Epic adventure set in space'],['Cyberpunk','High-tech, gritty future societies'],['Alternate history','Story where history went differently'],['Speculative fiction','Broad term for SF, fantasy and related genres']],
+ f:[['What mood does this opening create?','Unsettling: humans are being studied without knowing it.',['Comic','Romantic','Celebratory'],'Humanity is watched “keenly and closely” by greater intelligences: a reversal that unsettles readers.',{p:'No one would have believed in the last years of the nineteenth century that this world was being watched keenly and closely by intelligences greater than man’s and yet as mortal as his own;',src:'H. G. Wells, The War of the Worlds (1898)'}],
+  ['What does the narrator’s parenthetical remark tell us?','The character’s real name isn’t given; “the Time Traveller” is a label.',['The narrator is the Time Traveller.','The story is a poem.','The Time Traveller is a woman.'],'He is named by what he does, keeping the focus on the idea.',{p:'The Time Traveller (for so it will be convenient to speak of him) was expounding a recondite matter to us.',src:'H. G. Wells, The Time Machine (1895)'}]]});
+U('en_aal','African American literature',{teach:{w:'African American literature spans centuries of resistance, art and identity, and has shaped American literature as a whole.',
+ l:['**Slave narratives**: firsthand accounts that argued for abolition, such as Frederick Douglass’s *Narrative of the Life of Frederick Douglass, an American Slave* (1845) and Harriet Jacobs’s *Incidents in the Life of a Slave Girl* (1861).',
+ 'Poets like **Phillis Wheatley** (first published book of poetry by an African American woman, 1773) and **Paul Laurence Dunbar**.',
+ 'The **Harlem Renaissance** (1920s–30s): Langston Hughes, Zora Neale Hurston (*Their Eyes Were Watching God*, 1937), Claude McKay, Countee Cullen.',
+ 'Later: Richard Wright, Ralph Ellison (*Invisible Man*, 1952), James Baldwin, Lorraine Hansberry (*A Raisin in the Sun*, 1959), Toni Morrison (*Beloved*; Nobel Prize, 1993), August Wilson.',
+ 'Recurring ideas: freedom, identity, **double consciousness** (W. E. B. Du Bois, *The Souls of Black Folk*, 1903), community, music and oral tradition.'],
+ k:['Slave narratives argued for abolition.','Harlem Renaissance: Hughes, Hurston.','Du Bois: double consciousness.'],
+ m:['Placing every Black writer in the Harlem Renaissance.']},
+ t:[['Slave narrative','Firsthand account of enslavement'],['Double consciousness','Du Bois’s idea of seeing oneself through others’ eyes'],['Harlem Renaissance','1920s–30s movement of Black arts in Harlem'],['Abolition','Movement to end slavery'],['Oral tradition','Stories passed down by speaking']],
+ f:[['What turning point does Douglass announce in this sentence?','His change from an enslaved person in body and spirit to someone who claims his full humanity',['His move to a new city','His first job as a writer','His marriage'],'The chiasmus reverses “man” and “slave” to show his transformation.',{p:'You have seen how a man was made a slave; you shall see how a slave was made a man.',src:'Frederick Douglass, Narrative of the Life of Frederick Douglass (1845)'}],
+  ['What is the “mask” in this poem?','A cheerful appearance that hides pain',['A Halloween costume','A theater prop','A medical device'],'The mask “grins and lies,” hiding cheeks and eyes: a public face concealing suffering.',{p:'We wear the mask that grins and lies,\nIt hides our cheeks and shades our eyes,—\nThis debt we pay to human guile;',src:'Paul Laurence Dunbar, “We Wear the Mask” (1895)'}],
+  ['Who described “double consciousness” in The Souls of Black Folk (1903)?','W. E. B. Du Bois',['Booker T. Washington','Langston Hughes','Toni Morrison'],'Du Bois described the experience of seeing oneself through others’ eyes.']]});
+U('en_asam','Asian American literature',{teach:{w:'Asian American literature explores immigration, family, language, belonging and resistance to exclusion.',
+ l:['Historical context: the **Chinese Exclusion Act** (1882), the first major U.S. law barring immigration by a specific nationality; the incarceration of Japanese Americans under **Executive Order 9066** (1942); and the **Immigration and Nationality Act of 1965**, which ended national-origin quotas.',
+ 'Early voices: Sui Sin Far (Edith Maude Eaton), *Mrs. Spring Fragrance* (1912); Carlos Bulosan, *America Is in the Heart* (1946); John Okada, *No-No Boy* (1957).',
+ 'Later works: Maxine Hong Kingston, *The Woman Warrior* (1976); Amy Tan, *The Joy Luck Club* (1989); Jhumpa Lahiri, *Interpreter of Maladies* (Pulitzer Prize, 2000); Viet Thanh Nguyen, *The Sympathizer* (Pulitzer Prize, 2016).',
+ 'Common themes: generational conflict, translation and silence, memory, the “model minority” myth, and **hyphenated identity**.'],
+ k:['Chinese Exclusion Act (1882).','Executive Order 9066 (1942).','Themes of family, language and belonging.'],
+ m:['Treating “Asian American” as one single experience. It includes many cultures and histories.']},
+ t:[['Chinese Exclusion Act','1882 law barring Chinese laborers from immigrating'],['Executive Order 9066','1942 order leading to Japanese American incarceration'],['Model minority myth','Stereotype that erases differences and struggles among Asian Americans'],['Hyphenated identity','Identity shaped by two or more cultures'],['Diaspora','Population living away from its ancestral homeland']],
+ f:[['Which book is set partly during Japanese American incarceration’s aftermath and follows a man who refused the draft?','No-No Boy by John Okada',['The Joy Luck Club by Amy Tan','The Woman Warrior by Maxine Hong Kingston','Interpreter of Maladies by Jhumpa Lahiri'],'No-No Boy (1957) follows Ichiro after WWII.'],
+  ['What did the 1965 Immigration and Nationality Act change?','It ended the national-origin quota system.',['It barred all immigration.','It created Executive Order 9066.','It applied only to Europe.'],'It opened immigration more broadly, including from Asia.']]});
+U('en_identity','Literary lenses: race and gender',{teach:{w:'Critical lenses are tools for asking new questions about power and identity in any text.',
+ l:['A **literary lens** is a perspective for analysis. **Feminist criticism** asks how texts portray gender and power. **Critical race theory** and related approaches ask how race and racism shape texts and readers. **Historical/cultural criticism** places a text in its time.',
+ 'Kate Chopin’s “The Story of an Hour” (1894) and Charlotte Perkins Gilman’s “The Yellow Wallpaper” (1892) are often read through a feminist lens: both portray women constrained by marriage and medicine in the 1890s.',
+ 'Using a lens: identify who has power, whose voices are heard or silenced, and how the text reinforces or challenges norms of its time.',
+ 'Strong analysis supports claims with textual evidence and avoids judging the past only by present standards without explaining context.'],
+ k:['A lens is a question you bring to a text.','Ask who has power and whose voice is missing.','Support claims with evidence and context.'],
+ m:['Using a lens to summarize instead of analyze.']},
+ t:[['Literary lens','Perspective used to analyze a text'],['Feminist criticism','Analysis of gender, power and representation'],['Historical criticism','Analysis that places a text in its historical context'],['Marginalized','Pushed to the edges of power or attention'],['Stereotype','Oversimplified idea about a group']],
+ f:[['Why does the narrator say she and her husband “secure[d] ancestral halls”? What is the tone?','Ironic: she sounds uneasy, suggesting something is wrong with the house.',['Joyful and proud','Angry at her ancestors','Purely factual'],'The phrase “mere ordinary people” hints at unease that the story develops.',{p:'It is very seldom that mere ordinary people like John and myself secure ancestral halls for the summer.',src:'Charlotte Perkins Gilman, “The Yellow Wallpaper” (1892)'}],
+  ['Why does the story begin by noting Mrs. Mallard’s heart trouble?','It foreshadows the ending and frames her as fragile in others’ eyes.',['It explains her job.','It describes the weather.','It shows she is a doctor.'],'Her “heart trouble” sets up the ironic ending.',{p:'Knowing that Mrs. Mallard was afflicted with a heart trouble, great care was taken to break to her as gently as possible the news of her husband’s death.',src:'Kate Chopin, “The Story of an Hour” (1894)'}]]});
+
+COURSE('English 1',{intro:'English 1 builds close reading and clear writing: the elements of story, sentence craft, grammar and vocabulary.',units:['en_reading','story_parts','devices','en_grammar','pos','agreement','vocab']});
+COURSE('English 2',{intro:'English 2 focuses on argument and analysis across fiction and nonfiction.',units:['en_argument','appeals','en_fallacies','devices','usage','vocab']});
+COURSE('English 3',{intro:'English 3 surveys American literature and its major movements, and the speeches that shaped the nation.',units:['en_movements','authors','en_speeches','devices','roots','vocab']});
+COURSE('AP English Language',{intro:'AP English Language is the study of rhetoric: how writers and speakers persuade, and how to write persuasive, synthesized arguments.',units:['en_rhetoric','appeals','en_speeches','en_fallacies','en_argument','usage','agreement','vocab']});
+COURSE('AP English Literature',{intro:'AP English Literature is close reading of poetry, drama and fiction: how literary choices create meaning.',units:['en_poetry','devices','en_drama','story_parts','authors','vocab']});
+COURSE('Creative Writing',{intro:'Creative Writing develops your own fiction and poetry through craft techniques, workshop and revision.',units:['en_craft','story_parts','devices','en_poetry','vocab_match']});
+COURSE('Podcasting & Storytelling',{intro:'Podcasting & Storytelling covers interviewing, scripting and producing audio stories.',units:['podcast','story_parts','en_craft','en_pod_prod']});
+COURSE('Expository Reading & Writing',{intro:'Expository Reading & Writing prepares you for college and careers: reading nonfiction critically, researching and writing clear arguments.',units:['en_research','appeals','en_argument','usage','roots']});
+COURSE('Film as Literature',{intro:'Film as Literature teaches you to read movies the way you read books: shots, lighting, sound, editing and story.',units:['film','en_film2','story_parts','en_craft']});
+COURSE('Gothic Literature',{intro:'Gothic Literature explores horror, suspense and the uncanny, from the earliest Gothic novels to modern tales.',units:['en_gothic','authors','devices','vocab']});
+COURSE('Dystopian Literature',{intro:'Dystopian Literature examines imagined societies that warn us about trends in our own.',units:['en_dystopia','story_parts','devices','vocab']});
+COURSE('Classic Science Fiction',{intro:'Classic Science Fiction explores big “what if?” stories and the human questions they raise.',units:['en_scifi','authors','story_parts','vocab']});
+COURSE('African American Literature',{intro:'African American Literature traces voices, movements and masterworks from slave narratives to the present.',units:['en_aal','devices','en_poetry','story_parts','vocab']});
+COURSE('Asian American Literature',{intro:'Asian American Literature explores identity, family and belonging across generations and histories.',units:['en_asam','devices','story_parts','vocab']});
+COURSE('Race & Gender in Literature',{intro:'Race & Gender in Literature uses critical lenses to examine how texts shape and question ideas about identity.',units:['en_identity','appeals','en_argument','devices','vocab']});
+
+/* New units: MATH (computational, with worked steps) */
+G.geo_volume=sk('Volume',d=>{const r=Math.random(),a=ri(2,9),b=ri(2,9),h=ri(2,10);
+ if(r<.3)return Q(`What is the volume of a rectangular prism ${a} by ${b} by ${h}?`,a*b*h,[`V = length × width × height`,`${a} × ${b} × ${h} = ${a*b*h} cubic units`],[2*(a*b+b*h+a*h),a+b+h,a*b]);
+ if(r<.55)return X(MC(`What is the volume of a cylinder with radius ${a} and height ${h}?`,`${a*a*h}π`,[`${2*a*h}π`,`${a*h}π`,`${a*a*h}`,`${2*a*a*h}π`]),[`V = πr²h`,`π × ${a}² × ${h} = π × ${a*a} × ${h} = ${a*a*h}π`]);
+ if(r<.78){const rr=rp([3,6,9]),hh=ri(1,6)*2;return X(MC(`What is the volume of a cone with radius ${rr} and height ${hh}?`,`${rr*rr*hh/3}π`,[`${rr*rr*hh}π`,`${rr*hh}π`,`${rr*rr*hh/2}π`]),[`V = (1/3)πr²h`,`(1/3) × π × ${rr}² × ${hh} = (1/3) × ${rr*rr*hh}π = ${rr*rr*hh/3}π`],'A cone holds exactly 1/3 of the cylinder with the same base and height.');}
+ const rr=rp([3,6]);return X(MC(`What is the volume of a sphere with radius ${rr}?`,`${4*rr*rr*rr/3}π`,[`${4*rr*rr}π`,`${rr*rr*rr}π`,`${4*rr*rr*rr}π`]),[`V = (4/3)πr³`,`(4/3) × ${rr}³ π = (4/3) × ${rr*rr*rr}π = ${4*rr*rr*rr/3}π`]);});
+T('geo_volume',{w:'Volume measures how much space a 3D object fills: tank capacity, concrete for a foundation, packaging and medicine doses.',
+ l:['Volume is measured in **cubic units** (cm³, m³).','= Prism: V = Bh (base area × height); rectangular prism: V = lwh\n= Cylinder: V = πr²h\n= Cone: V = (1/3)πr²h\n= Pyramid: V = (1/3)Bh\n= Sphere: V = (4/3)πr³','A cone (or pyramid) holds **one-third** of the matching cylinder (or prism).','If every length is multiplied by k, volume is multiplied by **k³**.'],
+ k:['V = Bh for prisms and cylinders.','Cones and pyramids: one-third of that.','Sphere: (4/3)πr³.'],m:['Using diameter instead of radius.','Forgetting the 1/3 for cones and pyramids.']});
+G.geo_similar=sk('Similar triangles',d=>{const k=rp([2,3,4,1.5,2.5]),a=ri(2,9)*2,b=ri(2,9)*2,c=ri(2,9)*2;const r=Math.random();
+ if(r<.6)return Q(`Triangle ABC is similar to triangle DEF. AB = ${a}, BC = ${b}, and DE = ${fmtN(a*k)}. What is EF?`,b*k,[`Scale factor = DE ÷ AB = ${fmtN(a*k)} ÷ ${a} = ${k}.`,`EF corresponds to BC: ${b} × ${k} = ${fmtN(b*k)}.`],[b+a*k-a,a*k,b/k]);
+ return Q(`Two similar triangles have a scale factor of ${k}. The smaller triangle’s perimeter is ${a+b+c}. What is the larger triangle’s perimeter?`,(a+b+c)*k,[`Perimeters scale by the same factor as sides.`,`${a+b+c} × ${k} = ${fmtN((a+b+c)*k)}`],[(a+b+c)*k*k,(a+b+c)+k,(a+b+c)/k]);});
+T('geo_similar',{w:'Similar figures let you measure things you can’t reach directly, like the height of a tree from its shadow.',
+ l:['**Similar** figures have the same shape: corresponding angles are equal and corresponding sides are **proportional**.','The **scale factor** k = (side in new figure) ÷ (matching side in original). Multiply any side by k to get its match.','Triangles are similar if two pairs of angles are equal (**AA similarity**), or by SSS or SAS similarity.','Scaling: lengths and perimeters × k; areas × k²; volumes × k³.'],
+ k:['Match corresponding sides carefully.','Perimeter × k, area × k².'],m:['Pairing sides in the wrong order.','Multiplying area by k instead of k².']});
+G.geo_transform=sk('Transformations',d=>{const x=nz(-6,6),y=nz(-6,6),t=rp(['tr','rx','ry','r90','r180','ryx']);let a,b,desc,step;
+ if(t==='tr'){const h=nz(-5,5),v=nz(-5,5);a=x+h;b=y+v;desc=`translated ${Math.abs(h)} ${h>0?'right':'left'} and ${Math.abs(v)} ${v>0?'up':'down'}`;step=`Add ${h} to x and ${v} to y.`;}
+ else if(t==='rx'){a=x;b=-y;desc='reflected over the x-axis';step='(x, y) → (x, −y)';}
+ else if(t==='ry'){a=-x;b=y;desc='reflected over the y-axis';step='(x, y) → (−x, y)';}
+ else if(t==='r90'){a=-y;b=x;desc='rotated 90° counterclockwise about the origin';step='(x, y) → (−y, x)';}
+ else if(t==='r180'){a=-x;b=-y;desc='rotated 180° about the origin';step='(x, y) → (−x, −y)';}
+ else {a=y;b=x;desc='reflected over the line y = x';step='(x, y) → (y, x)';}
+ const ans=`(${mns(a)}, ${mns(b)})`;return X(MC(`Point (${mns(x)}, ${mns(y)}) is ${desc}. Where does it land?`,ans,[`(${mns(-a)}, ${mns(b)})`,`(${mns(a)}, ${mns(-b)})`,`(${mns(b)}, ${mns(a)})`,`(${mns(-a)}, ${mns(-b)})`,`(${mns(a+1)}, ${mns(b)})`,`(${mns(a)}, ${mns(b-1)})`,`(${mns(x)}, ${mns(y)})`]),[step,`(${mns(x)}, ${mns(y)}) → ${ans}`]);});
+T('geo_transform',{w:'Transformations move shapes on the coordinate plane. They are used in animation, game design and robotics.',
+ l:['**Rigid** transformations keep size and shape: translations (slides), reflections (flips) and rotations (turns). **Dilations** change size.','Rules:\n• Reflect over x-axis: (x, y) → (x, −y)\n• Reflect over y-axis: (x, y) → (−x, y)\n• Reflect over y = x: (x, y) → (y, x)\n• Rotate 90° counterclockwise: (x, y) → (−y, x)\n• Rotate 180°: (x, y) → (−x, −y)','Translation by (h, k): (x, y) → (x + h, y + k).'],
+ k:['Rigid transformations keep size and shape.','Memorize the coordinate rules.'],m:['Mixing up which coordinate changes sign in a reflection.']});
+G.alg_plot=sk('Graphing points and lines',d=>{const r=Math.random();
+ if(r<.35){const x=ri(-5,5),y=ri(-5,5);return{type:'plot',prompt:`Plot the point (${x}, ${y}).`,answer:[x,y],ex:[`Start at the origin.`,`Move ${Math.abs(x)} ${x>=0?'right':'left'}, then ${Math.abs(y)} ${y>=0?'up':'down'}.`]};}
+ if(r<.7){const m=nz(-3,3),b=ri(-5,5);return{type:'plot',prompt:`Plot the y-intercept of y = ${m===1?'':m===-1?'−':mns(m)}x ${b<0?'−':'+'} ${Math.abs(b)}.`,answer:[0,b],ex:[`The y-intercept is where x = 0.`,`y = ${m}(0) + ${b} = ${b}, so the point is (0, ${b}).`]};}
+ const m=nz(-2,2),b=ri(-3,3),x=ri(-2,2),y=m*x+b;if(Math.abs(y)>6)return G.alg_plot.g(d);return{type:'plot',prompt:`Plot the point on y = ${m===1?'':m===-1?'−':mns(m)}x ${b<0?'−':'+'} ${Math.abs(b)} where x = ${x}.`,answer:[x,y],ex:[`Substitute x = ${x}: y = ${m}(${x}) + ${b} = ${y}.`,`Plot (${x}, ${y}).`]};});
+T('alg_plot',{w:'Graphing turns equations into pictures, so you can see patterns, trends and solutions.',
+ l:['A point (x, y) is plotted by moving **x** units horizontally (right if positive) and then **y** units vertically (up if positive) from the origin (0, 0).','The four **quadrants** are numbered counterclockwise starting at the top right: I (+, +), II (−, +), III (−, −), IV (+, −).','In y = mx + b, **b** is the y-intercept (where the line crosses the y-axis, at x = 0) and **m** is the slope.','To find a point on a line, choose an x-value, substitute it, and compute y.'],
+ k:['x first (horizontal), then y (vertical).','The y-intercept has x = 0.'],m:['Plotting (y, x) instead of (x, y).']});
+G.alg2_vertex=sk('Parabolas and vertices',d=>{const h=ri(-4,4),k=ri(-4,4),a=rp([1,-1,2,-2,1]);const r=Math.random();
+ const vf=`y = ${a===1?'':a===-1?'−':mns(a)}${h===0?'x':`(x ${h<0?'+':'−'} ${Math.abs(h)})`}²${k===0?'':` ${k<0?'−':'+'} ${Math.abs(k)}`}`;
+ if(r<.4)return{type:'plot',prompt:`Plot the vertex of ${vf}.`,answer:[h,k],ex:[`Vertex form y = a(x − h)² + k has vertex (h, k).`,`Here h = ${h} and k = ${k}.`,`Vertex: (${h}, ${k}). It opens ${a>0?'up (a minimum)':'down (a maximum)'}.`]};
+ if(r<.7)return X(MC(`What is the vertex of ${vf}?`,`(${mns(h)}, ${mns(k)})`,[`(${mns(-h)}, ${mns(k)})`,`(${mns(h)}, ${mns(-k)})`,`(${mns(k)}, ${mns(h)})`,`(${mns(h+1)}, ${mns(k)})`,`(${mns(h)}, ${mns(k+a)})`]),[`Vertex form: y = a(x − h)² + k → vertex (h, k).`,`Watch the sign inside: (x ${h<0?'+':'−'} ${Math.abs(h)}) means h = ${h}.`]);
+ const b=-2*a*h,c=a*h*h+k;return Q(`What is the x-coordinate of the vertex of y = ${a===1?'':a===-1?'−':mns(a)}x² ${b<0?'−':'+'} ${Math.abs(b)}x ${c<0?'−':'+'} ${Math.abs(c)}?`,h,[`x = −b ÷ (2a)`,`−(${b}) ÷ (2 × ${a}) = ${-b} ÷ ${2*a} = ${h}`],[-h,b,k],{mcOnly:true});});
+T('alg2_vertex',{w:'The vertex is the highest or lowest point of a parabola: the maximum height of a ball or the minimum cost of a design.',
+ l:['**Vertex form**: y = a(x − h)² + k, with vertex **(h, k)**. Note the sign flip: (x − 3) means h = 3; (x + 3) means h = −3.','**Standard form**: y = ax² + bx + c. The axis of symmetry and vertex x-coordinate is x = −b ÷ (2a). Substitute to find y.','If a > 0, the parabola opens **up** and the vertex is a minimum. If a < 0, it opens **down** and the vertex is a maximum.'],
+ k:['Vertex (h, k): flip the sign of the number inside the parentheses.','x = −b/2a.','a > 0 opens up.'],m:['Reading (x + 2)² as h = 2. It means h = −2.']});
+G.alg2_exp=sk('Exponential growth and decay',d=>{const r=Math.random(),A=rp([100,200,500,1000,1600]);
+ if(r<.4){const p=rp([5,10,20,25,50]),g=Math.random()<.5;const f=g?1+p/100:1-p/100;return X(MC(`A quantity is modeled by y = ${A}(${fmtN(f)})ᵗ. By what percent does it change each period?`,`${g?'Increases':'Decreases'} by ${p}%`,[`${g?'Decreases':'Increases'} by ${p}%`,`${g?'Increases':'Decreases'} by ${Math.round(f*100)}%`,`Increases by ${fmtN(f)}%`]),[`Growth factor b = ${fmtN(f)}.`,g?`b > 1: growth of ${fmtN(f)} − 1 = ${fmtN(f-1)} → ${p}%.`:`b < 1: decay of 1 − ${fmtN(f)} = ${fmtN(1-f)} → ${p}%.`]);}
+ if(r<.75){const t=ri(1,4);return Q(`A population of ${A} doubles every year. How large is it after ${t} year${t>1?'s':''}?`,A*Math.pow(2,t),[`P = ${A} × 2ᵗ`,`${A} × 2${SUPN(t)} = ${A} × ${Math.pow(2,t)} = ${A*Math.pow(2,t)}`],[A*2*t,A+A*t,A*Math.pow(2,t+1)]);}
+ const t=ri(1,3);return Q(`A ${A} mg sample has a half-life of 1 hour. How many mg remain after ${t} hour${t>1?'s':''}?`,A/Math.pow(2,t),[`Each half-life cuts the amount in half.`,`${A} × (1/2)${SUPN(t)} = ${A} ÷ ${Math.pow(2,t)} = ${fmtN(A/Math.pow(2,t))} mg`],[A/(2*t),A-A/2*t,A/2]);});
+T('alg2_exp',{w:'Exponential models describe compound interest, population growth, viral spread and radioactive decay.',
+ l:['= y = a · bᵗ\na is the starting amount; b is the **growth factor** per period.','b > 1: growth. Percent growth = (b − 1) × 100%. 1.05 → 5% growth.\nb < 1: decay. Percent decay = (1 − b) × 100%. 0.80 → 20% decay.','Doubling: b = 2. Half-life: b = 1/2 per half-life period.','Linear change adds the **same amount** each period; exponential change multiplies by the **same factor**.'],
+ k:['a = start, b = factor.','b > 1 grows; b < 1 decays.','Constant percent → exponential.'],m:['Reading 0.80 as 80% decay (it is 20% decay).']});
+G.calc_motion=sk('Motion and derivatives',d=>{const a=ri(1,4),b=ri(-6,6),c=ri(0,10),t=ri(1,4);const r=Math.random();const pos=`s(t) = ${a===1?'':a}t² ${b<0?'−':'+'} ${Math.abs(b)}t + ${c}`;
+ if(r<.5)return Q(`An object’s position is ${pos} meters. What is its velocity at t = ${t} seconds?`,2*a*t+b,[`Velocity is the derivative of position: v(t) = ${2*a}t ${b<0?'−':'+'} ${Math.abs(b)}.`,`v(${t}) = ${2*a}(${t}) + ${par(b)} = ${2*a*t+b} m/s`],[a*t*t+b*t+c,2*a*t,a*t+b]);
+ if(r<.8)return Q(`An object’s position is ${pos} meters. What is its acceleration?`,2*a,[`v(t) = ${2*a}t + ${par(b)}`,`a(t) = v′(t) = ${2*a} m/s² (constant)`],[a,2*a*t+b,b]);
+ return Q(`An object’s position is ${pos} meters. At what time is its velocity zero?`,-b/(2*a),[`v(t) = ${2*a}t + ${par(b)} = 0`,`t = ${-b} ÷ ${2*a} = ${fmtN(-b/(2*a))} s`],[b/(2*a),-b,c],{mcOnly:true});});
+T('calc_motion',{w:'Derivatives connect position, velocity and acceleration: the math behind cars, rockets and video-game physics.',
+ l:['If s(t) is position, then **velocity** v(t) = s′(t) and **acceleration** a(t) = v′(t) = s″(t).','Velocity zero → the object is momentarily stopped (often where it changes direction).','Example: s(t) = 2t² − 8t + 3 → v(t) = 4t − 8 → v = 0 at t = 2 → a(t) = 4.'],
+ k:['Position → derivative → velocity → derivative → acceleration.'],m:['Plugging t into s(t) when the question asks for velocity.']});
+G.stats_spread=sk('Measures of spread',d=>{const n=rp([5,7,9]),data=Array.from({length:n},()=>ri(1,40)).sort((x,y)=>x-y);const r=Math.random();
+ if(r<.5)return Q(`What is the range of ${rs(data).join(', ')}?`,data[n-1]-data[0],[`Sort: ${data.join(', ')}.`,`Range = max − min = ${data[n-1]} − ${data[0]} = ${data[n-1]-data[0]}`],[data[n-1],data[n-1]+data[0],data[(n-1)/2]]);
+ const lo=data.slice(0,(n-1)/2),hi=data.slice((n+1)/2),med=a=>a.length%2?a[(a.length-1)/2]:(a[a.length/2-1]+a[a.length/2])/2,q1=med(lo),q3=med(hi);
+ return Q(`What is the interquartile range (IQR) of ${data.join(', ')}?`,q3-q1,[`Median = ${data[(n-1)/2]}. Lower half: ${lo.join(', ')}; upper half: ${hi.join(', ')}.`,`Q1 = ${fmtN(q1)}, Q3 = ${fmtN(q3)}.`,`IQR = Q3 − Q1 = ${fmtN(q3-q1)}`],[data[n-1]-data[0],q3,q1]);});
+T('stats_spread',{w:'Spread tells you how consistent data is: two classes can have the same average but very different results.',
+ l:['**Range** = maximum − minimum. Simple, but sensitive to outliers.','**Interquartile range (IQR)** = Q3 − Q1, the spread of the middle 50%. Q1 is the median of the lower half; Q3 the median of the upper half. It resists outliers.','**Standard deviation** measures typical distance from the mean. Larger SD = more spread.','An **outlier** is often defined as a value more than 1.5 × IQR below Q1 or above Q3.'],
+ k:['Range = max − min.','IQR = Q3 − Q1.','IQR resists outliers.'],m:['Finding the range of unsorted data by subtracting the first and last numbers listed.']});
+U('stats_study','Sampling and study design',{teach:{w:'How data is collected decides what conclusions are allowed. This is the difference between a real finding and a misleading headline.',
+ l:['A **population** is the whole group of interest; a **sample** is the part you measure. **Random sampling** gives every member a fair chance and lets you generalize to the population.',
+ '**Bias** makes results systematically wrong: voluntary response (only people who care respond), convenience sampling (surveying whoever is nearby), undercoverage, and leading questions.',
+ 'An **observational study** watches without assigning treatments; it can show association. A **randomized experiment** assigns treatments randomly and can show **cause and effect**.',
+ 'Larger random samples reduce variability, but a huge biased sample is still biased.'],
+ k:['Random sampling → generalize.','Random assignment → causation.','Bias doesn’t shrink with sample size.'],
+ m:['Thinking a big online poll must be accurate. Voluntary response is biased no matter how big.']},
+ t:[['Population','Entire group a study wants to learn about'],['Sample','Part of the population that is measured'],['Random sample','Every member has an equal chance of being chosen'],['Voluntary response bias','Only people who choose to respond are counted'],['Convenience sample','Choosing whoever is easiest to reach'],['Observational study','Researchers observe without assigning treatments'],['Experiment','Researchers assign treatments to subjects'],['Confounding variable','Hidden factor that affects both variables']],
+ g:[['Can show cause and effect','Randomized experiment with a control group'],['Can show only association','Survey of students’ sleep and grades','Observational study of coffee drinkers','Comparing cities with and without parks']],
+ f:[['A website asks visitors to vote on whether school should be year-round. 5,000 people vote. Why is this unreliable?','It is a voluntary response sample, so people with strong opinions are overrepresented.',[['5,000 is too small','Size isn’t the problem; the way people were chosen is.'],'Online votes are illegal.','It used a random sample.'],'Self-selected samples are biased.'],
+  ['To test whether a new study app improves grades, which design allows a cause-and-effect conclusion?','Randomly assign students to use the app or not, then compare grades.',['Compare grades of students who chose to use the app with those who didn’t.','Survey app users about their grades.','Ask teachers which students seem smarter.'],'Random assignment balances other factors between groups.']]});
+
+COURSE('Algebra I',{intro:'Algebra I is the language of variables and equations. You’ll build number sense, solve equations, graph lines and model real situations.',units:['int_ops','fractions','percent','eval_f','lin_solve','alg_plot','slope','exponents','systems']});
+COURSE('Geometry',{intro:'Geometry studies shape, size and position. You’ll work with angles, triangles, circles, transformations, similarity, area and volume.',units:['angles','tri_angle','geo_transform','geo_similar','pythag','polygon','area','circle','geo_volume']});
+COURSE('Algebra II',{intro:'Algebra II extends algebra to quadratics, polynomials, exponentials, logarithms, sequences and complex numbers.',units:['exponents','factor','quad_roots','alg2_vertex','complex','alg2_exp','logs','inverse','sequences']});
+COURSE('Precalculus',{intro:'Precalculus prepares you for calculus with functions, trigonometry, the unit circle and their graphs.',units:['inverse','logs','radians','trig','trig_graph','sequences']});
+COURSE('Calculus',{intro:'Calculus is the mathematics of change. You’ll learn limits, derivatives and integrals, and how they describe motion and accumulation.',units:['limits','deriv','deriv_at','deriv_fn','calc_motion','integral']});
+COURSE('Statistics',{intro:'Statistics is the science of learning from data: describing it, collecting it well, and reasoning about chance.',units:['center','stats_spread','stats_study','prob','zscore','percent']});
+COURSE('Craft and Structure',{intro:'Craft and Structure questions test vocabulary in context, how texts are built, and how two texts relate.'});
+COURSE('Information and Ideas',{intro:'Information and Ideas questions test central ideas, evidence (textual and from data), and logical inferences.'});
+COURSE('Standard English Conventions',{intro:'Standard English Conventions questions test sentence boundaries, punctuation, agreement and verb forms.'});
+COURSE('Expression of Ideas',{intro:'Expression of Ideas questions test transitions and using notes to accomplish a specific writing goal.'});
+COURSE('Algebra',{intro:'SAT Algebra covers linear equations, inequalities, functions and systems, and what they mean in real situations.'});
+COURSE('Advanced Math',{intro:'SAT Advanced Math covers quadratics, exponentials, function notation and equivalent expressions.'});
+COURSE('Problem-Solving and Data Analysis',{intro:'Problem-Solving and Data Analysis covers percentages, rates, units, statistics and probability.'});
+COURSE('Geometry and Trigonometry',{intro:'SAT Geometry and Trigonometry covers area and volume, triangles, right-triangle trig and circles.'});
+
+/* Apply each course outline (unit order) after all units are registered. */
+applyOutlines();
+
 /* ================= SUBJECTS & CHARACTERS ================= */
 const SUBJECTS = [
  {id:'engineering', name:'Engineering', mate:'dahlia', c:'#1f5fd6', blurb:'Design, build, code and secure the systems around you.'},
@@ -1895,7 +4317,7 @@ function matchLogic(it){let selL=null,selR=null,left=it.pairs.length,miss=0;
    if(!left){CHECKED=true;L.right++;L.combo++;L.max=Math.max(L.max,L.combo);bumpQuest('combo',L.combo,true);feedback(true,miss?`${miss} mismatch${miss>1?'es':''}, nice recovery!`:'All pairs matched!');}}};}
 const keyOf=it=>it.type+':'+(it.prompt||'')+(it.quote||'')+(it.source||'')+(it.answer||'')+(it.pairs?it.pairs.map(p=>p[0]).join():'');
 function check(skipped){const it=L.items[L.i];CHECKED=true;let ok=false;
- if(!skipped){if(it.type==='mc')ok=SEL===it.answer;else ok=norm(SEL)===norm(it.answer)||(it.type==='type'&&norm(SEL).replace(/\s/g,'')===norm(it.answer).replace(/\s/g,''));}
+ if(!skipped)ok=gradeItem(it,SEL);
  if(it.type==='mc')$$('.opt').forEach(o=>{const v=it.options[+o.dataset.o];if(v===it.answer)o.classList.add('ok');else if(v===SEL)o.classList.add('no');});
  if(['type','bank','listen'].includes(it.type))bumpQuest('typed',1);
  noteMastery(it,ok);noteStat(it,ok);
@@ -1908,7 +4330,7 @@ function check(skipped){const it=L.items[L.i];CHECKED=true;let ok=false;
  if(L.mode==='speed'){const idx=L.i;setTimeout(()=>{if(L&&L.mode==='speed'&&!L.finished&&L.i===idx)next();},ok?350:900);}}
 const PRAISE=['Nicely done!','Brilliant!','Lit!','Correct!','Amazing!','Spot on!','Bright idea!'];
 function feedback(ok,note=''){const it=L.items[L.i],f=$('#lFoot');f.className='lFoot '+(ok?'ok':'no');
- $('#fb').innerHTML=`<div class="ic">${ok?IC.check.replace('#fff','var(--good)'):`<svg viewBox="0 0 32 32"><path d="M9 9 l14 14 M23 9 l-14 14" stroke="var(--bad)" stroke-width="4.5" stroke-linecap="round"/></svg>`}</div><div><b>${ok?esc(pick(PRAISE)):'Correct solution:'}</b><small>${ok?esc(note):esc(it.type==='match'?'':it.answer)}</small>${it.type!=='match'&&L.mode!=='speed'?`<span class="askRow"><button class="askW" id="askW">${charSVG('watt','happy','','width:24px;animation:none')} ${it.ex?'Show the steps':'Explain my answer'}</button><button class="askW" id="saveQ" title="Save this question to your flashcards">${wci('starO',18)} Save</button><button class="askW" id="repQ" title="Report a problem with this question">${sm(IC.shield,20)} Report</button>${typeof aiConfigured==='function'&&aiConfigured()&&!['sectest','final','placement'].includes(L.mode)?`<button class="askW" id="aiW">${sm(IC.star,20)} Ask Watt (AI)</button>`:''}${it.gk&&!['sectest','final','placement','sat'].includes(L.mode)?`<button class="askW" id="simW">${isPro()?sm(IC.star,20):sm(IC.lock,20)} Try a similar problem${isPro()?'':' · Pro'}</button>`:''}</span>`:''}<div id="wNote"></div></div>`;
+ $('#fb').innerHTML=`<div class="ic">${ok?IC.check.replace('#fff','var(--good)'):`<svg viewBox="0 0 32 32"><path d="M9 9 l14 14 M23 9 l-14 14" stroke="var(--bad)" stroke-width="4.5" stroke-linecap="round"/></svg>`}</div><div><b>${ok?esc(pick(PRAISE)):'Correct solution:'}</b><small>${ok?esc(note):esc(answerText(it))}</small>${it.type!=='match'&&L.mode!=='speed'?`<span class="askRow"><button class="askW" id="askW">${charSVG('watt','happy','','width:24px;animation:none')} ${it.ex?'Show the steps':'Explain my answer'}</button><button class="askW" id="saveQ" title="Save this question to your flashcards">${wci('starO',18)} Save</button><button class="askW" id="repQ" title="Report a problem with this question">${sm(IC.shield,20)} Report</button>${typeof aiConfigured==='function'&&aiConfigured()&&!['sectest','final','placement'].includes(L.mode)?`<button class="askW" id="aiW">${sm(IC.star,20)} Ask Watt (AI)</button>`:''}${it.gk&&!['sectest','final','placement','sat'].includes(L.mode)?`<button class="askW" id="simW">${isPro()?sm(IC.star,20):sm(IC.lock,20)} Try a similar problem${isPro()?'':' · Pro'}</button>`:''}</span>`:''}<div id="wNote"></div></div>`;
  $('#lActs').innerHTML=`<button class="btn ${ok?'good':'bad'}" id="cont">Continue</button>`;$('#cont').onclick=next;$('#cont').focus();
  const aw=$('#askW');if(aw)aw.onclick=()=>{$('#wNote').innerHTML=it.ex&&it.ex.length?stepsHTML(it,ok):`<div class="wattNote">${esc(explain(it,L.c,ok))}</div>`;aw.remove();};
  const svq=$('#saveQ');if(svq)svq.onclick=()=>{if(GUEST){guestNag('Create an account to save flashcards');return;}if(addCard(it)!==false){svq.innerHTML=`${wci('star',18)} Saved`;svq.disabled=true;}};
@@ -3841,6 +6263,146 @@ document.addEventListener('keydown',e=>{const p=e.target.closest&&e.target.close
  else if(e.key==='Tab')closeLangMenus();});
 {const _vp=vProfile;vProfile=function(V){_vp.apply(this,arguments);const r=(V||$('#view')).querySelector('#sdark');const row=r&&r.closest('.setrow');if(row&&!$('#sLang'))row.insertAdjacentHTML('afterend',`<div class="setrow" id="sLang"><span>Site language<small style="display:block;color:var(--muted);font-weight:500;font-size:12px" data-noi18n>Menus and buttons only. Lessons stay in English.</small></span>${langSelHTML('sLangSel')}</div>`);(V||$('#view')).querySelector('#sLangSel').classList.add('wide');paintLangMenus();};}
 paintLangMenus();if(LANG!=='en')setTimeout(()=>setLang(LANG),0);document.documentElement.lang=LANG;
+
+/* =====================================================================
+   TEACHING LESSONS (optional, for every course and unit), NEW QUESTION
+   FORMATS, FEEDBACK FOR EACH WRONG ANSWER, CALIBRATION AND MIXED REVIEW
+   ===================================================================== */
+const NEWTYPES=['order','multi','plot','write','speak'];
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function mdLite(s){return String(s).split('\n').map(line=>{let t=esc(line).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,;:!?]|$)/g,'$1<i>$2</i>');
+ if(/^= /.test(line))return `<div class="tFormula">${t.slice(2)}</div>`;if(/^• /.test(line))return `<li>${t.slice(2)}</li>`;return `<p>${t}</p>`;}).join('').replace(/(<li>.*?<\/li>)+/g,m=>`<ul>${m}</ul>`);}
+function answerText(it){if(it.type==='match')return '';if(it.type==='order')return it.answer.map((s,i)=>`${i+1}. ${s}`).join('  ');if(it.type==='multi')return it.answer.join(', ');if(it.type==='plot')return `(${it.answer[0]}, ${it.answer[1]})`;if(it.type==='write')return 'See the model answer above.';return String(it.answer);}
+const normSp=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-zñ0-9 ]/g,'').replace(/\s+/g,' ').trim();
+function similarity(a,b){a=normSp(a).split(' ');b=normSp(b).split(' ');if(!b.length)return 0;let hit=0;const pool=[...a];for(const w of b){const i=pool.indexOf(w);if(i>=0){hit++;pool.splice(i,1);}}return hit/Math.max(b.length,a.length);}
+function gradeItem(it,sel){
+ if(it.type==='mc')return sel===it.answer;
+ if(it.type==='order')return Array.isArray(sel)&&sel.join('\u0001')===it.answer.join('\u0001');
+ if(it.type==='multi')return Array.isArray(sel)&&sel.length===it.answer.length&&it.answer.every(a=>sel.includes(a));
+ if(it.type==='plot')return Array.isArray(sel)&&sel[0]===it.answer[0]&&sel[1]===it.answer[1];
+ if(it.type==='write')return sel==='__yes';
+ if(it.type==='speak')return similarity(sel,it.answer)>=.75;
+ return norm(sel)===norm(it.answer)||(it.type==='type'&&norm(sel).replace(/\s/g,'')===norm(it.answer).replace(/\s/g,''));}
+
+/* ---------- rendering the new formats ---------- */
+const KINDS={order:'Put these in order',multi:'Select all that apply',plot:'Plot the point',write:'Short written answer',speak:'Speaking'};
+const TEST_MODES=['sectest','final','placement','speed','jump','legendary'];
+function plotSVG(sel,ans,id){const N=6,S=26,W=(2*N+1)*S,c=v=>(v+N)*S+S/2;let g='';
+ for(let i=-N;i<=N;i++){g+=`<line x1="${c(i)}" y1="${S/2}" x2="${c(i)}" y2="${W-S/2}" class="${i===0?'ax':'gl'}"/><line x1="${S/2}" y1="${c(-i)}" x2="${W-S/2}" y2="${c(-i)}" class="${i===0?'ax':'gl'}"/>`;if(i&&i%2===0)g+=`<text x="${c(i)}" y="${c(0)+15}" class="tk">${mns(i)}</text><text x="${c(0)-8}" y="${c(-i)+4}" class="tk" text-anchor="end">${mns(i)}</text>`;}
+ const dot=(p,cls)=>p?`<circle cx="${c(p[0])}" cy="${c(-p[1])}" r="8" class="${cls}"/>`:'';
+ return `<svg viewBox="0 0 ${W} ${W}" class="plotG" id="${id}" role="img" aria-label="Coordinate grid from −6 to 6">${g}${dot(ans,'pAns')}${dot(sel,ans&&sel&&(sel[0]!==ans[0]||sel[1]!==ans[1])?'pBad':'pSel')}</svg>`;}
+function renderNewType(it){const ex=$('#ex'),body=ex.querySelector('.opts');if(body)body.remove();SEL=null;ex.onclick=null;const chk=$('#chk');
+ if(it.type==='order'){ex.insertAdjacentHTML('beforeend',`<p class="sub" style="margin:4px 0 10px">Tap the items in the correct order. Tap a placed item to remove it.</p><ol class="ordLine" id="ordLine" aria-label="Your order"></ol><div class="bank" id="ordBank">${it.tiles.map((w,i)=>`<button class="word" data-t="${i}">${esc(w)}</button>`).join('')}</div>`);
+  const picked=[];const draw=()=>{$('#ordLine').innerHTML=picked.map((ti,j)=>`<li><button class="word on" data-p="${j}">${esc(it.tiles[ti])}</button></li>`).join('');$$('#ordBank [data-t]').forEach(b=>{b.disabled=picked.includes(+b.dataset.t);b.style.visibility=picked.includes(+b.dataset.t)?'hidden':'';});SEL=picked.map(ti=>it.tiles[ti]);chk.disabled=picked.length!==it.tiles.length;};
+  ex.onclick=e=>{if(CHECKED)return;const t=e.target.closest('[data-t]'),p=e.target.closest('[data-p]');if(t){picked.push(+t.dataset.t);sfx.tap();draw();}if(p){picked.splice(+p.dataset.p,1);draw();}};draw();}
+ if(it.type==='multi'){ex.insertAdjacentHTML('beforeend',`<div class="opts" role="group" aria-label="Choices">${it.options.map((o,i)=>`<button class="opt" data-m="${i}" aria-pressed="false"><span class="k">${i+1}</span>${esc(o)}</button>`).join('')}</div>`);
+  const sel=new Set();ex.onclick=e=>{const b=e.target.closest('[data-m]');if(!b||CHECKED)return;const v=it.options[+b.dataset.m];sel.has(v)?sel.delete(v):sel.add(v);b.classList.toggle('sel',sel.has(v));b.setAttribute('aria-pressed',sel.has(v));sfx.tap();SEL=[...sel];chk.disabled=!sel.size;};}
+ if(it.type==='plot'){ex.insertAdjacentHTML('beforeend',`<div class="plotWrap"><div id="plotBox">${plotSVG(null,null,'plotSvg')}</div><div class="plotIn"><label>x <input type="number" id="px" min="-6" max="6" step="1" inputmode="numeric"></label><label>y <input type="number" id="py" min="-6" max="6" step="1" inputmode="numeric"></label><small>Tap the grid, or type the coordinates.</small></div></div>`);
+  const set=(x,y)=>{if(CHECKED)return;x=Math.max(-6,Math.min(6,Math.round(x)));y=Math.max(-6,Math.min(6,Math.round(y)));SEL=[x,y];$('#plotBox').innerHTML=plotSVG(SEL,null,'plotSvg');$('#px').value=x;$('#py').value=y;chk.disabled=false;bind();};
+  const bind=()=>{$('#plotSvg').onclick=e=>{const r=e.currentTarget.getBoundingClientRect(),S=r.width/13;set((e.clientX-r.left)/S-0.5-6,6.5-(e.clientY-r.top)/S);};};bind();
+  const typed=()=>{const x=$('#px').value,y=$('#py').value;if(x!==''&&y!=='')set(+x,+y);};$('#px').oninput=typed;$('#py').oninput=typed;}
+ if(it.type==='write'){ex.insertAdjacentHTML('beforeend',`<textarea class="typeIn" id="wrIn" rows="5" placeholder="Write your answer in a few sentences" aria-label="Your answer"></textarea><div id="wrBox"></div>`);
+  const ti=$('#wrIn');ti.oninput=()=>{chk.disabled=ti.value.trim().length<10;};chk.textContent='Compare';
+  chk.onclick=()=>{if(CHECKED)return;ti.readOnly=true;chk.disabled=true;$('#wrBox').innerHTML=`<div class="wattNote"><b>Model answer</b><p>${esc(it.answer)}</p>${(it.points||[]).length?`<b>A strong answer…</b><ul>${it.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}<p style="margin:10px 0 6px;font-weight:700">Did your answer cover the key points?</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn good" id="wrY">Yes, I covered them</button><button class="btn ghost" id="wrN">Not yet</button>${typeof aiConfigured==='function'&&aiConfigured()?`<button class="btn ghost" id="wrAI">${sm(IC.star,18)} Ask Watt for feedback</button>`:''}</div><div id="wrAIo"></div></div>`;
+   $('#wrY').onclick=()=>{SEL='__yes';check();};$('#wrN').onclick=()=>{SEL='__no';check();};
+   const ai=$('#wrAI');if(ai)ai.onclick=async()=>{ai.disabled=true;$('#wrAIo').innerHTML='<p class="sub">Watt is reading…</p>';try{const t=await aiOnce(`You are Watt, a kind tutor for high school students. Give 2–3 sentences of specific, encouraging feedback on the student’s short answer, comparing it with the key points. Don’t rewrite it for them.\nQuestion: ${it.prompt}\nKey points: ${(it.points||[]).join('; ')}\nModel answer: ${it.answer}\nStudent answer: ${ti.value.slice(0,1200)}`);$('#wrAIo').innerHTML=`<div class="wattNote" style="margin-top:8px">${esc(t)}</div>`;}catch(e){$('#wrAIo').innerHTML=`<p class="err">${esc(typeof aiErrText==='function'?aiErrText(e):'Watt couldn’t answer right now.')}</p>`;}};};}
+ if(it.type==='speak'){ex.insertAdjacentHTML('beforeend',`<div class="speak"><div class="ch">${charSVG(mateFor(L.c),'happy')}</div><div class="say"><button class="link" id="spHear" style="min-height:auto;margin-right:8px" aria-label="Hear it">▶</button><span lang="es">${esc(it.answer)}</span><br><small style="color:var(--muted)">${esc(it.source||'')}</small></div></div><div style="text-align:center;margin:14px 0"><button class="btn" id="spMic" aria-live="polite">Tap and say it</button><p class="sub" id="spOut" style="margin-top:10px" aria-live="polite"></p><button class="link" id="spNo">I can’t speak right now</button></div>`);
+  $('#spHear').onclick=()=>{try{speakEs(it.answer);}catch(e){}};
+  $('#spMic').onclick=()=>{if(CHECKED)return;try{const r=new SR();r.lang='es-ES';r.interimResults=true;r.maxAlternatives=1;$('#spMic').textContent='Listening…';$('#spMic').disabled=true;
+   r.onresult=e=>{const t=[...e.results].map(x=>x[0].transcript).join(' ');$('#spOut').textContent=`You said: “${t}”`;SEL=t;chk.disabled=!t.trim();};
+   r.onerror=()=>{$('#spOut').textContent='I couldn’t hear you. Check microphone permission and try again.';};r.onend=()=>{$('#spMic').disabled=false;$('#spMic').textContent='Try again';};r.start();}catch(e){$('#spOut').textContent='Speaking isn’t available in this browser.';}};
+  $('#spNo').onclick=()=>{P.speakSnooze=Date.now()+60*6e4;save();const ws=it.answer.split(' ');L.items[L.i]={type:'listen',prompt:'Tap what you hear',answer:it.answer,tiles:shuffle([...ws])};renderEx();};}}
+{const _rx=renderEx;renderEx=function(){const it=L.items[L.i];if(!it)return _rx();
+  if(['write','speak'].includes(it.type)&&(TEST_MODES.includes(L.mode)||(it.type==='speak'&&!SR))){let n=null;for(let g=0;g<15&&it.gk&&G[it.gk];g++){const c=G[it.gk].g(it.gd||2);if(!['write','speak'].includes(c.type)){n=c;break;}}if(!n)n=it.type==='speak'?{type:'listen',prompt:'Tap what you hear',answer:it.answer,tiles:shuffle(it.answer.split(' '))}:null;if(n){n.gk=it.gk;n.gd=it.gd;L.items[L.i]=n;return renderEx();}}
+  if(!NEWTYPES.includes(it.type))return _rx();
+  const real=it.type,kind=it.kind;it.kind=kind||KINDS[real];it.type='mc';const opt=it.options;it.options=it.options||[];try{_rx();}finally{it.type=real;it.options=opt;}renderNewType(it);};}
+{const _ck=check;check=function(skipped){const it=L.items[L.i];_ck(skipped);if(!it)return;
+  if(it.type==='multi')$$('#ex [data-m]').forEach(b=>{const v=it.options[+b.dataset.m];if(it.answer.includes(v))b.classList.add('ok');else if((SEL||[]).includes(v))b.classList.add('no');});
+  if(it.type==='plot'){const box=$('#plotBox');if(box)box.innerHTML=plotSVG(SEL,it.answer,'plotSvg');}
+  if(it.type==='order'&&!gradeItem(it,SEL)){const l=$('#ordLine');if(l)l.insertAdjacentHTML('afterend',`<div class="wattNote" style="margin-top:8px"><b>Correct order</b><ol>${it.answer.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>`);}
+  if(!skipped&&it.mis&&typeof SEL==='string'&&it.mis[SEL]&&!gradeItem(it,SEL)){const w=$('#wNote');if(w)w.insertAdjacentHTML('beforebegin',`<p class="misNote"><b>Why not “${esc(SEL)}”?</b> ${esc(it.mis[SEL])}</p>`);}
+  if(it.gk&&TEACH[it.gk]&&!TEST_MODES.includes(L.mode)&&L.mode!=='sat'){const row=$('#fb .askRow');if(row&&!row.querySelector('#teachW'))row.insertAdjacentHTML('beforeend',`<button class="askW" id="teachW">${sm(IC.book,20)} Review the lesson</button>`);const tb=$('#teachW');if(tb)tb.onclick=()=>openTeach([it.gk],{from:'feedback'});}};}
+
+/* ---------- TEACHING LESSON PLAYER ---------- */
+let TV=null;
+function exampleFor(k){if(!G[k])return null;let best=null,bs=-1;for(let i=0;i<30;i++){const it=G[k].g(2+(i%2));if(!it||!it.ex||!it.ex.filter(Boolean).length||['write','speak','match','listen','bank'].includes(it.type))continue;const sc=it.ex.filter(Boolean).length*2+(it.mis?3:0)+(it.passage?2:0)+(it.ex.join(' ').length>80?2:0)+(it.type==='order'?1:0);if(sc>bs){bs=sc;best=it;}if(bs>=9)break;}return best;}
+function quickFor(k,n=3){const out=[];if(!G[k])return out;for(let i=0;i<40&&out.length<n;i++){const it=G[k].g(i<6?1:2);if(it&&['mc','multi'].includes(it.type)&&(it.options||[]).length>=2&&!out.some(x=>x.prompt===it.prompt&&x.answer===it.answer))out.push(it);}return out;}
+function buildSlides(skills,o){const S=[];if(o.course){const C=COURSE_INFO[o.course.title]||{};S.push({t:'course',sec:o.course,intro:C.intro||o.course.desc||''});}
+ skills.forEach((k,si)=>{const T=TEACH[k];if(!T||!G[k])return;const name=G[k].n;
+  S.push({t:'intro',k,name,w:T.w,keys:T.k||[]});
+  const blocks=T.l||[];for(let i=0;i<blocks.length;i++){const a=blocks[i],b=blocks[i+1];if(b&&a.length+b.length<360){S.push({t:'learn',k,name,html:mdLite(a)+mdLite(b),n:S.filter(x=>x.k===k&&x.t==='learn').length+1});i++;}else S.push({t:'learn',k,name,html:mdLite(a),n:S.filter(x=>x.k===k&&x.t==='learn').length+1});}
+  const ex=exampleFor(k);if(ex)S.push({t:'example',k,name,it:ex});
+  if((T.m||[]).length)S.push({t:'mistakes',k,name,m:T.m});
+  const q=quickFor(k);if(q.length)S.push({t:'check',k,name,qs:q});});
+ S.push({t:'summary',skills:skills.filter(k=>TEACH[k]&&G[k])});return S;}
+function openTeach(skills,o={}){skills=[...new Set(skills)].filter(k=>TEACH[k]&&G[k]);if(!skills.length&&!o.course){toast('No lesson for this yet.');return;}
+ TV={skills,o,slides:buildSlides(skills,o),i:0,step:0,ans:{}};let el=$('#teachView');if(!el){document.body.insertAdjacentHTML('beforeend','<div id="teachView" class="hidden" role="dialog" aria-modal="true" aria-label="Teaching lesson"></div>');el=$('#teachView');}
+ el.classList.remove('hidden');document.body.classList.add('teaching');drawTeach();}
+function closeTeach(done){try{speechSynthesis.cancel();}catch(e){}const el=$('#teachView');if(el){el.classList.add('hidden');el.innerHTML='';}document.body.classList.remove('teaching');const o=TV&&TV.o;TV=null;if(done&&o&&o.onDone)o.onDone();else if(o&&o.onClose)o.onClose();}
+function finishTeach(){const xp0=P.xp;P.taught=P.taught||{};let fresh=0;for(const k of TV.skills){if(!P.taught[k])fresh++;P.taught[k]=Date.now();}if(fresh){P.xp+=10*fresh;if(P.week===weekId())P.weekXp=(P.weekXp||0)+10*fresh;}save();closeTeach(true);if(fresh)toast(`${sm(IC.check,22)} Lesson complete · +${P.xp-xp0} XP`);}
+function slideText(s){const d=document.createElement('div');d.innerHTML=$('#tvBody')?$('#tvBody').innerHTML:'';return d.textContent.replace(/\s+/g,' ').trim();}
+function drawTeach(){const el=$('#teachView');if(!el||!TV)return;const s=TV.slides[TV.i],n=TV.slides.length,last=TV.i===n-1;let b='';
+ const head=k=>`<div class="tvKicker">${esc(G[k]?G[k].n:'')}</div>`;
+ if(s.t==='course'){const sec=s.sec,K=sec.skills;b=`<div class="tvHero"><div class="ch">${charSVG(sec.S.mate||'watt','happy')}</div><div><div class="tvKicker">Course guide</div><h2>${esc(sec.title)}</h2></div></div><p class="tvLead">${esc(s.intro)}</p><h3>Units in this course</h3><ol class="tvUnits">${K.map(k=>`<li><span>${esc(G[k].n)}</span>${P.taught&&P.taught[k]?`<span class="tvDone">${sm(IC.check,16)} Learned</span>`:''}<button class="btn ghost" data-tk="${k}">Teach me</button></li>`).join('')}</ol><p class="note" style="text-align:left">Each unit has an optional teaching lesson with an explanation, a worked example, common mistakes and a quick check. You can also take them any time from the book button on each unit.</p>`;}
+ if(s.t==='intro'){const T=TEACH[s.k];b=`<div class="tvHero"><div class="ch">${charSVG('watt','happy')}</div><div><div class="tvKicker">Teaching lesson</div><h2>${esc(s.name)}</h2></div></div><p class="tvLead"><b>Why it matters:</b> ${esc(s.w||'')}</p>${s.keys.length?`<h3>By the end you’ll know</h3><ul class="tvKeys">${s.keys.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<p class="note" style="text-align:left">About ${Math.max(2,Math.round(((T.l||[]).join(' ').split(' ').length)/120)+2)} minutes · ${quickFor(s.k).length?'ends with a quick check':'no quiz'}</p>`;}
+ if(s.t==='learn')b=`${head(s.k)}<h2>Learn${TV.slides.filter(x=>x.k===s.k&&x.t==='learn').length>1?` · part ${s.n}`:''}</h2><div class="tvText">${s.html}</div>`;
+ if(s.t==='example'){const it=s.it,steps=(it.ex||[]).filter(Boolean),shown=Math.min(TV.step,steps.length);
+  b=`${head(s.k)}<h2>Worked example</h2>${it.passage?`<div class="tvPassage">${esc(it.passage)}</div>`:''}<div class="tvQ">${esc(it.prompt||'')}</div>${it.type==='plot'?plotSVG(null,shown>=steps.length?it.answer:null,'tvPg'):''}${it.options&&it.type==='mc'?`<ul class="tvOpts">${it.options.map(o=>`<li class="${shown>=steps.length&&o===it.answer?'ok':''}">${esc(o)}</li>`).join('')}</ul>`:''}
+  <ol class="tvSteps" aria-live="polite">${steps.slice(0,shown).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${shown<steps.length?`<button class="btn" id="tvStep">${shown?'Next step':'Show the first step'}</button>`:`<div class="tvAns"><b>Answer:</b> ${esc(answerText(it))}</div>${it.tip?`<p class="tip">${esc(it.tip)}</p>`:''}<button class="link" id="tvNewEx">Try another example</button>`}`;}
+ if(s.t==='mistakes')b=`${head(s.k)}<h2>Common mistakes</h2><ul class="tvMist">${s.m.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="sub">Watch for these. They are the errors students make most often.</p>`;
+ if(s.t==='check'){b=`${head(s.k)}<h2>Quick check</h2><p class="sub">No hearts, no pressure. Just see if it clicked.</p>`+s.qs.map((it,qi)=>{const a=TV.ans[TV.i+':'+qi];const done=a!==undefined;const ok=done&&gradeItem(it,a);
+   return `<div class="tvCq">${it.passage?`<div class="tvPassage">${esc(it.passage)}</div>`:''}<div class="tvQ">${qi+1}. ${esc(it.prompt)}</div><div class="tvCo" role="group">${it.options.map((o,oi)=>{const isSel=it.type==='multi'?(TV.ms&&TV.ms[TV.i+':'+qi]||[]).includes(o):false;return `<button class="opt ${done&&(it.type==='multi'?it.answer.includes(o):o===it.answer)?'ok':''} ${done&&!ok&&(it.type==='multi'?(a||[]).includes(o)&&!it.answer.includes(o):o===a)?'no':''} ${isSel&&!done?'sel':''}" data-q="${qi}" data-o="${oi}" ${done?'disabled':''} aria-pressed="${isSel}">${esc(o)}</button>`;}).join('')}</div>${it.type==='multi'&&!done?`<button class="btn ghost" data-mq="${qi}">Check</button>`:''}${done?`<p class="${ok?'tvOk':'tvNo'}">${ok?'Correct!':'Not quite.'} ${esc((it.ex||[]).filter(Boolean).slice(-2).join(' '))}</p>${!ok&&it.mis&&it.mis[a]?`<p class="misNote">${esc(it.mis[a])}</p>`:''}`:''}</div>`;}).join('');}
+ if(s.t==='summary'){const all=s.skills.flatMap(k=>(TEACH[k].k||[]));b=`<div class="tvHero"><div class="ch">${charSVG('watt','cheer')}</div><div><div class="tvKicker">Summary</div><h2>You’re ready to practice</h2></div></div>${all.length?`<h3>Remember</h3><ul class="tvKeys">${all.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`;}
+ el.innerHTML=`<div class="tvTop"><button class="btn ghost" id="tvX" aria-label="Close the lesson">✕</button><div class="tvBar" role="progressbar" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${TV.i+1}" aria-label="Lesson progress"><i style="width:${(TV.i+1)/n*100}%"></i></div><button class="btn ghost" id="tvRead" aria-label="Read this page aloud">${IC.sound}</button></div>
+ <div class="tvBody" id="tvBody" tabindex="-1">${b}</div>
+ <div class="tvFoot"><button class="btn ghost" id="tvBack" ${TV.i===0?'disabled':''}>Back</button><span class="tvCount">${TV.i+1} / ${n}</span><button class="btn ${last?'gold':''}" id="tvNext">${last?(TV.o.onDone?'Start practice':'Finish'):'Next'}</button></div>`;
+ const q=x=>el.querySelector(x);q('#tvX').onclick=()=>closeTeach(false);q('#tvBack').onclick=()=>{TV.i--;TV.step=0;drawTeach();};q('#tvNext').onclick=()=>{if(last){finishTeach();return;}TV.i++;TV.step=0;drawTeach();};
+ q('#tvRead').onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(slideText());u.lang='en-US';u.rate=.98;speechSynthesis.speak(u);}catch(e){toast('Read-aloud isn’t available in this browser.');}};
+ if(q('#tvStep'))q('#tvStep').onclick=()=>{TV.step++;drawTeach();};
+ if(q('#tvNewEx'))q('#tvNewEx').onclick=()=>{const ex=exampleFor(s.k);if(ex){s.it=ex;TV.step=0;drawTeach();}};
+ el.querySelectorAll('[data-tk]').forEach(btn=>btn.onclick=()=>{const k=btn.dataset.tk,o=TV.o;closeTeach(false);openTeach([k],{onClose:()=>openTeach([],o)});});
+ el.querySelectorAll('[data-q]').forEach(btn=>btn.onclick=()=>{const qi=+btn.dataset.q,it=s.qs[qi],key=TV.i+':'+qi,o=it.options[+btn.dataset.o];if(TV.ans[key]!==undefined)return;
+  if(it.type==='multi'){TV.ms=TV.ms||{};const cur=TV.ms[key]||[];TV.ms[key]=cur.includes(o)?cur.filter(x=>x!==o):[...cur,o];drawTeach();return;}TV.ans[key]=o;gradeItem(it,o)?sfx.ok():sfx.no();drawTeach();});
+ el.querySelectorAll('[data-mq]').forEach(btn=>btn.onclick=()=>{const qi=+btn.dataset.mq,key=TV.i+':'+qi;TV.ans[key]=(TV.ms&&TV.ms[key])||[];gradeItem(s.qs[qi],TV.ans[key])?sfx.ok():sfx.no();drawTeach();});
+ el.onkeydown=e=>{if(e.key==='Escape')closeTeach(false);if(e.key==='ArrowRight'&&!e.target.closest('input,textarea'))q('#tvNext').click();if(e.key==='ArrowLeft'&&TV&&TV.i>0)q('#tvBack').click();};
+ const bd=q('#tvBody');if(bd)bd.focus({preventScroll:true});el.scrollTop=0;}
+function openCourseGuide(sec){openTeach([],{course:sec});}
+
+/* ---------- where teaching lessons are offered ---------- */
+guide=function(sec,u){openTeach(unitFocus(sec,u),{sec});};
+{const _nc=nodeClick;nodeClick=function(sj,si,ui,ni){const sec=SUBJ[sj]&&SUBJ[sj].secs[si],n=NODES[ni];
+  if(sec&&n&&n.t==='lesson'&&P.teachOffer!==false){const g=secStep(sec),a=stepStart(sj,si,ui,ni);const fresh=unitFocus(sec,ui).filter(k=>TEACH[k]&&!(P.taught||{})[k]&&!(P.teachSkip||{})[k]);
+   if(g>=a&&g<a+n.n&&fresh.length){const names=fresh.map(k=>G[k].n).join(' & ');const sh=modal(`<div class="ch">${charSVG('watt','happy')}</div><h2>New: ${esc(names)}</h2><p class="sub" style="text-align:center">Want a short teaching lesson first? It explains the idea, walks through an example, and shows common mistakes. About 3 minutes.</p><div style="display:grid;gap:10px"><button class="btn gold" id="tfY">${sm(IC.book,20)} Teach me first</button><button class="btn ghost" id="tfN">Skip to practice</button><button class="link" id="tfOff">Don’t offer teaching lessons</button></div>`);
+    sh.querySelector('#tfY').onclick=()=>{closeModal();openTeach(fresh,{sec,onDone:()=>_nc(sj,si,ui,ni)});};
+    sh.querySelector('#tfN').onclick=()=>{P.teachSkip=P.teachSkip||{};fresh.forEach(k=>P.teachSkip[k]=1);save();closeModal();_nc(sj,si,ui,ni);};
+    sh.querySelector('#tfOff').onclick=()=>{P.teachOffer=false;save();closeModal();toast('Okay. You can turn this back on in Profile.');_nc(sj,si,ui,ni);};return;}}
+  return _nc(sj,si,ui,ni);};}
+{const _vl=vLearn;vLearn=function(V){_vl.apply(this,arguments);const head=V.querySelector('.courseHead');let sec=BYID[P.curSec]||BYID[(P.taking||[])[0]];if(!head||!sec)return;
+  head.insertAdjacentHTML('beforeend',`<button class="btn ghost" id="cgBtn" style="margin-left:auto">${sm(IC.book,20)} ${esc(sec.title)} guide</button>`);head.style.display='flex';head.style.alignItems='center';head.style.gap='12px';head.style.flexWrap='wrap';
+  V.querySelector('#cgBtn').onclick=()=>openCourseGuide(sec);
+  V.querySelectorAll('[data-guide]').forEach(b=>{if(!b.querySelector('svg'))b.innerHTML=sm(IC.book,20);const vis=b.textContent.trim();b.setAttribute('aria-label',(vis?vis+': ':'')+'teaching lesson for this unit');b.title='Teaching lesson for this unit';});};}
+{const _vp=vProfile;vProfile=function(V){_vp.apply(this,arguments);const root=V||$('#view'),anchor=root.querySelector('#sLang')||root.querySelector('#sRem')&&root.querySelector('#sRem').closest('.setrow');
+  if(anchor&&!root.querySelector('#sTeach')){anchor.insertAdjacentHTML('afterend',`<div class="setrow"><label for="sTeach">Offer teaching lessons<small style="display:block;color:var(--muted);font-weight:500;font-size:12px">Ask before each new unit whether you want a short lesson first</small></label><input type="checkbox" id="sTeach" ${P.teachOffer!==false?'checked':''}></div>`);
+   root.querySelector('#sTeach').onchange=e=>{P.teachOffer=e.target.checked;if(e.target.checked)P.teachSkip={};save();};}};}
+
+/* ---------- calibration from everyone’s answers (Insights) ---------- */
+let CAL={};try{CAL=JSON.parse(localStorage.getItem('illuminate.cal')||'{}');}catch(e){CAL={};}
+async function refreshCal(){if(!cloudOn()||(CAL.at&&Date.now()-CAL.at<864e5))return;try{const db=await fbStore();const s=await db.collection('qstats').get();const m={at:Date.now()};s.docs.forEach(d=>{const v=d.data();if(v.n>=40)m[d.id]=+(v.miss/v.n).toFixed(3);});CAL=m;localStorage.setItem('illuminate.cal',JSON.stringify(m));}catch(e){}}
+function calD(k,d){const r=CAL[k];if(r==null)return d;return Math.max(1,Math.min(4,d+(r>.6?-1:r<.12?1:0)));}
+{const _ea=enterApp;enterApp=function(){const r=_ea.apply(this,arguments);setTimeout(refreshCal,4000);return r;};}
+
+/* ---------- mixed review: earlier units come back in new lessons ---------- */
+{const _bn=buildNodeLesson;buildNodeLesson=function(sec,ui,ni,lv){const items=_bn(sec,ui,ni,lv);try{
+  if(NODES[ni].t!=='lesson'||ui<2)return items;const K=sec.skills,cur=ui%K.length,earlier=K.slice(0,Math.max(0,cur));if(!earlier.length)return items;
+  const weak=earlier.slice().sort((a,b)=>{const ma=(P.mastery||{})[a],mb=(P.mastery||{})[b];return (ma?ma.ok/ma.n:.5)-(mb?mb.ok/mb.n:.5);});
+  const nRev=Math.min(2,Math.max(1,Math.floor(items.length/6)));for(let j=0;j<nRev;j++){const k=weak[j%weak.length];let it=null;for(let g=0;g<8;g++){const c=G[k].g(calD(k,2));if(!['write','speak'].includes(c.type)){it=c;break;}}if(!it)continue;it.gk=k;it.gd=2;it.kind='Quick review · '+G[k].n;items.splice(Math.max(1,items.length-1-j*2),1,it);}
+ }catch(e){}return items;};}
+
+/* ---------- Spanish speaking practice ---------- */
+{const _ci=contentItem;contentItem=function(sec){const C=sec.content;if(SR&&sec.subj==='spanish'&&C.s.length&&!(P.speakSnooze>Date.now())&&P.speakOff!==true&&Math.random()<.1){const [en,es]=pick(C.s);return{type:'speak',prompt:'Read this aloud in Spanish',source:en,answer:es,kind:'Speaking · say it out loud'};}return _ci(sec);};}
+
+/* ---------- flashcards show any answer type ---------- */
+{const _ac=addCard;addCard=function(it){if(it&&NEWTYPES.includes(it.type)&&it.type!=='write'){const c={...it,answer:answerText(it),type:'mc'};return _ac(c);}if(it&&it.type==='write')return _ac({...it,type:'mc'});return _ac(it);};}
 
 /* ================= SYNC ACROSS DEVICES =================
    - Every save merges with whatever other devices saved, so two devices never erase each other's progress.
