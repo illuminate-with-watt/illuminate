@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-14T15:54:04Z",
+ "updated": "2026-12-16T04:36:12.311Z",
  "paypal": {
   "clientId": "PASTE_YOUR_PAYPAL_CLIENT_ID",
   "currency": "USD",
@@ -48,5 +48,8 @@
  },
  "legal": {
   "contact": ""
- }
+ },
+ "ai": {},
+ "adminEmail": "",
+ "siteUrl": "https://illuminate.ananya-pathi11.workers.dev/"
 }
