@@ -30,8 +30,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
 
-<link rel="preload" href="app.js?v=7b796c105b" as="script">
-<link rel="stylesheet" href="app.css?v=162b403616">
+<link rel="preload" href="app.js?v=0d5dc13478" as="script">
+<link rel="stylesheet" href="app.css?v=0e85ae935d">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -48,7 +48,7 @@
  <div class="links"><a href="#watt">Meet Watt</a><a href="#catalog">Courses</a><a href="#play">How it works</a><a href="#teachers">Teachers</a><a href="#pricing">Pricing</a><a href="#founder">Founder</a></div>
  <div class="sp"></div>
  <button class="iconbtn themeBtn" aria-label="Toggle light or dark mode"></button>
- <select class="langSel" id="navLang" aria-label="Site language" data-noi18n><option value="en" selected>🌐 EN</option><option value="es" lang="es">Español</option><option value="hi" lang="hi">हिन्दी</option><option value="zh" lang="zh">中文</option><option value="vi" lang="vi">Tiếng Việt</option></select>
+ <div class="langMenu" id="navLang" data-noi18n></div>
  <button class="signin" data-auth="in">Sign in</button>
  <button class="btn" data-auth="up">Get started</button>
 </nav>
@@ -75,7 +75,7 @@
   <div class="stage" id="stage">
    <div class="lcard" id="lcard">
     <span class="tag">Try it · live lesson</span>
-    <div class="top"><span>Circuits 1.2</span><span class="bar"><i id="lcBar"></i></span><span id="lcHearts">♥ 5</span></div>
+    <div class="top"><span>Circuits 1.2</span><span class="bar"><i id="lcBar"></i></span><span id="lcHearts" aria-label="5 hearts"><svg class="wci" viewBox="0 0 56 56" width="20" height="20" aria-hidden="true" focusable="false"><g filter="url(#soft)" opacity=".5"><ellipse cx="30" cy="34" rx="18" ry="15" fill="#ffc2c4"/></g><g filter="url(#wc)"><path d="M28 44C14 35 10 27 13 20c3-6 11-7 15 0 4-7 12-6 15 0 3 7-1 15-15 24z" fill="#ff6b6f"/><path d="M28 44C14 35 10 27 13 20c3-6 11-7 15 0" fill="#d93036" opacity=".4"/><path d="M17 21c1.5-3 4.5-3.5 6.5-2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/><path d="M28 44C14 35 10 27 13 20c3-6 11-7 15 0 4-7 12-6 15 0 3 7-1 15-15 24z" fill="none" stroke="#1b3a7a" stroke-width="1.4" opacity=".6"/></g></svg> <b>5</b></span></div>
     <h3>Which switches must be closed to light the bulb?</h3>
     <p>Tap the switches to flip them, then check your circuit.</p>
     <svg id="circuit" viewBox="0 0 420 230" role="group" aria-label="A circuit with a battery, a bulb and three switches"></svg>
@@ -147,10 +147,21 @@
  <p class="lede">Classes are free for every teacher. Assign sections, then see who's practicing and who needs help.</p></div>
  <div class="teach">
   <ul class="tlist">
-   <li><i aria-hidden="true">🏫</i><div><b>Create a class in seconds</b><span>Share a 6-letter code. Students join from Classes, with no email lists or setup.</span></div></li>
-   <li><i aria-hidden="true">📋</i><div><b>Assign sections, track progress</b><span>Pick sections and due dates. Your dashboard shows each student's progress, XP and when they last practiced.</span></div></li>
-   <li><i aria-hidden="true">👪</i><div><b>Parent view</b><span>Teens can share a private code so a parent can follow their streak, sections and SAT practice scores.</span></div></li>
-   <li><i aria-hidden="true">📝</i><div><b>Practice exams and SAT Prep</b><span>Pro adds timed practice exams with a score report, so students can check they're ready.</span></div></li>
+   <li><i aria-hidden="true"><svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true" focusable="false"><g filter="url(#soft)" opacity=".55"><ellipse cx="36" cy="38" rx="17" ry="14" fill="#ffe08a"/></g><g filter="url(#wc)"><path d="M10 30c-2-11 8-21 20-20 11 1 18 9 17 19-1 11-10 18-21 17-9-1-15-7-16-16z" fill="#9cc0ff" opacity="0.4"/><path d="M10 30c-2-11 8-21 20-20 11 1 18 9 17 19-1 11-10 18-21 17-9-1-15-7-16-16z" fill="none" stroke="#9cc0ff" stroke-width="1.6" opacity=".7"/><path d="M12 27 28 15l16 12z" fill="#2f6fe0" opacity=".85"/><rect x="15" y="26" width="26" height="18" rx="1.5" fill="#ffe08a" opacity=".95"/><rect x="15" y="26" width="26" height="18" rx="1.5" fill="#f2b632" opacity=".45"/>
+<rect x="25" y="34" width="6" height="10" rx="3" fill="#2f6fe0" opacity=".8"/><rect x="18" y="30" width="5" height="5" rx="1" fill="#9cc0ff"/><rect x="33" y="30" width="5" height="5" rx="1" fill="#9cc0ff"/>
+<path d="M28 15V7" stroke="#1b3a7a" stroke-width="1.6" stroke-linecap="round"/><path d="M28 7.5h7l-2 2.5 2 2.5h-7z" fill="#f2b632"/>
+<path d="M12 27 28 15l16 12M15 26v18h26V26" fill="none" stroke="#1b3a7a" stroke-width="1.4" stroke-linejoin="round" opacity=".7"/></g></svg></i><div><b>Create a class in seconds</b><span>Share a 6-letter code. Students join from Classes, with no email lists or setup.</span></div></li>
+   <li><i aria-hidden="true"><svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true" focusable="false"><g filter="url(#soft)" opacity=".55"><ellipse cx="20" cy="36" rx="17" ry="14" fill="#9cc0ff"/></g><g filter="url(#wc)"><path d="M10 30c-2-11 8-21 20-20 11 1 18 9 17 19-1 11-10 18-21 17-9-1-15-7-16-16z" fill="#ffe08a" opacity="0.5"/><path d="M10 30c-2-11 8-21 20-20 11 1 18 9 17 19-1 11-10 18-21 17-9-1-15-7-16-16z" fill="none" stroke="#ffe08a" stroke-width="1.6" opacity=".7"/><rect x="14" y="11" width="28" height="36" rx="4" fill="#2f6fe0" opacity=".8"/><rect x="17.5" y="16" width="21" height="27.5" rx="2" fill="#fffdf6"/>
+<rect x="22" y="8.5" width="12" height="7" rx="2.5" fill="#f2b632"/><path d="M21 23.5l2 2 3.5-4M21 30.5l2 2 3.5-4M21 37.5l2 2 3.5-4" fill="none" stroke="#2f6fe0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29.5 24h6M29.5 31h6M29.5 38h4" stroke="#f2b632" stroke-width="2.2" stroke-linecap="round" opacity=".9"/><rect x="14" y="11" width="28" height="36" rx="4" fill="none" stroke="#1b3a7a" stroke-width="1.3" opacity=".6"/></g></svg></i><div><b>Assign sections, track progress</b><span>Pick sections and due dates. Your dashboard shows each student's progress, XP and when they last practiced.</span></div></li>
+   <li><i aria-hidden="true"><svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true" focusable="false"><g filter="url(#soft)" opacity=".55"><ellipse cx="38" cy="36" rx="17" ry="14" fill="#ffe08a"/></g><g filter="url(#wc)"><path d="M10 30c-2-11 8-21 20-20 11 1 18 9 17 19-1 11-10 18-21 17-9-1-15-7-16-16z" fill="#9cc0ff" opacity="0.4"/><path d="M10 30c-2-11 8-21 20-20 11 1 18 9 17 19-1 11-10 18-21 17-9-1-15-7-16-16z" fill="none" stroke="#9cc0ff" stroke-width="1.6" opacity=".7"/><circle cx="21" cy="18" r="6.5" fill="#2f6fe0" opacity=".85"/><path d="M9.5 44c0-9 5-15 11.5-15S32.5 35 32.5 44z" fill="#2f6fe0" opacity=".75"/>
+<circle cx="36.5" cy="24" r="5.2" fill="#f2b632"/><path d="M27.5 45c0-7.5 4-12 9-12s9 4.5 9 12z" fill="#f2b632" opacity=".9"/><path d="M27.5 45c0-7.5 4-12 9-12s9 4.5 9 12z" fill="#ffe08a" opacity=".4"/>
+<path d="M30 12.5c0-1.6 2.3-2.4 3.2-.6.9-1.8 3.2-1 3.2.6 0 2-3.2 3.8-3.2 3.8S30 14.5 30 12.5z" fill="#f08aa0" opacity=".9"/>
+<circle cx="21" cy="18" r="6.5" fill="none" stroke="#1b3a7a" stroke-width="1.2" opacity=".55"/><circle cx="36.5" cy="24" r="5.2" fill="none" stroke="#1b3a7a" stroke-width="1.2" opacity=".55"/></g></svg></i><div><b>Parent view</b><span>Teens can share a private code so a parent can follow their streak, sections and SAT practice scores.</span></div></li>
+   <li><i aria-hidden="true"><svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true" focusable="false"><g filter="url(#soft)" opacity=".55"><ellipse cx="20" cy="40" rx="17" ry="14" fill="#9cc0ff"/></g><g filter="url(#wc)"><path d="M10 30c-2-11 8-21 20-20 11 1 18 9 17 19-1 11-10 18-21 17-9-1-15-7-16-16z" fill="#ffe08a" opacity="0.5"/><path d="M10 30c-2-11 8-21 20-20 11 1 18 9 17 19-1 11-10 18-21 17-9-1-15-7-16-16z" fill="none" stroke="#ffe08a" stroke-width="1.6" opacity=".7"/><path d="M13 12h21l8 8v26H13z" fill="#fffdf6"/><path d="M13 12h21l8 8v26H13z" fill="#9cc0ff" opacity=".35"/><path d="M34 12v8h8" fill="#9cc0ff" opacity=".8"/>
+<path d="M18 24h14M18 29.5h17M18 35h10" stroke="#2f6fe0" stroke-width="2" stroke-linecap="round" opacity=".75"/>
+<g transform="rotate(40 38 36)"><rect x="34.5" y="22" width="7" height="22" rx="1.5" fill="#f2b632"/><rect x="34.5" y="22" width="7" height="4" rx="1.5" fill="#f08aa0"/><path d="M34.5 44h7L38 50z" fill="#f3d9b0"/><path d="M37 48h2l-1 2z" fill="#1b3a7a"/></g>
+<path d="M13 12h21l8 8v26H13z" fill="none" stroke="#1b3a7a" stroke-width="1.3" stroke-linejoin="round" opacity=".55"/></g></svg></i><div><b>Practice exams and SAT Prep</b><span>Pro adds timed practice exams with a score report, so students can check they're ready.</span></div></li>
   </ul>
   <div><div class="tdash" aria-label="Sample class dashboard" role="img"><div class="lab" style="display:flex;justify-content:space-between;font:600 11px var(--mono);color:var(--muted);margin-bottom:8px"><span>Period 3 · Biology</span><span>Sample class</span></div>
    <table aria-hidden="true"><thead><tr><th>Student</th><th>Cell structure</th><th>XP this week</th><th>Last active</th></tr></thead><tbody>
@@ -200,7 +211,7 @@
 
 <footer><div class="wrap">
  <div class="fcols">
-  <div><a class="brand" href="#top" id="footBrand">Illuminate</a><p style="color:var(--muted);font-size:14px;max-width:24em">Interactive lessons for every high school course, guided by Watt.</p><a class="ytLink" href="https://www.youtube.com/@illuminateofficial11" target="_blank" rel="noopener" aria-label="Watch us on YouTube (opens in a new tab)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#ff0000" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8Z"/><path fill="#fff" d="m9.6 15.6 6.2-3.6-6.2-3.6z"/></svg><span>Watch us on YouTube</span></a><div style="margin-top:14px"><select class="langSel" id="footLang" aria-label="Site language" data-noi18n><option value="en" selected>🌐 English</option><option value="es" lang="es">Español</option><option value="hi" lang="hi">हिन्दी</option><option value="zh" lang="zh">中文</option><option value="vi" lang="vi">Tiếng Việt</option></select></div></div>
+  <div><a class="brand" href="#top" id="footBrand">Illuminate</a><p style="color:var(--muted);font-size:14px;max-width:24em">Interactive lessons for every high school course, guided by Watt.</p><a class="ytLink" href="https://www.youtube.com/@illuminateofficial11" target="_blank" rel="noopener" aria-label="Watch us on YouTube (opens in a new tab)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#ff0000" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8Z"/><path fill="#fff" d="m9.6 15.6 6.2-3.6-6.2-3.6z"/></svg><span>Watch us on YouTube</span></a><div style="margin-top:14px"><div class="langMenu up wide" id="footLang" data-noi18n></div></div></div>
   <div><h4>Product</h4><a href="#watt">Meet Watt</a><a href="#play">How it works</a><a href="#pricing">Pricing</a><a href="#founder">Meet the founder</a><button data-auth="up">Create account</button></div>
   <div><h4>Subjects</h4><div id="footSubj"></div></div>
   <div><h4>Plans</h4><button data-plan="individual">Pro individual</button><button data-family>Pro family</button><a href="#pricing">Redeem a promo code</a></div>
@@ -255,6 +266,6 @@
  <form class="chIn" id="chatForm"><input id="chatIn" placeholder="Ask Watt anything…" autocomplete="off" aria-label="Message Watt"><button aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
 </div>
 <div id="toasts"></div>
-<script src="app.js?v=7b796c105b"></script>
+<script src="app.js?v=0d5dc13478"></script>
 </body>
 </html>
