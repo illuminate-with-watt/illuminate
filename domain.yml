@@ -1,10 +1,15 @@
-name: Use my domain
+name: Use my address
 on:
   workflow_dispatch:
     inputs:
       domain:
-        description: 'Your domain, like learnilluminate.com (no https://)'
+        description: 'Your site address, like illuminate.pages.dev or learnilluminate.com (no https://)'
         required: true
+      github_pages:
+        description: 'Still hosting on GitHub Pages with your own domain? (adds a CNAME file)'
+        type: choice
+        options: ['no', 'yes']
+        default: 'no'
 permissions:
   contents: write
 jobs:
@@ -15,14 +20,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Update links and CNAME
+      - name: Update links
         env:
           DOMAIN: ${{ inputs.domain }}
+          GITHUB_PAGES_DOMAIN: ${{ inputs.github_pages }}
         run: node .github/scripts/set-domain.js "$DOMAIN"
       - name: Save the changes
         run: |
           git config user.name "illuminate-bot"
           git config user.email "illuminate-bot@users.noreply.github.com"
           git add -A
-          git diff --cached --quiet || git commit -m "Use custom domain"
+          git diff --cached --quiet || git commit -m "Use new site address"
           git push
