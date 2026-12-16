@@ -380,3 +380,17 @@ The language menu (top of the landing page, and Profile › Site language) now h
 5. Google Search Console: add the new address and submit `sitemap.xml` again.
 
 **Email like hello@yourdomain.com.** Cloudflare Email Routing (free if your domain uses Cloudflare) or ImprovMX (free plan) can forward `hello@yourdomain.com` to your personal inbox. After it works, put that address in Owner panel › **Legal** as the contact email, so it shows in the Terms and Privacy Policy.
+
+## Progress on every device
+
+Signed-in learners' progress is saved to their account and follows them to any device: XP, streaks, lessons and sections, mistakes, flashcards, practice exam scores, certificates, SAT tests, labs, friends, blocked learners, parent codes, email settings, Pro, and their theme and site language.
+
+- **Using two devices at once:** each save combines the changes from both devices instead of overwriting. XP and lessons from both are added up, new flashcards from both are kept, and something removed on one device stays removed.
+- **Coming back to a tab:** when a learner returns to Illuminate (or every 90 seconds while it's open), it picks up progress made on their other devices.
+- **Offline:** changes are kept on the device and saved to the account when it's back online.
+- **Big accounts:** progress is compressed automatically to fit Firestore's 1 MB limit per account.
+- **Not synced, on purpose:** a learner's own AI key (it stays on the device for safety), and the cookie notice choice (asked once per browser).
+
+## Watercolor icons
+
+Every emoji on the site has been replaced with hand-painted-style watercolor icons that match Watt (stars, checks, hearts, flames and more). Emails use the Illuminate icon instead of emojis, since email apps can't show these icons.
