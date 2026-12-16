@@ -302,6 +302,7 @@ Every page was checked with the axe accessibility checker against WCAG 2.1 AA, i
 ## SAT Prep, labs and solutions
 
 - **SAT Prep (Pro):** 8 sections and 5,824 lessons covering the digital SAT's Reading and Writing and Math domains. Also includes quick drills and half-length and full-length practice tests: adaptive modules, timers, review screens, a reference sheet and a 400–1600 score estimate.
+- **ACT Prep (Pro):** 15 sections and 5,850 lessons for the enhanced ACT: English (Conventions of Standard English, Production of Writing, Knowledge of Language), Math (Number and Quantity, Algebra, Functions, Geometry, Statistics and Probability, Integrating Essential Skills), Reading (Key Ideas and Details, Craft and Structure, Integration of Knowledge and Ideas) and optional Science (Interpretation of Data, Scientific Investigation, Evaluation of Models). Every unit has a teaching lesson. Includes quick drills plus full-length tests (English 50 questions/35 min, Math 45/50 min, Reading 36/40 min, optional Science 40/40 min) and half-length tests, with timers, mark-for-review, a break after Math, and estimated 1–36 section scores, a Composite (the rounded average of English, Math and Reading) and a STEM score. All passages and questions are original; score estimates are unofficial.
 - **Science labs:** 11 virtual labs, opened from the matching science sections on the Learn page.
 - **Step-by-step solutions:** every generated problem has worked steps. Pro learners can also ask for a similar problem.
 
