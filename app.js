@@ -927,7 +927,7 @@ G.fractions=sk('Fractions',()=>{const b=ri(2,9),d2=ri(2,9),a=ri(1,b-1),c=ri(1,d2
 G.percent=sk('Percents',()=>{const p=rp([5,10,15,20,25,30,40,50,60,75,80]),n=ri(2,40)*20,v=p*n/100;
  return Q(`What is ${p}% of ${n}?`,v,[`“Percent” means “per hundred”, so ${p}% = ${p/100}.`,`“Of” means multiply: ${p/100} × ${n} = ${fmtN(v)}.`,`Check: 10% of ${n} is ${n/10}, so ${p}% is ${p/10} × ${n/10} = ${fmtN(v)}.`],[n*p,n/p,v*10,n-v]);});
 G.lin_solve=sk('Linear equations',d=>{const x=nz(-8,9),a=nz(-6,7),b=ri(-15,15),c=a*x+b;
- return Q(`Solve for x: ${a}x ${sgn(b)} = ${c}`,x,[`Undo the ${b<0?'subtraction':'addition'} first: ${b<0?'add':'subtract'} ${Math.abs(b)} on both sides → ${a}x = ${c-b}.`,`Undo the multiplication: divide both sides by ${a} → x = ${c-b}/${a} = ${x}.`,`Check: ${a}(${x}) ${sgn(b)} = ${c} ✓`],[(c+b)/a,(c-b)*a,-x,c-b],{type:d>2});});
+ return Q(`Solve for x: ${a}x ${sgn(b)} = ${c}`,x,[`Undo the ${b<0?'subtraction':'addition'} first: ${b<0?'add':'subtract'} ${Math.abs(b)} on both sides → ${a}x = ${c-b}.`,`Undo the multiplication: divide both sides by ${a} → x = ${c-b}/${a} = ${x}.`,`Check: ${a}(${x}) ${sgn(b)} = ${c}, so the answer works.`],[(c+b)/a,(c-b)*a,-x,c-b],{type:d>2});});
 G.slope=sk('Slope',()=>{const m=nz(-5,5),x1=ri(-6,6),y1=ri(-6,6),dx=nz(-4,4),x2=x1+dx,y2=y1+m*dx;
  return Q(`What is the slope of the line through (${x1}, ${y1}) and (${x2}, ${y2})?`,m,[`Slope = rise ÷ run = (y₂ − y₁) ÷ (x₂ − x₁).`,`Rise: ${y2} − ${par(y1)} = ${y2-y1}. Run: ${x2} − ${par(x1)} = ${dx}.`,`Slope = ${y2-y1} ÷ ${dx} = ${m}.`],[-m,dx/(y2-y1)||m+1,y2-y1],{mcOnly:true,tip:'Keep the same point first in both the top and bottom.'});});
 G.eval_f=sk('Evaluating functions',()=>{const a=nz(-3,3),b=ri(-6,6),c=ri(-9,9),k=ri(-4,4),v=a*k*k+b*k+c;
@@ -1003,7 +1003,7 @@ G.particles=sk('Protons, neutrons and electrons',()=>{const e=rp(ELEM.slice(1)),
  return Q(`A neutral ${e[1]} atom has atomic number ${e[2]} and mass number ${e[3]}. How many ${k} does it have?`,v,[`Atomic number = protons = ${e[2]}.`,`In a neutral atom, electrons = protons = ${e[2]}.`,`Neutrons = mass number − atomic number = ${e[3]} − ${e[2]} = ${e[3]-e[2]}.`,`So ${k}: ${v}.`],[e[3],e[3]-e[2]===v?e[2]:e[3]-e[2],e[3]+e[2]]);});
 const COMPX={'H₂O':'2(1) + 16','CO₂':'12 + 2(16)','NaCl':'23 + 35','O₂':'2(16)','N₂':'2(14)','CH₄':'12 + 4(1)','NH₃':'14 + 3(1)','HCl':'1 + 35','MgO':'24 + 16','CaCO₃':'40 + 12 + 3(16)','NaOH':'23 + 16 + 1','C₆H₁₂O₆':'6(12) + 12(1) + 6(16)'};
 G.molar=sk('Molar mass',()=>{const [f,m]=rp(COMP);return Q(`What is the molar mass of ${f} (in g/mol, rounded)?`,m,[`Add the atomic masses of every atom in the formula.`,`${f}: ${COMPX[f]} = ${m} g/mol.`],[m-16,m+16,m/2],{mcOnly:true,tip:'Subscripts multiply only the element right before them.'});});
-G.moles=sk('Moles',()=>{const [f,m]=rp(COMP),n=ri(1,5);return Q(`How many moles are in ${n*m} g of ${f} (molar mass ${m} g/mol)?`,n,[`moles = mass ÷ molar mass.`,`${n*m} g ÷ ${m} g/mol = ${n} mol.`,`Units check: g ÷ (g/mol) = mol ✓`],[n*m*m,n*2,m/n]);});
+G.moles=sk('Moles',()=>{const [f,m]=rp(COMP),n=ri(1,5);return Q(`How many moles are in ${n*m} g of ${f} (molar mass ${m} g/mol)?`,n,[`moles = mass ÷ molar mass.`,`${n*m} g ÷ ${m} g/mol = ${n} mol.`,`Units check: g ÷ (g/mol) = mol, as expected.`],[n*m*m,n*2,m/n]);});
 G.ph=sk('Acids and bases',()=>{const p=ri(0,14),a=p<7?'Acidic':p>7?'Basic':'Neutral';
  return X(MC(`A solution has a pH of ${p}. It is…`,a,['Acidic','Basic','Neutral']),[`pH 7 is neutral (pure water).`,`Below 7 is acidic; above 7 is basic (alkaline).`,`pH ${p} is ${a.toLowerCase()}.${p!==7?` Each step is 10× — pH ${p} is ${Math.pow(10,Math.abs(7-p)).toLocaleString()}× ${p<7?'more acidic':'more basic'} than neutral.`:''}`]);});
 G.gaslaw=sk('Gas laws',()=>{const p1=ri(1,4),v1=ri(2,6)*2,c=[1,2,4,8].filter(x=>(p1*v1)%x===0&&x!==p1),p2=c.length?rp(c):p1*2,v2=p1*v1/p2;
@@ -1606,6 +1606,32 @@ function startTraces(cv){
 }
 
 /*@@APP@@*/{
+/* ================= WATERCOLOR ICONS =================
+   Hand-painted style icons (soft wash + paper grain) used instead of emojis. wci(name,size) → inline SVG.
+   Inline icons use the page's #wc and #soft filters; wciStandalone() embeds its own filters (for images and CSS). */
+const WC_BLOB='M10 30c-2-11 8-21 20-20 11 1 18 9 17 19-1 11-10 18-21 17-9-1-15-7-16-16z';
+const WC_STAR='M28.0 12.0 L32.5 23.9 L45.1 24.4 L35.2 32.3 L38.6 44.6 L28.0 37.6 L17.4 44.6 L20.8 32.3 L10.9 24.4 L23.5 23.9Z';
+const WCI={
+ star:{glow:'#ffe08a',wash:'#ffe08a',art:`<path d="${WC_STAR}" fill="#ffe08a"/><path d="${WC_STAR}" fill="#f2b632" opacity=".75"/><path d="M28 15l3.6 9.8 9.6.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".55"/><path d="${WC_STAR}" fill="none" stroke="#1b3a7a" stroke-width="1.5" stroke-linejoin="round" opacity=".75"/>`},
+ starO:{glow:'#9cc0ff',wash:'#9cc0ff',art:`<path d="${WC_STAR}" fill="#ffe08a" opacity=".35"/><path d="${WC_STAR}" fill="none" stroke="#2f6fe0" stroke-width="2.2" stroke-linejoin="round" opacity=".85"/>`},
+ check:{glow:'#9ee6c0',wash:'#34c47f',art:`<path d="M15 30l8.5 8.5L41 19" fill="none" stroke="#34c47f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/><path d="M15 30l8.5 8.5L41 19" fill="none" stroke="#14804f" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`},
+ cross:{glow:'#ffc2c4',wash:'#ff6b6f',art:`<path d="M18 18l20 20M38 18 18 38" stroke="#ff6b6f" stroke-width="7" stroke-linecap="round" opacity=".5"/><path d="M18 18l20 20M38 18 18 38" stroke="#d93036" stroke-width="3.6" stroke-linecap="round"/>`},
+ heart:{glow:'#ffc2c4',wash:'#ff9a9d',art:`<path d="M28 44C14 35 10 27 13 20c3-6 11-7 15 0 4-7 12-6 15 0 3 7-1 15-15 24z" fill="#ff6b6f"/><path d="M28 44C14 35 10 27 13 20c3-6 11-7 15 0" fill="#d93036" opacity=".4"/><path d="M17 21c1.5-3 4.5-3.5 6.5-2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/><path d="M28 44C14 35 10 27 13 20c3-6 11-7 15 0 4-7 12-6 15 0 3 7-1 15-15 24z" fill="none" stroke="#1b3a7a" stroke-width="1.4" opacity=".6"/>`},
+ flame:{glow:'#ffe08a',wash:'#ffd27a',art:`<path d="M28 47c-9 0-15-6-15-14 0-9 8-13 9-22 5 4 6 8 6 12 2-2 3-5 3-8 7 5 12 11 12 18 0 8-6 14-15 14z" fill="#f2b632"/><path d="M28 47c-9 0-15-6-15-14 0-9 8-13 9-22 5 4 6 8 6 12" fill="#ff8a3d" opacity=".5"/><path d="M28 47c-5 0-8-3-8-7 0-5 5-7 6-12 4 3 10 7 10 12 0 4-3 7-8 7z" fill="#ffe08a"/><path d="M28 47c-9 0-15-6-15-14 0-9 8-13 9-22 5 4 6 8 6 12 2-2 3-5 3-8 7 5 12 11 12 18 0 8-6 14-15 14z" fill="none" stroke="#1b3a7a" stroke-width="1.4" opacity=".6"/>`},
+ bulb:{glow:'#ffe08a',wash:'#ffe08a',art:`<path d="M28 9c-9 0-15 7-15 15 0 6 4 9 6 13 1 2 1 4 1 5h16c0-1 0-3 1-5 2-4 6-7 6-13 0-8-6-15-15-15z" fill="#ffe08a"/><path d="M28 9c-9 0-15 7-15 15 0 6 4 9 6 13" fill="#f2b632" opacity=".55"/><path d="M20 22c0-4 3-7 7-8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".7"/><rect x="20" y="42" width="16" height="7" rx="2.5" fill="#2f6fe0" opacity=".85"/><path d="M24 50h8" stroke="#1b3a7a" stroke-width="2" stroke-linecap="round"/><path d="M28 9c-9 0-15 7-15 15 0 6 4 9 6 13 1 2 1 4 1 5h16c0-1 0-3 1-5 2-4 6-7 6-13 0-8-6-15-15-15z" fill="none" stroke="#1b3a7a" stroke-width="1.4" opacity=".6"/>`},
+ wave:{glow:'#ffe08a',wash:'#ffe08a',art:`<g transform="rotate(-14 28 30)"><path d="M17 33V20a3 3 0 0 1 6 0v9-13a3 3 0 0 1 6 0v13-11a3 3 0 0 1 6 0v12-6a3 3 0 0 1 6 0v12c0 9-6 15-14 15s-11-4-14-9l-5-8a3 3 0 0 1 5-3z" fill="#ffd9a8"/><path d="M17 33V20a3 3 0 0 1 6 0v9" fill="#f2b632" opacity=".35"/><path d="M17 33V20a3 3 0 0 1 6 0v9-13a3 3 0 0 1 6 0v13-11a3 3 0 0 1 6 0v12-6a3 3 0 0 1 6 0v12c0 9-6 15-14 15s-11-4-14-9l-5-8a3 3 0 0 1 5-3z" fill="none" stroke="#1b3a7a" stroke-width="1.4" stroke-linejoin="round" opacity=".7"/></g><path d="M44 10c3 2 4 5 4 8M47 7c4 3 6 7 5 12" fill="none" stroke="#2f6fe0" stroke-width="1.8" stroke-linecap="round" opacity=".7"/>`}
+};
+function wciBody(n,bg,f){const I=WCI[n];if(!I)return'';
+ return `<g filter="url(#${f.soft})" opacity=".5"><ellipse cx="30" cy="34" rx="18" ry="15" fill="${I.glow}"/></g><g filter="url(#${f.wc})">${bg?`<path d="${WC_BLOB}" fill="${I.wash}" opacity=".32"/><path d="${WC_BLOB}" fill="none" stroke="${I.wash}" stroke-width="1.6" opacity=".6"/>`:''}${I.art}</g>`;}
+/* inline icon for the page */
+function wci(n,size=20,o={}){return `<svg class="wci ${o.cls||''}" viewBox="0 0 56 56" width="${size}" height="${size}" aria-hidden="true" focusable="false">${wciBody(n,!!o.bg,{wc:'wc',soft:'soft'})}</svg>`;}
+const WC_DEFS='<defs><filter id="wcS" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="0.6" result="b"/><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="9" result="grain"/><feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.05" result="g2"/><feComposite in="b" in2="g2" operator="in" result="tex"/><feMerge><feMergeNode in="b"/><feMergeNode in="tex"/></feMerge></filter><filter id="softS"><feGaussianBlur stdDeviation="3"/></filter></defs>';
+/* self-contained SVG (for canvas images and CSS backgrounds) */
+function wciStandalone(n,size=56,bg=false){return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" width="${size}" height="${size}">${WC_DEFS}${wciBody(n,bg,{wc:'wcS',soft:'softS'})}</svg>`;}
+const wciURL=(n,size,bg)=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(wciStandalone(n,size,bg));
+/* CSS hooks for icons drawn by stylesheets (e.g. the "marked for review" star) */
+(()=>{const st=document.createElement('style');st.textContent=`.satGridP button.flag::after{content:''!important;width:22px;height:22px;top:-10px!important;right:-8px!important;background:url("${wciURL('star',36)}") center/contain no-repeat}`;document.head.append(st);})();
+
 initDefs();
 /* ================= UTILITIES ================= */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -1882,10 +1908,10 @@ function check(skipped){const it=L.items[L.i];CHECKED=true;let ok=false;
  if(L.mode==='speed'){const idx=L.i;setTimeout(()=>{if(L&&L.mode==='speed'&&!L.finished&&L.i===idx)next();},ok?350:900);}}
 const PRAISE=['Nicely done!','Brilliant!','Lit!','Correct!','Amazing!','Spot on!','Bright idea!'];
 function feedback(ok,note=''){const it=L.items[L.i],f=$('#lFoot');f.className='lFoot '+(ok?'ok':'no');
- $('#fb').innerHTML=`<div class="ic">${ok?IC.check.replace('#fff','var(--good)'):`<svg viewBox="0 0 32 32"><path d="M9 9 l14 14 M23 9 l-14 14" stroke="var(--bad)" stroke-width="4.5" stroke-linecap="round"/></svg>`}</div><div><b>${ok?esc(pick(PRAISE)):'Correct solution:'}</b><small>${ok?esc(note):esc(it.type==='match'?'':it.answer)}</small>${it.type!=='match'&&L.mode!=='speed'?`<span class="askRow"><button class="askW" id="askW">${charSVG('watt','happy','','width:24px;animation:none')} ${it.ex?'Show the steps':'Explain my answer'}</button><button class="askW" id="saveQ" title="Save this question to your flashcards">☆ Save</button><button class="askW" id="repQ" title="Report a problem with this question">${sm(IC.shield,20)} Report</button>${typeof aiConfigured==='function'&&aiConfigured()&&!['sectest','final','placement'].includes(L.mode)?`<button class="askW" id="aiW">${sm(IC.star,20)} Ask Watt (AI)</button>`:''}${it.gk&&!['sectest','final','placement','sat'].includes(L.mode)?`<button class="askW" id="simW">${isPro()?sm(IC.star,20):sm(IC.lock,20)} Try a similar problem${isPro()?'':' · Pro'}</button>`:''}</span>`:''}<div id="wNote"></div></div>`;
+ $('#fb').innerHTML=`<div class="ic">${ok?IC.check.replace('#fff','var(--good)'):`<svg viewBox="0 0 32 32"><path d="M9 9 l14 14 M23 9 l-14 14" stroke="var(--bad)" stroke-width="4.5" stroke-linecap="round"/></svg>`}</div><div><b>${ok?esc(pick(PRAISE)):'Correct solution:'}</b><small>${ok?esc(note):esc(it.type==='match'?'':it.answer)}</small>${it.type!=='match'&&L.mode!=='speed'?`<span class="askRow"><button class="askW" id="askW">${charSVG('watt','happy','','width:24px;animation:none')} ${it.ex?'Show the steps':'Explain my answer'}</button><button class="askW" id="saveQ" title="Save this question to your flashcards">${wci('starO',18)} Save</button><button class="askW" id="repQ" title="Report a problem with this question">${sm(IC.shield,20)} Report</button>${typeof aiConfigured==='function'&&aiConfigured()&&!['sectest','final','placement'].includes(L.mode)?`<button class="askW" id="aiW">${sm(IC.star,20)} Ask Watt (AI)</button>`:''}${it.gk&&!['sectest','final','placement','sat'].includes(L.mode)?`<button class="askW" id="simW">${isPro()?sm(IC.star,20):sm(IC.lock,20)} Try a similar problem${isPro()?'':' · Pro'}</button>`:''}</span>`:''}<div id="wNote"></div></div>`;
  $('#lActs').innerHTML=`<button class="btn ${ok?'good':'bad'}" id="cont">Continue</button>`;$('#cont').onclick=next;$('#cont').focus();
  const aw=$('#askW');if(aw)aw.onclick=()=>{$('#wNote').innerHTML=it.ex&&it.ex.length?stepsHTML(it,ok):`<div class="wattNote">${esc(explain(it,L.c,ok))}</div>`;aw.remove();};
- const svq=$('#saveQ');if(svq)svq.onclick=()=>{if(GUEST){guestNag('Create an account to save flashcards');return;}if(addCard(it)!==false){svq.textContent='★ Saved';svq.disabled=true;}};
+ const svq=$('#saveQ');if(svq)svq.onclick=()=>{if(GUEST){guestNag('Create an account to save flashcards');return;}if(addCard(it)!==false){svq.innerHTML=`${wci('star',18)} Saved`;svq.disabled=true;}};
  const rq=$('#repQ');if(rq)rq.onclick=()=>reportQuestion(it,SEL,L.c&&L.c.id);
  const aiw=$('#aiW');if(aiw)aiw.onclick=()=>{aiw.remove();aiExplain(it,SEL,ok);};
  const sw=$('#simW');if(sw)sw.onclick=()=>{if(!isPro()){proUpsell('Try a similar problem','Pro learners can ask Watt for a fresh problem just like this one, as many times as they want, until the idea clicks.');return;}
@@ -1974,7 +2000,7 @@ const RP=[{w:'¡Hola! Bienvenido al Café Luz. ¿Qué quieres tomar?',hint:'Try:
 let ROLE=null;
 function startRoleplay(){openChat();ROLE={i:0,score:0};wSay('Roleplay started! I’m the barista at Café Luz. Answer in Spanish. Type "stop" to end.');setTimeout(()=>{wSay(RP[0].w);wSay(RP[0].hint);speakEs(RP[0].w);},500);}
 function roleReply(q){const n=norm(q);if(n==='stop'||n==='salir'){ROLE=null;return{t:'Roleplay ended. ¡Buen trabajo!'};}const st=RP[ROLE.i];const hit=st.k.some(k=>n.includes(norm(k)));if(hit)ROLE.score++;
- ROLE.i++;if(ROLE.i>=RP.length){const s=ROLE.score;ROLE=null;const xp=awardXp(5+s*5);bumpStreak();save();checkAch();return{t:`${hit?'¡Excelente!':'Entiendo.'} ¡Gracias, hasta luego! 👋\n\nRoleplay complete: ${s}/3 replies used the key words. +${xp} XP`};}
+ ROLE.i++;if(ROLE.i>=RP.length){const s=ROLE.score;ROLE=null;const xp=awardXp(5+s*5);bumpStreak();save();checkAch();return{t:`${hit?'¡Excelente!':'Entiendo.'} ¡Gracias, hasta luego! [[wave]]\n\nRoleplay complete: ${s}/3 replies used the key words. +${xp} XP`};}
  const nx=RP[ROLE.i];setTimeout(()=>speakEs(nx.w),200);return{t:`${hit?'¡Excelente! ':'Hmm, I didn’t catch the key word, but let’s keep going. '}${nx.w}\n\n${nx.hint}`};}
 
 /* ================= LEADERBOARD & FRIENDS ================= */
@@ -2085,7 +2111,7 @@ $('#chatForm').onsubmit=e=>{e.preventDefault();const v=$('#chatIn').value.trim()
 $('#msgs').onclick=e=>{const b=e.target.closest('[data-cact]');if(!b)return;const [act,id]=b.dataset.cact.split(':');$('#chat').classList.add('hidden');
  if(act==='start'){if(!P){pendingSubj=BYID[id].subj;openAuth('up');return;}enrollSubject(BYID[id].subj,BYID[id].idx);enterApp();go('learn');}
  if(act==='info')courseInfo(BYID[id]);if(act==='go'){if(P){enterApp();go(id);}else if(id==='pro')$('#pricing').scrollIntoView();else openAuth('up');}};
-function wSay(text,acts=[]){const m=document.createElement('div');m.className='msg w';m.textContent=text;if(acts.length){const a=document.createElement('div');a.className='act';a.innerHTML=acts.map(x=>`<button data-cact="${esc(x[1])}">${esc(x[0])}</button>`).join('');m.append(a);}$('#msgs').append(m);$('#msgs').scrollTop=1e9;}
+function wSay(text,acts=[]){const m=document.createElement('div');m.className='msg w';if(/\[\[\w+\]\]/.test(text))m.innerHTML=esc(text).replace(/\[\[(\w+)\]\]/g,(_,n)=>WCI[n]?wci(n,24):'');else m.textContent=text;if(acts.length){const a=document.createElement('div');a.className='act';a.innerHTML=acts.map(x=>`<button data-cact="${esc(x[1])}">${esc(x[0])}</button>`).join('');m.append(a);}$('#msgs').append(m);$('#msgs').scrollTop=1e9;}
 function ask(q){const u=document.createElement('div');u.className='msg u';u.textContent=q;$('#msgs').append(u);const ty=document.createElement('div');ty.className='typing';ty.innerHTML='<i></i><i></i><i></i>';$('#msgs').append(ty);$('#msgs').scrollTop=1e9;
  setTimeout(()=>{ty.remove();const r=ROLE?roleReply(q):wattReply(q);wSay(r.t,r.a||[]);},450+Math.random()*450);}
 const STOP=new Set(['the','what','is','a','an','about','tell','me','course','class','should','i','take','after','before','do','need','for','how','and','of','in','to','can','which','does','it','my']);
@@ -2857,7 +2883,8 @@ cookies:{t:'Cookie Policy',b:()=>`
 <tr><td>Your sign-in and progress (illuminate.v1)</td><td>Keeps you signed in and saves your learning.</td></tr>
 <tr><td>Your own AI key, if you add one (illuminate.aiKey)</td><td>Lets Watt use the AI account you connected. It stays on this device only.</td></tr>
 <tr><td>Theme (illuminate.theme)</td><td>Remembers light or dark mode.</td></tr>
-<tr><td>Site language (illuminate.lang)</td><td>Remembers whether you chose English or Español.</td></tr>
+<tr><td>Last sync (illuminate.base)</td><td>A copy of your progress as of the last save, so changes made on two devices can be combined instead of overwriting each other.</td></tr>
+<tr><td>Site language (illuminate.lang)</td><td>Remembers the site language you chose. When you’re signed in, your language and theme are also saved with your account so they follow you to other devices.</td></tr>
 <tr><td>Consent choice (illuminate.consent)</td><td>Remembers that you’ve seen this notice.</td></tr>
 <tr><td>Trial and promo record (illuminate.claims)</td><td>Stops a free trial or promo code from being reused on this device.</td></tr>
 <tr><td>Site settings (illuminate.settingsLocal, illuminate.promoLocal)</td><td>Used only when the site owner changes settings.</td></tr>
@@ -3171,9 +3198,9 @@ function satFinish(){const sc={};for(const s of ['rw','math']){const m=TEST.mods
 function satQHTML(){const it=TEST.items[TEST.i],n=TEST.items.length,a=TEST.ans[TEST.i],L2=['A','B','C','D'];
  const left=(it.passage||it.table)?`<div class="satL">${satBlock(it)}</div>`:'';
  const opts=it.type==='mc'?`<div class="satOpts">${it.options.map((o,j)=>`<button class="satOpt ${a===o?'sel':''}" data-a="${j}"><span>${L2[j]}</span>${esc(o)}</button>`).join('')}</div>`:`<label class="field"><span>Your answer (a number or fraction, like 7 or 3/4)</span><input id="satIn" value="${esc(a||'')}" autocomplete="off" inputmode="decimal" style="font:600 20px var(--mono)"></label><p class="note" style="text-align:left">Student-produced response: enter your own answer.</p>`;
- return `<div class="satQ ${left?'two':''}">${left}<div class="satR"><div class="satQh"><b>${TEST.i+1}</b><button class="satFlag ${TEST.flag[TEST.i]?'on':''}" id="satFlag">${TEST.flag[TEST.i]?'★ Marked for review':'☆ Mark for review'}</button></div><h2>${esc(it.prompt)}</h2>${opts}</div></div>
+ return `<div class="satQ ${left?'two':''}">${left}<div class="satR"><div class="satQh"><b>${TEST.i+1}</b><button class="satFlag ${TEST.flag[TEST.i]?'on':''}" id="satFlag">${TEST.flag[TEST.i]?wci('star',18)+' Marked for review':wci('starO',18)+' Mark for review'}</button></div><h2>${esc(it.prompt)}</h2>${opts}</div></div>
  <div class="satFoot"><button class="btn ghost" id="satGrid">Question ${TEST.i+1} of ${n} ▾</button><span style="flex:1"></span><button class="btn ghost" id="satBack" ${TEST.i===0?'disabled':''}>Back</button><button class="btn" id="satNext">${TEST.i+1<n?'Next':'Review'}</button></div>`;}
-function satGridHTML(){return `<div class="satGridP">${TEST.items.map((_,j)=>`<button data-j="${j}" class="${TEST.ans[j]!=null&&TEST.ans[j]!==''?'done':''} ${TEST.flag[j]?'flag':''} ${j===TEST.i?'cur':''}">${j+1}</button>`).join('')}</div><p class="note" style="text-align:left">Filled = answered · ★ = marked for review. There’s no penalty for guessing, so answer every question.</p>`;}
+function satGridHTML(){return `<div class="satGridP">${TEST.items.map((_,j)=>`<button data-j="${j}" class="${TEST.ans[j]!=null&&TEST.ans[j]!==''?'done':''} ${TEST.flag[j]?'flag':''} ${j===TEST.i?'cur':''}">${j+1}</button>`).join('')}</div><p class="note" style="text-align:left">Filled = answered · ${wci('star',16)} = marked for review. There’s no penalty for guessing, so answer every question.</p>`;}
 function satDraw(){const el=$('#satView');if(!el||!TEST)return;const secN=TEST.sec==='rw'?'Reading and Writing':'Math',secNo=TEST.sec==='rw'?1:2,P0=SAT_PLAN[TEST.kind][TEST.sec];
  let h=`<div class="satTop"><div><small>${TEST.kind==='full'?'FULL-LENGTH':'HALF-LENGTH'} SAT PRACTICE · UNOFFICIAL</small><b>${TEST.stage==='results'?'Your score report':`Section ${secNo}, Module ${TEST.mod+1}: ${secN}`}</b></div><span style="flex:1"></span>${TEST.stage==='q'||TEST.stage==='review'?`<span class="satTimer"><span id="satTime">${mmss(TEST.end-Date.now())}</span><button id="satHide" class="link">Hide</button></span>${TEST.sec==='math'?'<button class="btn ghost" id="satRef">Reference</button>':''}`:''}<button class="x" id="satX" aria-label="Exit test">×</button></div><div class="satBody">`;
  if(TEST.stage==='intro'||TEST.stage==='between'){const route=TEST.route[TEST.sec];h+=`<div class="labCard" style="text-align:center"><div class="ch" style="width:96px;margin:0 auto">${charSVG('watt','think')}</div><h2>${secN}, Module ${TEST.mod+1}</h2><p class="sub">${P0.n} questions · ${P0.min} minutes${TEST.sec==='math'?' · Calculator allowed on every question':''}</p>${TEST.mod===1?`<p>Based on Module 1, you’ve been routed to the <b>${route==='hard'?'harder':'easier'}</b> Module 2${route==='hard'?', which allows the highest scores':''}. Keep going!</p>`:`<p>Module 1 mixes easy, medium and hard questions. How you do decides whether Module 2 is easier or harder, just like the real digital SAT.</p>`}
@@ -3193,11 +3220,11 @@ function satDraw(){const el=$('#satView');if(!el||!TEST)return;const secN=TEST.s
  if(TEST.stage==='results'){const rv=$('#satRev');if(rv)rv.onclick=()=>{$('#satRevL').innerHTML=satReviewHTML();rv.remove();$('#satRevL').onclick=e=>{const b=e.target.closest('[data-rq]');if(!b)return;const [mi,ii]=b.dataset.rq.split(':').map(Number),m=TEST.mods[mi];reportQuestion(m.items[ii],m.ans[ii],'sat-practice-test');};};$('#satDone').onclick=()=>satExit(true);}}
 function satResultsHTML(){const r=TEST.result,bar=(v)=>`<span class="tr"><i style="width:${(v-200)/600*100}%"></i></span>`;
  return `<div class="labCard satRes"><div style="text-align:center"><small class="labQn">ESTIMATED TOTAL SCORE</small><p style="font:400 72px/1 var(--serif);margin:6px 0">${r.total}</p><p class="sub">Range 400–1600 · ${r.mins} minutes</p></div>
- <div class="satSecs">${[['Reading and Writing',r.rw,SAT_BENCH.rw],['Math',r.math,SAT_BENCH.math]].map(([n,v,b])=>`<div><b>${n}</b><p style="font:400 40px/1 var(--serif);margin:6px 0">${v}</p>${bar(v)}<small class="${v>=b?'ok':''}">${v>=b?'✓ Meets':'Below'} the College Board college-readiness benchmark (${b})</small></div>`).join('')}</div>
+ <div class="satSecs">${[['Reading and Writing',r.rw,SAT_BENCH.rw],['Math',r.math,SAT_BENCH.math]].map(([n,v,b])=>`<div><b>${n}</b><p style="font:400 40px/1 var(--serif);margin:6px 0">${v}</p>${bar(v)}<small class="${v>=b?'ok':''}">${v>=b?wci('check',16)+' Meets':'Below'} the College Board college-readiness benchmark (${b})</small></div>`).join('')}</div>
  <h3>How you did by domain</h3>${SAT_DOMS.filter(([d])=>r.dom[d]).map(([d])=>{const [a,b]=r.dom[d];return `<div class="crow"><span style="text-align:left">${d}</span><span class="tr"><i style="width:${a/b*100}%"></i></span><b>${a}/${b}</b></div>`;}).join('')}
  <p class="note" style="text-align:left">This is an unofficial estimate from Illuminate practice questions. Real SAT scores are calculated by the College Board and may differ.</p>
  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="satRev">Review every question</button><button class="btn" id="satDone">Done</button></div><div id="satRevL"></div></div>`;}
-function satReviewHTML(){return TEST.mods.map(m=>`<h3>${m.sec==='rw'?'Reading and Writing':'Math'}, Module ${m.mod+1}${m.mod===1?` (${m.route})`:''}: ${m.right}/${m.items.length}</h3>`+m.items.map((it,i)=>{const a=m.ans[i],ok=satCorrect(it,a);return `<details class="satRv ${ok?'ok':'no'}"><summary><span>${ok?'✓':'✗'}</span> ${i+1}. ${esc(it.skill||it.dom)}</summary>${satBlock(it)}<p><b>${esc(it.prompt)}</b></p><p>Your answer: <b>${a?esc(a):'(blank)'}</b> · Correct: <b>${esc(it.answer)}</b></p><div class="wattNote steps"><ol>${(it.ex||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div><button class="link" data-rq="${TEST.mods.indexOf(m)}:${i}">Report this question</button></details>`;}).join('')).join('');}
+function satReviewHTML(){return TEST.mods.map(m=>`<h3>${m.sec==='rw'?'Reading and Writing':'Math'}, Module ${m.mod+1}${m.mod===1?` (${m.route})`:''}: ${m.right}/${m.items.length}</h3>`+m.items.map((it,i)=>{const a=m.ans[i],ok=satCorrect(it,a);return `<details class="satRv ${ok?'ok':'no'}"><summary><span>${wci(ok?'check':'cross',22)}</span> ${i+1}. ${esc(it.skill||it.dom)}</summary>${satBlock(it)}<p><b>${esc(it.prompt)}</b></p><p>Your answer: <b>${a?esc(a):'(blank)'}</b> · Correct: <b>${esc(it.answer)}</b></p><div class="wattNote steps"><ol>${(it.ex||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div><button class="link" data-rq="${TEST.mods.indexOf(m)}:${i}">Report this question</button></details>`;}).join('')).join('');}
 function satRefSheet(){modal(`<h2>Math reference</h2><div class="lgDoc"><ul><li>Circle: A = πr², C = 2πr</li><li>Rectangle: A = ℓw · Triangle: A = ½bh</li><li>Pythagorean theorem: c² = a² + b²</li><li>Special right triangles: 30°-60°-90° sides x, x√3, 2x; 45°-45°-90° sides s, s, s√2</li><li>Rectangular prism: V = ℓwh · Cylinder: V = πr²h</li><li>Sphere: V = (4/3)πr³ · Cone: V = (1/3)πr²h · Pyramid: V = (1/3)ℓwh</li><li>A circle has 360° of arc, or 2π radians</li><li>The angles of a triangle add to 180°</li></ul></div>`);}
 function satDrill(si){if(!isPro()){satUpsell();return;}const X=SUBJ.sat,sec=X.secs[si],items=[];const seen=new Set();let g=0;while(items.length<10&&g++<200){const k=rp(sec.skills),it=G[k].g(2);const key=(it.passage||'')+it.prompt;if(seen.has(key))continue;seen.add(key);it.gk=k;it.gd=2;items.push(it);}
  L=newL({c:sec,sj:'sat',k:-1,replay:true,items,practice:true,mode:'general'});openLesson();}
@@ -3392,7 +3419,7 @@ function vClasses(V){const tabs=`<div class="subtabs"><button data-ct="learn" cl
  const list=CLS_TAB==='learn'?(P.classes||[]):(P.teaching||[]);if(!list.length)return;
  Promise.all(list.map(c=>getClass(c).catch(()=>null))).then(cs=>{const box=$('#clsList');if(!box||VIEW!=='classes')return;
   box.innerHTML=cs.map((c,i)=>!c?`<div class="box clsCard"><p class="sub">Class ${esc(list[i])} no longer exists.</p>${CLS_TAB==='learn'?`<button class="btn ghost" data-cleave="${esc(list[i])}">Remove</button>`:''}</div>`
-   :CLS_TAB==='learn'?`<div class="box clsCard"><div class="clsH"><div><b>${esc(c.name)}</b><small>Teacher: ${esc(c.teacherName||'')}</small></div><button class="btn ghost act" data-cleave="${c.code}">Leave</button></div>${(c.assign||[]).length?(c.assign||[]).map(a=>{const s=BYID[a.sec],p=secPct(a.sec);return s?`<div class="setrow"><span><b>${esc(s.title)}</b> <small style="color:var(--muted)">${esc(s.S.name)}${a.due?' · due '+new Date(a.due+'T23:59').toLocaleDateString(undefined,{month:'short',day:'numeric'}):''}</small><span class="bar" style="display:block;height:8px;margin-top:6px;max-width:260px"><i style="width:${p}%;background:${s.S.c}"></i></span></span><button class="btn act" data-cgo="${s.id}">${p>=100?'Done ✓':p>0?`Continue · ${p}%`:'Start'}</button></div>`:'';}).join(''):'<p class="sub">No assignments yet.</p>'}</div>`
+   :CLS_TAB==='learn'?`<div class="box clsCard"><div class="clsH"><div><b>${esc(c.name)}</b><small>Teacher: ${esc(c.teacherName||'')}</small></div><button class="btn ghost act" data-cleave="${c.code}">Leave</button></div>${(c.assign||[]).length?(c.assign||[]).map(a=>{const s=BYID[a.sec],p=secPct(a.sec);return s?`<div class="setrow"><span><b>${esc(s.title)}</b> <small style="color:var(--muted)">${esc(s.S.name)}${a.due?' · due '+new Date(a.due+'T23:59').toLocaleDateString(undefined,{month:'short',day:'numeric'}):''}</small><span class="bar" style="display:block;height:8px;margin-top:6px;max-width:260px"><i style="width:${p}%;background:${s.S.c}"></i></span></span><button class="btn act" data-cgo="${s.id}">${p>=100?'Done '+wci('check',18):p>0?`Continue · ${p}%`:'Start'}</button></div>`:'';}).join(''):'<p class="sub">No assignments yet.</p>'}</div>`
    :`<div class="box clsCard"><div class="clsH"><div><b>${esc(c.name)}</b><small>Code ${c.code} · ${(c.assign||[]).length} assignment${(c.assign||[]).length===1?'':'s'}</small></div><button class="btn" data-copen="${c.code}">Open dashboard</button></div></div>`).join('');});}
 
 /* ================= INSTALLABLE APP, OFFLINE & CALENDAR REMINDER ================= */
@@ -3405,7 +3432,7 @@ async function installApp(){if(INSTALL_EVT){INSTALL_EVT.prompt();try{await INSTA
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);modal(`<div class="ch">${charSVG('watt','cheer')}</div><h2>Install Illuminate</h2><div class="lgDoc"><ul>${ios?'<li>In Safari, tap the <b>Share</b> button (the square with an arrow).</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li>':'<li><b>Chrome or Edge on a computer:</b> click the install icon at the right end of the address bar, or open the ⋮ menu and choose <b>Install Illuminate</b>.</li><li><b>Android:</b> open the ⋮ menu and choose <b>Add to Home screen</b> or <b>Install app</b>.</li><li><b>iPhone or iPad:</b> in Safari, tap Share › <b>Add to Home Screen</b>.</li>'}</ul><p>Once it’s installed, Illuminate opens in its own window and lessons keep working without a connection. Your progress syncs when you’re back online.</p></div>`);}
 function reminderICS(time){const [h,m]=time.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);if(d<new Date())d.setDate(d.getDate()+1);
  const p=n=>String(n).padStart(2,'0'),f=x=>`${x.getFullYear()}${p(x.getMonth()+1)}${p(x.getDate())}T${p(x.getHours())}${p(x.getMinutes())}00`,dt=f(d),end=f(new Date(d.getTime()+15*60000));
- const url=location.origin+location.pathname;return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Illuminate//Daily reminder//EN','BEGIN:VEVENT',`UID:illuminate-daily-${Date.now()}@illuminate`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').slice(0,15)}Z`,`DTSTART:${dt}`,`DTEND:${end}`,'RRULE:FREQ=DAILY','SUMMARY:💡 Illuminate: keep your streak going',`DESCRIPTION:A quick lesson keeps your streak alive. Open Illuminate: ${url}`,`URL:${url}`,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Time for a quick Illuminate lesson','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');}
+ const url=location.origin+location.pathname;return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Illuminate//Daily reminder//EN','BEGIN:VEVENT',`UID:illuminate-daily-${Date.now()}@illuminate`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').slice(0,15)}Z`,`DTSTART:${dt}`,`DTEND:${end}`,'RRULE:FREQ=DAILY','SUMMARY:Illuminate: keep your streak going',`DESCRIPTION:A quick lesson keeps your streak alive. Open Illuminate: ${url}`,`URL:${url}`,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Time for a quick Illuminate lesson','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');}
 function openReminder(){const sh=modal(`<div class="ch">${charSVG('watt','happy')}</div><h2>Daily reminder</h2><p class="sub" style="text-align:center">Add a repeating event to your calendar app, and it will remind you to practice every day.</p><label class="field"><span>Remind me at</span><input type="time" id="remT" value="${(P&&P.remT)||'16:00'}"></label><button class="btn" id="remGo" style="width:100%">Add to my calendar</button><p class="note">This downloads a small calendar file. Open it to add the event to Google Calendar, Apple Calendar or Outlook. You can delete the event anytime.</p>`);
  sh.querySelector('#remGo').onclick=()=>{const t=$('#remT').value||'16:00';if(P){P.remT=t;save();}const blob=new Blob([reminderICS(t)],{type:'text/calendar'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='illuminate-daily-reminder.ics';document.body.append(a);a.click();a.remove();closeModal();toast(`${sm(IC.check,22)} Reminder file downloaded. Open it to add it to your calendar.`,4000);};}
 addEventListener('offline',()=>toast('You’re offline. Keep learning: your progress will sync when you reconnect.',4000));
@@ -3540,7 +3567,7 @@ function examDraw(){const el=$('#examView'),E=EXAM;if(!el||!E)return;const n=E.i
  let h=`<div class="satTop"><div><small>PRACTICE EXAM · UNOFFICIAL</small><b>${esc(E.x.t)}</b></div><span style="flex:1"></span>${E.stage==='q'||E.stage==='review'?`<span class="satTimer"><span id="exTime">${mmss(E.end-Date.now())}</span></span>`:''}<button class="btn ghost" id="exX" aria-label="Close the exam">✕</button></div><div class="satBody">`;
  if(E.stage==='intro')h+=`<div class="labCard" style="text-align:center"><div class="ch" style="width:96px;margin:0 auto">${charSVG('watt','think')}</div><h2>${esc(E.x.t)} practice exam</h2><p class="sub">${n} multiple-choice questions · ${EXAM_MIN} minutes</p><p>Questions come from every part of the ${esc(E.x.sec)} section and are a little harder than lessons. Mark questions to come back to, and answer every one: there’s no penalty for guessing.</p><p class="note">This is practice, not an official AP® or College Board exam. The 1–5 estimate is a rough guide.</p><button class="btn gold" id="exGo" style="min-width:220px">Start the exam</button></div>`;
  if(E.stage==='q'){const it=E.items[E.i],a=E.ans[E.i],left=(it.passage||it.table)?`<div class="satL">${satBlock(it)}</div>`:'';
-  h+=`<div class="satQ ${left?'two':''}">${left}<div class="satR"><div class="satQh"><b>${E.i+1}</b><button class="satFlag ${E.flag[E.i]?'on':''}" id="exFlag">${E.flag[E.i]?'★ Marked for review':'☆ Mark for review'}</button></div><h2>${esc(it.prompt)}</h2><div class="satOpts">${it.options.map((o,j)=>`<button class="satOpt ${a===o?'sel':''}" data-a="${j}" aria-pressed="${a===o}"><span>${L2[j]}</span>${esc(o)}</button>`).join('')}</div></div></div>
+  h+=`<div class="satQ ${left?'two':''}">${left}<div class="satR"><div class="satQh"><b>${E.i+1}</b><button class="satFlag ${E.flag[E.i]?'on':''}" id="exFlag">${E.flag[E.i]?wci('star',18)+' Marked for review':wci('starO',18)+' Mark for review'}</button></div><h2>${esc(it.prompt)}</h2><div class="satOpts">${it.options.map((o,j)=>`<button class="satOpt ${a===o?'sel':''}" data-a="${j}" aria-pressed="${a===o}"><span>${L2[j]}</span>${esc(o)}</button>`).join('')}</div></div></div>
   <div class="satFoot"><button class="btn ghost" id="exGrid">Question ${E.i+1} of ${n} ▾</button><span style="flex:1"></span><button class="btn ghost" id="exBack" ${E.i===0?'disabled':''}>Back</button><button class="btn" id="exNext">${E.i+1<n?'Next':'Review'}</button></div>`;}
  const grid=()=>`<div class="satGridP">${E.items.map((_,j)=>`<button data-j="${j}" class="${E.ans[j]!=null?'done':''} ${E.flag[j]?'flag':''} ${j===E.i?'cur':''}">${j+1}</button>`).join('')}</div>`;
  if(E.stage==='review'){const un=E.items.filter((_,j)=>E.ans[j]==null).length;h+=`<div class="labCard"><h2>Check your work</h2><p class="sub">${un?`${un} question${un>1?'s are':' is'} unanswered.`:'Every question is answered.'} Tap a number to go back.</p>${grid()}<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn ghost" id="exBackQ">Back to questions</button><button class="btn gold" id="exSubmit">Submit</button></div></div>`;}
@@ -3558,8 +3585,8 @@ function examDraw(){const el=$('#examView'),E=EXAM;if(!el||!E)return;const n=E.i
  if(E.stage==='review'){q('.satGridP').onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;E.i=+b.dataset.j;E.stage='q';examDraw();};q('#exBackQ').onclick=()=>{E.stage='q';examDraw();};
   q('#exSubmit').onclick=()=>{const un=E.items.filter((_,j)=>E.ans[j]==null).length;if(un)askBox('Submit with unanswered questions?',`${un} question${un>1?'s are':' is'} blank. Blank answers are marked wrong.`,'Submit',examGrade);else examGrade();};}
  if(E.stage==='results'){q('#exAgain').onclick=()=>{const id=E.x.id;examClose();startExam(id);};q('#exShare').onclick=()=>shareResult(`${E.x.t} practice exam`,String(E.res.score),'estimated score (1–5)',`I scored an estimated ${E.res.score} on an Illuminate ${E.x.t} practice exam!`);
-  q('#exRev').onclick=()=>{q('#exRev').remove();const L=q('#exRevL');L.innerHTML=E.items.map((it,j)=>{const ok=String(E.ans[j])===String(it.answer);return `<details class="satRv"><summary><b style="color:var(${ok?'--good2':'--bad2'})">${ok?'✓':'✗'} ${j+1}.</b> ${esc(String(it.prompt).slice(0,110))}</summary>${it.passage?`<p class="sub">${esc(it.passage).slice(0,600)}</p>`:''}<p>Your answer: <b>${esc(E.ans[j]==null?'(blank)':E.ans[j])}</b> · Correct: <b>${esc(it.answer)}</b></p>${(it.ex||[]).length?`<div class="wattNote steps"><ol>${it.ex.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>`:''}<div style="display:flex;gap:12px"><button class="link" data-sv="${j}">☆ Save to flashcards</button><button class="link" data-rq="${j}">Report this question</button></div></details>`;}).join('');
-   L.onclick=e=>{const r=e.target.closest('[data-rq]'),s=e.target.closest('[data-sv]');if(r)reportQuestion(E.items[+r.dataset.rq],E.ans[+r.dataset.rq],'exam-'+E.x.id);if(s){addCard(E.items[+s.dataset.sv]);s.textContent='★ Saved';}};};}}
+  q('#exRev').onclick=()=>{q('#exRev').remove();const L=q('#exRevL');L.innerHTML=E.items.map((it,j)=>{const ok=String(E.ans[j])===String(it.answer);return `<details class="satRv"><summary><b style="color:var(${ok?'--good2':'--bad2'})">${wci(ok?'check':'cross',22)} ${j+1}.</b> ${esc(String(it.prompt).slice(0,110))}</summary>${it.passage?`<p class="sub">${esc(it.passage).slice(0,600)}</p>`:''}<p>Your answer: <b>${esc(E.ans[j]==null?'(blank)':E.ans[j])}</b> · Correct: <b>${esc(it.answer)}</b></p>${(it.ex||[]).length?`<div class="wattNote steps"><ol>${it.ex.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>`:''}<div style="display:flex;gap:12px"><button class="link" data-sv="${j}">${wci('starO',18)} Save to flashcards</button><button class="link" data-rq="${j}">Report this question</button></div></details>`;}).join('');
+   L.onclick=e=>{const r=e.target.closest('[data-rq]'),s=e.target.closest('[data-sv]');if(r)reportQuestion(E.items[+r.dataset.rq],E.ans[+r.dataset.rq],'exam-'+E.x.id);if(s){addCard(E.items[+s.dataset.sv]);s.innerHTML=`${wci('star',18)} Saved`;}};};}}
 function examsHTML(){const pro=isPro();return `<div class="box" id="examBox"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h3 style="margin:0">Practice exams ${pro?'':`<span class="chipm" style="font-size:11px;vertical-align:middle">${sm(IC.lock,14)} Pro</span>`}</h3><p class="sub" style="margin:4px 0 0">${EXAM_N} questions · ${EXAM_MIN} minutes · estimated score from 1 to 5</p></div></div>
  <div class="labChips" style="margin-top:12px">${EXAMS.filter(x=>examSec(x)).map(x=>{const h=(P.exams||{})[x.id]||[],b=h.length?Math.max(...h.map(r=>r.score)):null;return `<button class="labChip" data-exam="${x.id}"><b>${esc(x.t)}</b><small>${b?`Best estimate: ${b}`:'Not taken yet'}</small></button>`;}).join('')}</div></div>`;}
 
@@ -3570,7 +3597,7 @@ function addCard(it){if(!it)return;P.deck=P.deck||[];const k=keyOf(it);if(P.deck
  const clean={type:it.type,prompt:it.prompt,answer:it.answer,options:it.options,passage:it.passage?String(it.passage).slice(0,1500):undefined,ex:it.ex,gk:it.gk};
  P.deck.push({key:k,item:clean,at:Date.now(),box:0,due:Date.now(),note:''});if(P.deck.length>500)P.deck.shift();save();toast(`${sm(IC.star,22)} Saved to your flashcards`);return true;}
 const dueCards=()=>(P.deck||[]).filter(c=>c.due<=Date.now());
-function openDeck(){const all=P.deck||[];if(!all.length){modal(`<div class="ch">${charSVG('watt','happy')}</div><h2>Your flashcards</h2><p class="sub" style="text-align:center">Tap <b>☆ Save</b> after any question to add it here. Saved cards come back on a schedule, so they stick.</p><button class="btn" data-close style="width:100%">Got it</button>`);return;}
+function openDeck(){const all=P.deck||[];if(!all.length){modal(`<div class="ch">${charSVG('watt','happy')}</div><h2>Your flashcards</h2><p class="sub" style="text-align:center">Tap <b>${wci('starO',18)} Save</b> after any question to add it here. Saved cards come back on a schedule, so they stick.</p><button class="btn" data-close style="width:100%">Got it</button>`);return;}
  let q=dueCards();const extra=q.length?null:shuffle(all.slice()).slice(0,10);if(!q.length)q=extra;q=shuffle(q.slice()).slice(0,20);let i=0,flip=false;
  const sh=modal('<div id="fcBox"></div>',true);
  const draw=()=>{const box=sh.querySelector('#fcBox');if(i>=q.length){box.innerHTML=`<div class="ch">${charSVG('watt','cheer')}</div><h2>Deck done!</h2><p class="sub" style="text-align:center">${dueCards().length?`${dueCards().length} more card${dueCards().length>1?'s are':' is'} due.`:'Nothing else is due right now. Cards come back after 1, 3, 7, 14 and 30 days.'}</p><button class="btn" data-close style="width:100%">Done</button>`;return;}
@@ -3584,7 +3611,7 @@ function openDeck(){const all=P.deck||[];if(!all.length){modal(`<div class="ch">
   if(g('#fcGot'))g('#fcGot').onclick=()=>{keep();c.box=Math.min(CARD_DAYS.length-1,(c.box||0)+1);c.due=Date.now()+CARD_DAYS[c.box]*864e5;P.xp+=2;save();i++;flip=false;draw();};
   if(g('#fcDel'))g('#fcDel').onclick=()=>{P.deck=P.deck.filter(x=>x!==c);save();q.splice(i,1);flip=false;draw();};};
  draw();}
-function deckHTML(){const n=(P.deck||[]).length,d=dueCards().length;return `<div class="box" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h3 style="margin:0">My flashcards</h3><p class="sub" style="margin:4px 0 0">${n?`${n} card${n>1?'s':''} · ${d} due now`:'Tap ☆ Save after any question to make a card.'}</p></div><button class="btn ${d?'gold':'ghost'}" id="deckGo">${n?(d?'Review due cards':'Review anyway'):'How it works'}</button></div>`;}
+function deckHTML(){const n=(P.deck||[]).length,d=dueCards().length;return `<div class="box" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h3 style="margin:0">My flashcards</h3><p class="sub" style="margin:4px 0 0">${n?`${n} card${n>1?'s':''} · ${d} due now`:`Tap ${wci('starO',18)} Save after any question to make a card.`}</p></div><button class="btn ${d?'gold':'ghost'}" id="deckGo">${n?(d?'Review due cards':'Review anyway'):'How it works'}</button></div>`;}
 {const _vp=vPractice;vPractice=function(V){_vp.apply(this,arguments);if(GUEST)return;const t=V.querySelector('h1')||V.firstElementChild;const html=deckHTML()+examsHTML();if(t)t.insertAdjacentHTML('afterend',`<div id="pxTop" style="display:grid;gap:14px;margin:14px 0">${html}</div>`);else V.insertAdjacentHTML('afterbegin',html);
  const d=V.querySelector('#deckGo');if(d)d.onclick=openDeck;const eb=V.querySelector('#examBox');if(eb)eb.onclick=e=>{const b=e.target.closest('[data-exam]');if(b)startExam(b.dataset.exam);};};}
 
@@ -3597,19 +3624,21 @@ async function shareCanvas(cv,file,text){const blob=await new Promise(r=>cv.toBl
  const sh=modal(`<h2>Your image is ready</h2><img src="${url}" alt="${esc(text)}" style="width:100%;border-radius:16px;border:1px solid var(--line)"><p class="note">It was downloaded. Post it anywhere, or press and hold (right-click) the image to copy it.</p><div style="display:grid;gap:10px"><button class="btn" id="shCopy">Copy the caption</button><button class="btn ghost" data-close>Done</button></div>`);
  sh.querySelector('#shCopy').onclick=()=>navigator.clipboard.writeText(text+' '+SITE_URL()).then(()=>toast('Caption copied')).catch(()=>{});}
 const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});
-async function shareResult(title,big,small,text,file){const W=1080,H=1080,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+async function shareResult(title,big,small,text,file,icon){const W=1080,H=1080,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
  const g=x.createRadialGradient(W*.7,H*.35,40,W*.5,H*.5,W*.9);g.addColorStop(0,'#2f73ee');g.addColorStop(.5,'#143f9c');g.addColorStop(1,'#0a1f55');x.fillStyle=g;x.fillRect(0,0,W,H);
  const glow=x.createRadialGradient(W/2,380,10,W/2,380,330);glow.addColorStop(0,'rgba(246,197,68,.55)');glow.addColorStop(1,'rgba(246,197,68,0)');x.fillStyle=glow;x.fillRect(0,0,W,H);
  const bulb=await loadImg('favicon.svg');if(bulb)x.drawImage(bulb,W/2-80,90,160,160);
  x.textAlign='center';x.fillStyle='#ffe08a';x.font='600 34px Sora, Arial, sans-serif';x.fillText('ILLUMINATE',W/2,310);
- x.fillStyle='#fff';x.font='400 260px "Instrument Serif", Georgia, serif';x.fillText(big,W/2,590);
+ x.fillStyle='#fff';x.font='400 260px "Instrument Serif", Georgia, serif';
+ if(icon){const ic=await loadImg(wciURL(icon,200));const tw=x.measureText(big).width,gap=10,iw=190,tot=iw+gap+tw,x0=W/2-tot/2;if(ic)x.drawImage(ic,x0,400,iw,iw);x.textAlign='left';x.fillText(big,x0+iw+gap,590);x.textAlign='center';}
+ else x.fillText(big,W/2,590);
  x.font='500 46px Sora, Arial, sans-serif';x.fillStyle='#dce8ff';x.fillText(small,W/2,670);
  x.font='italic 400 64px "Instrument Serif", Georgia, serif';x.fillStyle='#ffe08a';
  let line='',y=790;for(const w of title.split(' ')){if(x.measureText(line+w).width>W-160){x.fillText(line.trim(),W/2,y);line='';y+=70;}line+=w+' ';}x.fillText(line.trim(),W/2,y);
  x.font='500 34px Sora, Arial, sans-serif';x.fillStyle='#fff';x.fillText(P.name||'',W/2,y+90);
  x.font='500 26px "JetBrains Mono", monospace';x.fillStyle='#b8ccf5';x.fillText(SITE_URL().replace(/^https?:\/\//,'').replace(/\/$/,''),W/2,H-50);
  shareCanvas(cv,file||`Illuminate ${title}.png`.replace(/[^\w .-]/g,''),text);}
-const shareStreak=()=>shareResult('Learning something new every day','🔥'+(P.streak||0),'day streak',`I’m on a ${P.streak}-day learning streak on Illuminate!`,'Illuminate streak.png');
+const shareStreak=()=>shareResult('Learning something new every day',String(P.streak||0),'day streak',`I’m on a ${P.streak}-day learning streak on Illuminate!`,'Illuminate streak.png','flame');
 {const _sc=showCert;showCert=function(sj){_sc.apply(this,arguments);const sh=$('#genModal');const dl=sh&&sh.querySelector('#cDl');if(dl&&!sh.querySelector('#cSh')){dl.insertAdjacentHTML('afterend','<button class="btn ghost" id="cSh">Share</button>');sh.querySelector('#cSh').onclick=()=>{CERT_SHARE=true;certImage(sj);};}};}
 
 /* ================= QUESTION INSIGHTS (anonymous counts) ================= */
@@ -3789,14 +3818,147 @@ function trTree(root){if(!root)return;if(root.nodeType===3){const p=root.parentE
  let n=root;do{n.nodeType===3?trNode(n):trEl(n);}while((n=w.nextNode()));}
 let I18N_OBS=null;
 function setLang(l){const prev=LANG;LANG=LANG_NAMES[l]?l:'en';if(prev!=='en'&&prev!==LANG&&LANG!=='en'){const o=LANG;LANG='en';trTree(document.body);LANG=o;}try{localStorage.setItem('illuminate.lang',LANG);}catch(e){}document.documentElement.lang=LANG;
- document.querySelectorAll('select.langSel').forEach(s=>{s.value=LANG;});
+ paintLangMenus();
  trTree(document.body);
  if(LANG!=='en'&&!I18N_OBS){I18N_OBS=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trNode(m.target);else m.addedNodes.forEach(trTree);}});I18N_OBS.observe(document.body,{childList:true,subtree:true,characterData:true});}
  if(LANG==='en'&&I18N_OBS){I18N_OBS.disconnect();I18N_OBS=null;}}
-const langSelHTML=(id)=>`<select class="langSel" id="${id}" aria-label="Site language" data-noi18n>${Object.entries(LANG_NAMES).map(([k,v])=>`<option value="${k}" ${k===LANG?'selected':''} lang="${k}">${v}</option>`).join('')}</select>`;
-document.addEventListener('change',e=>{const s=e.target.closest('select.langSel');if(!s)return;setLang(s.value);});
-{const _vp=vProfile;vProfile=function(V){_vp.apply(this,arguments);const r=(V||$('#view')).querySelector('#sdark');const row=r&&r.closest('.setrow');if(row&&!$('#sLang'))row.insertAdjacentHTML('afterend',`<div class="setrow" id="sLang"><label for="sLangSel">Site language<small style="display:block;color:var(--muted);font-weight:500;font-size:12px" data-noi18n>Menus and buttons only. Lessons stay in English.</small></label>${langSelHTML('sLangSel')}</div>`);};}
-if(LANG!=='en')setTimeout(()=>setLang(LANG),0);document.documentElement.lang=LANG;
+const LANG_CODES={en:'EN',es:'ES',hi:'हि',zh:'中',vi:'VI'};
+const GLOBE='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17"/><path d="M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg>';
+function paintLangMenus(){document.querySelectorAll('.langMenu').forEach(m=>{const wide=m.classList.contains('wide');
+ m.innerHTML=`<button type="button" class="langBtn" aria-haspopup="menu" aria-expanded="false" aria-label="${wide?LANG_NAMES[LANG]:LANG_CODES[LANG]}, site language${wide?'':': '+LANG_NAMES[LANG]}">${GLOBE}<span class="lc">${wide?LANG_NAMES[LANG]:LANG_CODES[LANG]}</span><svg class="cv" viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></button>
+ <div class="langPop" role="menu" aria-label="Site language" hidden>${Object.entries(LANG_NAMES).map(([k,v])=>`<button type="button" role="menuitemradio" aria-checked="${k===LANG}" data-setlang="${k}" lang="${k}"><span>${v}</span><svg class="ck" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('')}<p class="lnote">Menus only · lessons stay in English</p></div>`;});}
+function closeLangMenus(except){document.querySelectorAll('.langMenu').forEach(m=>{if(m===except)return;const b=m.querySelector('.langBtn'),p=m.querySelector('.langPop');if(p&&!p.hidden){p.hidden=true;b.setAttribute('aria-expanded','false');}});}
+const langSelHTML=id=>`<div class="langMenu up-auto" id="${id}" data-noi18n></div>`;
+document.addEventListener('click',e=>{const b=e.target.closest('.langBtn'),it=e.target.closest('[data-setlang]');
+ if(it){const m=it.closest('.langMenu');setLang(it.dataset.setlang);const nb=m&&document.getElementById(m.id)&&document.getElementById(m.id).querySelector('.langBtn');if(nb)nb.focus();return;}
+ if(b){const m=b.closest('.langMenu'),p=m.querySelector('.langPop'),open=p.hidden;closeLangMenus(m);p.hidden=!open;b.setAttribute('aria-expanded',String(open));
+  if(open){m.classList.toggle('flip',m.getBoundingClientRect().bottom+p.offsetHeight+16>innerHeight&&!m.classList.contains('up'));(p.querySelector('[aria-checked=true]')||p.querySelector('[data-setlang]')).focus();}return;}
+ if(!e.target.closest('.langPop'))closeLangMenus();});
+document.addEventListener('keydown',e=>{const p=e.target.closest&&e.target.closest('.langPop');if(!p)return;const items=[...p.querySelectorAll('[data-setlang]')],i=items.indexOf(document.activeElement);
+ if(e.key==='Escape'){e.preventDefault();const b=p.parentElement.querySelector('.langBtn');closeLangMenus();b.focus();}
+ else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();items[(i+(e.key==='ArrowDown'?1:-1)+items.length)%items.length].focus();}
+ else if(e.key==='Home'||e.key==='End'){e.preventDefault();items[e.key==='Home'?0:items.length-1].focus();}
+ else if(e.key==='Tab')closeLangMenus();});
+{const _vp=vProfile;vProfile=function(V){_vp.apply(this,arguments);const r=(V||$('#view')).querySelector('#sdark');const row=r&&r.closest('.setrow');if(row&&!$('#sLang'))row.insertAdjacentHTML('afterend',`<div class="setrow" id="sLang"><span>Site language<small style="display:block;color:var(--muted);font-weight:500;font-size:12px" data-noi18n>Menus and buttons only. Lessons stay in English.</small></span>${langSelHTML('sLangSel')}</div>`);(V||$('#view')).querySelector('#sLangSel').classList.add('wide');paintLangMenus();};}
+paintLangMenus();if(LANG!=='en')setTimeout(()=>setLang(LANG),0);document.documentElement.lang=LANG;
+
+/* ================= SYNC ACROSS DEVICES =================
+   - Every save merges with whatever other devices saved, so two devices never erase each other's progress.
+   - When you come back to a tab, it picks up progress made on your other devices.
+   - Very large accounts are compressed (and trimmed if needed) to fit Firestore's 1 MB limit.
+   - Theme and site language follow your account. (Your own AI key stays on each device on purpose.) */
+const BASE_KEY='illuminate.base',DOC_MAX=900000,PLAIN_MAX=700000;
+const ADDITIVE=new Set(['xp','weekXp','lumens','todayXp','lessons','perfects','mins','stories','legendCount']),ADD_MAPS=new Set(['hist']);
+const SKIP_KEYS=new Set(['_sync','_t','_dirty']);
+const clone=o=>o==null?o:JSON.parse(JSON.stringify(o));
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function loadBase(){try{const b=JSON.parse(localStorage.getItem(BASE_KEY)||'null');return b&&b.uid===CLOUD.uid?b.data:null;}catch(e){return null;}}
+function saveBase(p){try{localStorage.setItem(BASE_KEY,JSON.stringify({uid:CLOUD.uid,data:p}));}catch(e){try{localStorage.removeItem(BASE_KEY);}catch(x){}}}
+const itemKey=x=>x&&typeof x==='object'?(x.key||x.id||x.code||x.at||JSON.stringify(x)):JSON.stringify(x);
+function mergeArr(b,l,r){if(same(l,r))return clone(l);if(b&&same(l,b))return clone(r);if(b&&same(r,b))return clone(l);
+ const bk=new Set((b||[]).map(itemKey)),lk=new Map(l.map(x=>[itemKey(x),x])),rk=new Map(r.map(x=>[itemKey(x),x])),out=[],seen=new Set();
+ for(const [k,x] of lk){if(!rk.has(k)&&bk.has(k))continue;out.push(rk.has(k)&&b?mergeVal(null,x,rk.get(k),'',''):x);seen.add(k);}
+ for(const [k,x] of rk){if(seen.has(k))continue;if(!lk.has(k)&&bk.has(k))continue;out.push(x);}
+ return out;}
+function mergeVal(b,l,r,k,parent){if(same(l,r))return clone(l);
+ if(b!==undefined&&b!==null&&same(l,b))return clone(r);if(b!==undefined&&b!==null&&same(r,b))return clone(l);
+ if(typeof l==='number'&&typeof r==='number'){if((ADDITIVE.has(k)||ADD_MAPS.has(parent))&&typeof b==='number')return b+(l-b)+(r-b);if(ADD_MAPS.has(parent)&&b==null)return l+r;return Math.max(l,r);}
+ if(Array.isArray(l)&&Array.isArray(r))return mergeArr(Array.isArray(b)?b:null,l,r);
+ if(l&&r&&typeof l==='object'&&typeof r==='object'){const o={},bb=b&&typeof b==='object'?b:null;
+  for(const kk of new Set([...Object.keys(l),...Object.keys(r)])){if(SKIP_KEYS.has(kk))continue;
+   const inL=kk in l,inR=kk in r,inB=bb&&kk in bb;
+   if(inL&&inR)o[kk]=mergeVal(bb?bb[kk]:undefined,l[kk],r[kk],kk,k);
+   else if(inL){if(!(inB&&same(bb[kk],l[kk])))o[kk]=clone(l[kk]);}   /* removed on the other device and unchanged here → stays removed */
+   else if(inR){if(!(inB&&same(bb[kk],r[kk])))o[kk]=clone(r[kk]);}}
+  return o;}
+ if(l==null)return clone(r);if(r==null)return clone(l);
+ return clone(l);}                                                      /* both changed a plain setting: this device wins */
+function mergeProg(base,local,remote){
+ if(!base){/* no record of the last sync: keep the best of both without double-counting */
+  const m=mergeVal(null,local,remote,'','');for(const k of ADDITIVE)if(typeof local[k]==='number'&&typeof remote[k]==='number')m[k]=Math.max(local[k],remote[k]);return m;}
+ return mergeVal(base,local,remote,'','');}
+/* weekXp belongs to a week: never add two different weeks together */
+function fixWeek(m,l,r){if(l.week!==r.week){const w=(l.week||'')>(r.week||'')?l:r;m.week=w.week;m.weekXp=w.weekXp||0;}
+ if(l.today!==r.today){const w=(l.today||'')>(r.today||'')?l:r;m.today=w.today;m.todayXp=w.todayXp||0;}return m;}
+
+/* pack / unpack the saved data */
+const b64=buf=>{let s='';const a=new Uint8Array(buf);for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s);};
+async function gz(str){const cs=new CompressionStream('gzip');const out=new Response(new Blob([str]).stream().pipeThrough(cs)).arrayBuffer();return b64(await out);}
+async function gunz(b){const bin=Uint8Array.from(atob(b),c=>c.charCodeAt(0));return await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();}
+function trimProg(p){/* last resort for huge accounts: keep everything that matters, drop bulky copies */
+ if(Array.isArray(p.deck)){p.deck=p.deck.slice(-300);p.deck.forEach(c=>{if(c.item&&c.item.passage)c.item.passage=String(c.item.passage).slice(0,400);});}
+ if(Array.isArray(p.mistakes))p.mistakes=p.mistakes.slice(-40).map(m=>({...m,item:m.item&&{...m.item,passage:m.item.passage?String(m.item.passage).slice(0,400):undefined}}));
+ if(p.sat&&Array.isArray(p.sat.tests))p.sat.tests=p.sat.tests.slice(-15).map(t=>{const{review,mods,...k}=t;return k;});
+ for(const k of Object.keys(p.exams||{}))p.exams[k]=p.exams[k].slice(-5);return p;}
+async function packProg(p){let s=JSON.stringify(p);if(s.length<=PLAIN_MAX)return{data:s,z:null};
+ if(typeof CompressionStream!=='undefined'){let z=await gz(s);if(z.length<=DOC_MAX)return{data:z,z:'gz'};trimProg(p);s=JSON.stringify(p);z=await gz(s);if(z.length<=DOC_MAX)return{data:z,z:'gz'};}
+ trimProg(p);return{data:JSON.stringify(p),z:null};}
+async function unpack(d){try{return JSON.parse(d.z==='gz'?await gunz(d.data):d.data);}catch(e){return null;}}
+
+cloudPull=async function(uid){const db=await fbStore();const s=await db.collection('learners').doc(uid).get();if(!s.exists)return null;const d=s.data();const prog=await unpack(d);if(!prog)return null;
+ return{prog,updated:d.updated||0,name:d.name||'',user:d.user?(()=>{try{return JSON.parse(d.user);}catch(e){return null;}})():null};};
+
+let PUSHING=null;
+cloudPush=async function(){if(!cloudOn()||CLOUD.dead)return;if(PUSHING){CLOUD.again=true;return PUSHING;}clearTimeout(CLOUD.timer);CLOUD.status='saving';paintSync();
+ PUSHING=(async()=>{try{const db=await fbStore(),ref=db.collection('learners').doc(CLOUD.uid);
+  /* 1. if another device saved since our last sync, merge its progress in first */
+  let merged=false;try{const s=await ref.get();if(s.exists){const d=s.data();if((d.updated||0)>(P._sync||0)){const R=await unpack(d);if(R){const L=clone(P),M=fixWeek(mergeProg(loadBase(),L,R),L,R);replaceP(M,d.updated);merged=true;}}}}catch(e){}
+  if(CLOUD.dead)return;
+  /* 2. save */
+  const updated=Date.now(),u=DB.users[ME]||{};P._sync=updated;const dirty=P._dirty;delete P._dirty;
+  const user={name:u.name,provider:u.provider,google:!!u.google,created:u.created,rsalt:u.rsalt,rhash:u.rhash,family:DB.family[ME]||[]};
+  const copy=clone(P),pk=await packProg(copy);
+  CLOUD.inflight=ref.set({data:pk.data,z:pk.z,user:JSON.stringify(user),updated,name:P.name,email:ME,v:2});await CLOUD.inflight;
+  const savedCopy=clone(P);delete savedCopy._dirty;saveBase(savedCopy);
+  if(typeof publishProfile==='function'&&Date.now()-(CLOUD.pubAt||0)>20000){CLOUD.pubAt=Date.now();publishProfile();}
+  try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}CLOUD.status='saved';CLOUD.last=updated;CLOUD.err='';
+  if(merged)afterRemote(true);}
+ catch(e){if(P)P._dirty=P._dirty||Date.now();CLOUD.status='error';CLOUD.err=e&&e.code==='permission-denied'?'The database rules are blocking saves. The owner can fix this in Owner panel › Accounts & sync.':'Couldn’t reach your account. Changes are kept on this device and will sync later.';}
+ paintSync();})();
+ try{await PUSHING;}finally{PUSHING=null;if(CLOUD.again){CLOUD.again=false;queuePush();}}};
+
+/* mark local changes so a later sign-in or merge knows they haven't reached the cloud yet */
+{const _q=queuePush;queuePush=function(){if(P&&DB.users[ME]&&DB.users[ME].uid)P._dirty=P._dirty||Date.now();return _q.apply(this,arguments);};}
+
+function replaceP(M,updated){const keepLegal=P&&P.legal;for(const k of Object.keys(P))delete P[k];Object.assign(P,M);if(!P.legal&&keepLegal)P.legal=keepLegal;P._sync=updated;DB.prog[ME]=P;try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}}
+const busy=()=>!!(document.querySelector('#lesson:not(.hidden),#satView:not(.hidden),#labView:not(.hidden),#examView:not(.hidden)')||document.querySelector('#genModal:not(.hidden)'));
+let REMOTE_PENDING=false;
+function afterRemote(fromMerge){applyPrefs();if(busy()){REMOTE_PENDING=true;return;}REMOTE_PENDING=false;
+ if(typeof tick==='function')try{tick();}catch(e){}if(!$('#app').classList.contains('hidden')&&VIEW)go(VIEW);
+ if(!fromMerge)toast(`${sm(IC.shield,22)} Updated with progress from your other device`,2800);}
+/* pick up progress from other devices when this tab comes back into view */
+let LAST_CHECK=0;
+async function checkRemote(force){if(!cloudOn()||CLOUD.dead||PUSHING)return;if(!force&&Date.now()-LAST_CHECK<15000)return;LAST_CHECK=Date.now();
+ try{const db=await fbStore();const s=await db.collection('learners').doc(CLOUD.uid).get();if(!s.exists)return;const d=s.data();if((d.updated||0)<=(P._sync||0))return;
+  if(P._dirty||CLOUD.status==='pending'){cloudPush();return;}
+  const R=await unpack(d);if(!R)return;replaceP(R,d.updated);const c=clone(P);saveBase(c);CLOUD.last=d.updated;afterRemote(false);}catch(e){}}
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkRemote();});
+addEventListener('focus',()=>checkRemote());
+setInterval(()=>{if(document.visibilityState==='visible')checkRemote();},90000);
+/* when a lesson or dialog closes, show anything that arrived meanwhile */
+{const _cl=closeLesson;closeLesson=function(){const r=_cl.apply(this,arguments);if(REMOTE_PENDING)setTimeout(()=>afterRemote(true),300);return r;};}
+
+/* sign-in: merge instead of overwrite when this device has changes the cloud hasn't seen */
+attachCloud=async function(user,em,name){CLOUD.uid=user.uid;CLOUD.ready=false;let remote=null,pulled=false;
+ try{remote=await cloudPull(user.uid);pulled=true;}catch(e){CLOUD.status='error';CLOUD.err='Couldn’t reach your account. Using the copy on this device for now.';}
+ if(!DB.users[em])DB.users[em]={name:(remote&&remote.name)||name||em.split('@')[0],created:Date.now(),provider:'firebase'};
+ const u=DB.users[em];u.uid=user.uid;if(remote&&remote.user){for(const k of ['rsalt','rhash','created'])if(remote.user[k]&&!u[k])u[k]=remote.user[k];if(remote.user.google)u.google=true;if(Array.isArray(remote.user.family)&&remote.user.family.length)DB.family[em]=remote.user.family;}
+ const local=DB.prog[em];let restored=false,mergedLocal=false;
+ if(remote&&(!local||(remote.updated||0)>(local._sync||0))){
+  if(local&&local._dirty&&local._sync){const L=clone(local),M=fixWeek(mergeProg(loadBase(),L,remote.prog),L,remote.prog);M._dirty=Date.now();DB.prog[em]=Object.assign(M,{_sync:remote.updated});mergedLocal=true;}
+  else DB.prog[em]=Object.assign(remote.prog,{_sync:remote.updated});
+  u.name=DB.prog[em].name||u.name;restored=true;}
+ if(remote&&!mergedLocal){const c=clone(DB.prog[em]);delete c._dirty;saveBase(c);}
+ try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}
+ CLOUD.ready=pulled;return{restored:!!remote&&restored&&!mergedLocal,fresh:!remote||mergedLocal};};
+
+/* theme and language follow the account */
+function applyPrefs(){if(!P||!P.prefs)return;const pr=P.prefs;
+ if(pr.lang&&pr.lang!==LANG&&typeof setLang==='function')setLang(pr.lang);
+ if(pr.theme!==undefined){let cur=null;try{cur=localStorage.getItem('illuminate.theme');}catch(e){}if((cur||'')!==(pr.theme||''))applyTheme(pr.theme||'');}}
+{const _at=applyTheme;applyTheme=function(t){_at.apply(this,arguments);if(P&&ME&&ME!==GUEST_ID){P.prefs=P.prefs||{};if(P.prefs.theme!==(t||'')){P.prefs.theme=t||'';save();}}};}
+{const _al=afterLogin;afterLogin=function(){const r=_al.apply(this,arguments);setTimeout(()=>{if(!P)return;P.prefs=P.prefs||{};if(P.prefs.lang)applyPrefs();else if(LANG!=='en'){P.prefs.lang=LANG;save();}},50);return r;};}
+{const _sl=setLang;setLang=function(l){_sl.apply(this,arguments);if(P&&ME&&ME!==GUEST_ID){P.prefs=P.prefs||{};if(P.prefs.lang!==LANG){P.prefs.lang=LANG;save();}}};}
 
 /* ================= LANDING INTERACTIVITY ================= */
 document.head.insertAdjacentHTML('beforeend',`<style>@keyframes flow{to{stroke-dashoffset:-28}}.flow{stroke:#f6c544;stroke-width:4;fill:none;stroke-dasharray:6 8;animation:flow .6s linear infinite;filter:drop-shadow(0 0 4px #f6c544)}</style>`);
@@ -3827,8 +3989,8 @@ $$('[data-count]').forEach(el=>onVisible(el,()=>{const to=+el.dataset.count,t0=p
  svg.addEventListener('keydown',e=>{const g=e.target.closest('.sw');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();flip(g.dataset.sw);}});
  $('#lcWatt').innerHTML=charSVG('watt','happy');
  $('#lcCheck').onclick=()=>{const fb=$('#lcFb');if(lit()){fb.style.color='var(--good2)';fb.textContent=`Lit! Current flows through A, then B ${S.B&&S.C?'and':'or'} C.`;$('#lcBar').style.width='100%';sfx.ok();$('#lcWatt').innerHTML=charSVG('watt','cheer');}
-  else{hearts=Math.max(0,hearts-1);$('#lcHearts').textContent='♥ '+hearts;fb.style.color='var(--bad2)';fb.textContent=!S.A?'Switch A is the only way out of the battery. Close it.':'Current still needs a path through B or C.';sfx.no();$('#lcWatt').innerHTML=charSVG('watt','think');}};
- $('#lcReset').onclick=()=>{S.A=S.B=S.C=false;hearts=5;$('#lcHearts').textContent='♥ 5';$('#lcBar').style.width='62%';$('#lcFb').textContent='';$('#lcWatt').innerHTML=charSVG('watt','happy');draw();};
+  else{hearts=Math.max(0,hearts-1);$('#lcHearts b').textContent=hearts;$('#lcHearts').setAttribute('aria-label',hearts+' hearts');fb.style.color='var(--bad2)';fb.textContent=!S.A?'Switch A is the only way out of the battery. Close it.':'Current still needs a path through B or C.';sfx.no();$('#lcWatt').innerHTML=charSVG('watt','think');}};
+ $('#lcReset').onclick=()=>{S.A=S.B=S.C=false;hearts=5;$('#lcHearts b').textContent=5;$('#lcHearts').setAttribute('aria-label','5 hearts');$('#lcBar').style.width='62%';$('#lcFb').textContent='';$('#lcWatt').innerHTML=charSVG('watt','happy');draw();};
  draw();}
 
 /* ---- Meet Watt demos ---- */
