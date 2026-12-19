@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-19T04:37:44.763Z",
+ "updated": "2026-12-19T04:40:06.389Z",
  "paypal": {
   "clientId": "PASTE_YOUR_PAYPAL_CLIENT_ID",
   "currency": "USD",
@@ -47,7 +47,7 @@
   }
  },
  "legal": {
-  "contact": ""
+  "contact": "illuminatewithwatt@gmail.com"
  },
  "ai": {},
  "adminEmail": "",
