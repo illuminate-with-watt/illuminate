@@ -18,8 +18,8 @@
   "appId": "1:614734431152:web:961c4e7d4a577422088c75"
  },
  "github": {
-  "owner": "YOUR_GITHUB_USERNAME",
-  "repo": "YOUR_REPO_NAME",
+  "owner": "illuminate-with-watt",
+  "repo": "illuminate",
   "branch": "main"
  },
  "prices": {
