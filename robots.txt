@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://illuminate.learnwithwatt.workers.dev/sitemap.xml
+Sitemap: https://illuminate.illuminatewithwatt.workers.dev/sitemap.xml
