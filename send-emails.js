@@ -7,7 +7,7 @@
    Set DRY_RUN=1 to print what would be sent without sending anything. */
 const DAILY_FROM = 18, DAILY_TO = 22;      // send the streak reminder between 6 PM and 10 PM local time
 const WEEKLY_FROM = 17, WEEKLY_TO = 22;    // weekly report on Sunday between 5 PM and 10 PM
-const DEFAULT_SITE = 'https://illuminate.learnwithwatt.workers.dev/';
+const DEFAULT_SITE = 'https://illuminate.illuminatewithwatt.workers.dev/';
 let MOVED_SITE = '';
 try { const s = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'settings.json'), 'utf8')); if (/^https:\/\//.test(s.siteUrl || '')) MOVED_SITE = s.siteUrl; } catch (e) {}
 
